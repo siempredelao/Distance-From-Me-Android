@@ -62,17 +62,17 @@ If a command stops with "The caller does not have permission", a permission from
 
 ## Upload the listing
 
-**What this uploads goes to review for all users, whatever the track**, so run it once the version it describes is in production.
+**Without `--draft`, what this uploads goes to review for all users, whatever the track, and is published once approved.** With `--draft`, Play Console keeps the changes until you send them for review from Publishing overview, so the listing can go up while the version is in internal testing. `--track` names a track that holds the version, which is production by default.
 
 ```bash
 # See what would be uploaded, with no key:
 scripts/upload_store_listing.sh --skip-images --stage-only <new folder>
 
 # Ask Play to check it, changing nothing:
-scripts/upload_store_listing.sh --skip-images --validate-only
+scripts/upload_store_listing.sh --skip-images --track internal --validate-only
 
-# Upload, which asks for the version name in a terminal:
-scripts/upload_store_listing.sh --skip-images
+# Upload as a draft, which asks for the version name in a terminal:
+scripts/upload_store_listing.sh --skip-images --draft --track internal
 ```
 
 Without `--skip-images` it also uploads the icon, the feature graphic and the screenshots in `art/play-store/`. It stops unless every language has 4 to 8 of them for `phone`, `tablet-7` and `tablet-10`.

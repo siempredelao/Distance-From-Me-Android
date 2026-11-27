@@ -14,14 +14,18 @@
 # limitations under the License.
 
 # Uploads the Play Store listing, its texts and pictures, in every language.
-# THE LISTING IS LIVE: what it uploads goes to review for all users, whatever
-# the track. Run it once the version it describes is in production.
+# THE LISTING IS LIVE: without --draft, what it uploads goes to review for all
+# users, whatever the track, and is published once approved.
 #
+#   scripts/upload_store_listing.sh --draft --track internal
 #   scripts/upload_store_listing.sh
 #   scripts/upload_store_listing.sh --skip-images
 #   scripts/upload_store_listing.sh --validate-only
 #   scripts/upload_store_listing.sh --stage-only /tmp/listing
 #
+# --draft           saves the changes in Play Console without sending them for
+#                   review, so they can go up while the version is still being
+#                   tested. Send them from Publishing overview in Play Console.
 # --skip-images     uploads only the texts.
 # --track TRACK     a track that holds the version (default: production).
 # --version-code N  a version on that track (default: the one in
@@ -55,6 +59,7 @@ requested_version_code=''
 validate_only=false
 stage_only=''
 skip_images=false
+draft=false
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -66,6 +71,7 @@ while [[ $# -gt 0 ]]; do
       requested_version_code="${2:?--version-code needs a number}"
       shift
       ;;
+    --draft) draft=true ;;
     --skip-images) skip_images=true ;;
     --validate-only) validate_only=true ;;
     --stage-only)
@@ -159,7 +165,11 @@ trap 'rm -rf "$stage"' EXIT
 stage_listing "$stage"
 
 if [[ "$validate_only" == false ]]; then
-  echo "This changes the live listing of $package_name in every language."
+  if [[ "$draft" == true ]]; then
+    echo "This saves the listing of $package_name in every language in Play Console, without sending it for review."
+  else
+    echo "This sends the listing of $package_name in every language for review, and it is published once approved."
+  fi
   confirm_upload
 fi
 
@@ -169,7 +179,9 @@ if [[ "$skip_images" == true ]]; then
 fi
 
 # Skipping the changelogs is what keeps the release's notes: supply would send
-# empty ones.
+# empty ones. Without the rescue turned off, supply commits again with the other
+# value of changes_not_sent_for_review when Play refuses the one asked for, so a
+# draft could be sent for review.
 fastlane supply \
   --package_name "$package_name" \
   --json_key "$PLAY_JSON_KEY" \
@@ -179,5 +191,7 @@ fastlane supply \
   --skip_upload_apk \
   --skip_upload_aab \
   --skip_upload_changelogs \
+  --changes_not_sent_for_review "$draft" \
+  --rescue_changes_not_sent_for_review false \
   "${image_arguments[@]}" \
   --validate_only "$validate_only"
