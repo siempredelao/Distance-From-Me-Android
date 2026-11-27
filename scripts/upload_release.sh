@@ -13,10 +13,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# Uploads the app bundle and its release notes to Google Play's internal
-# testing, in one Play edit, so both go up or neither does. Internal testing
-# makes the version available to the testers at once. There is no option for
-# another track: promote it to production in Play Console.
+# Uploads the app bundle and its release notes to Google Play's open testing,
+# where the testers are, in one Play edit, so both go up or neither does. Play
+# reviews it before the testers get it. There is no option for another track:
+# promote it to production in Play Console.
 #
 #   scripts/upload_release.sh
 #   scripts/upload_release.sh --validate-only
@@ -139,7 +139,7 @@ trap 'rm -rf "$stage"' EXIT
 stage_notes "$stage"
 
 if [[ "$validate_only" == false ]]; then
-  echo "This uploads $version_name ($version_code) to internal testing, with its notes."
+  echo "This uploads $version_name ($version_code) to open testing, with its notes."
   confirm_upload
 fi
 
@@ -147,13 +147,13 @@ build_bundle
 check_signature
 
 # The flags are explicit because supply also picks up any APK, bundle or text
-# it finds by itself.
+# it finds by itself. Open testing is the track Play's API calls beta.
 fastlane supply \
   --package_name "$package_name" \
   --json_key "$PLAY_JSON_KEY" \
   --aab "$bundle" \
   --metadata_path "$stage" \
-  --track internal \
+  --track beta \
   --release_status completed \
   --skip_upload_apk \
   --skip_upload_metadata \
