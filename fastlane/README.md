@@ -46,7 +46,7 @@ The notes of 4.0.3 (version code 35) also exist in four locales that have no lis
 ## Setup
 
 1. **Service account:** in Google Cloud, enable the "Google Play Android Developer API", create a service account with no roles and download its JSON key. One account can serve several apps.
-2. **Access:** in Play Console, open Users and permissions, and give the account's email **Manage store presence** and **Release apps to testing tracks** as app permissions for Distance From Me. Don't give it Admin or any production permission.
+2. **Access:** in Play Console, open Users and permissions, and give the account's email **Manage store presence** and **Release apps to testing tracks** as app permissions for Distance From Me, then press Save. It also has **Release to production, exclude devices, and use Play App Signing**, added while a listing upload was failing for another reason, so whether the listing needs it is unknown. Don't give it Admin.
 3. **Key:** keep it outside every repository, readable only by you (`chmod 600`), and export its path from your shell profile:
    ```bash
    export PLAY_JSON_KEY="<path to the key>"
@@ -58,21 +58,21 @@ The notes of 4.0.3 (version code 35) also exist in four locales that have no lis
    ```
    It should say "Successfully established connection to Google Play Store". That proves that the key logs in, not that it reaches this app: the download below does.
 
-If a command stops with "The caller does not have permission", a permission from step 2 is missing. Play can take a few minutes, and sometimes longer, to accept a change.
+If a command stops with "The caller does not have permission", a permission from step 2 is missing, or wasn't saved. Play can take a few minutes, and sometimes longer, to accept a change.
 
 ## Upload the listing
 
-**Without `--draft`, what this uploads goes to review for all users, whatever the track, and is published once approved.** With `--draft`, Play Console keeps the changes until you send them for review from Publishing overview, so the listing can go up while the version is in internal testing. `--track` names a track that holds the version, which is production by default.
+**What this uploads goes to review for all users, whatever the track, and is published once approved.** Play doesn't let this app keep it as a draft through the API (it answers "Changes are sent for review automatically"), so a listing that must wait goes in by hand in Play Console. `--track` names a track that holds the version, which is production by default; `beta` is open testing, where the testers are.
 
 ```bash
 # See what would be uploaded, with no key:
 scripts/upload_store_listing.sh --skip-images --stage-only <new folder>
 
 # Ask Play to check it, changing nothing:
-scripts/upload_store_listing.sh --skip-images --track internal --validate-only
+scripts/upload_store_listing.sh --skip-images --track beta --validate-only
 
-# Upload as a draft, which asks for the version name in a terminal:
-scripts/upload_store_listing.sh --skip-images --draft --track internal
+# Upload, which asks for the version name in a terminal:
+scripts/upload_store_listing.sh --skip-images --track beta
 ```
 
 Without `--skip-images` it also uploads the icon, the feature graphic and the screenshots in `art/play-store/`. It stops unless every language has 4 to 8 of them for `phone`, `tablet-7` and `tablet-10`.

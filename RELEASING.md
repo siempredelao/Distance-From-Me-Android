@@ -28,8 +28,8 @@ On `develop`:
 ## Upload
 1. Run `scripts/upload_release.sh --validate-only` and report the result. It checks the bundle and the notes with Play and changes nothing.
 2. Give the user the upload command, and the user runs it: `scripts/upload_release.sh`. It sends the bundle and the notes to open testing, where the testers are, and Play reviews it before they get it.
-3. If the texts or the screenshots changed, run `scripts/upload_store_listing.sh --track internal --validate-only` (with `--skip-images` when only the texts changed) and give the user its upload command, with `--draft --track internal`. It saves the listing in Play Console without sending it for review.
-4. The testers test it, and the user promotes it to production in Play Console, and sends the listing for review with it.
+3. If the texts or the screenshots changed, once the version is on open testing, run `scripts/upload_store_listing.sh --track beta --validate-only` (with `--skip-images` when only the texts changed) and give the user its upload command, with `--track beta`. It goes to review, and once approved everyone sees it, also users still on the previous version. If it mustn't show before the version is in production, it waits until then and leaves out `--track beta`.
+4. The testers test it, and the user promotes it to production in Play Console.
 
 ## Phase 2: once it is uploaded to the Play Store
 1. Create the lightweight tag `v<name>` on the `Version <code> (<name>) final` commit.
