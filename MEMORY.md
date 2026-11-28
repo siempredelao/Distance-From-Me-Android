@@ -23,6 +23,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Undo point FAB](undo-point-fab.md) — future improvement: a FAB that removes the last point of the distance
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language, no Polish translation yet
 - [Translate to Polish, Greek and Romanian](translate-polish-greek-romanian.md) — future work: the uncovered languages above 1% of users; Arabic left out
+- [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28: build hygiene, toolchain + targetSdk 37, logging, polish, two FABs, pl/el/ro; progress per step
 ```
 
 ## commit-only-what-is-asked.md
@@ -353,6 +354,33 @@ Since Oct 2026 the user has been cleaning up the codebase with the Android/Compo
 
 **Why:** in 2026-11 I mistook the Konsist failures for the to-do list and refactored `:app` before being asked. The user had me revert it, and later approved that work explicitly as plan step 6.
 **How to apply:** when resuming, check `ls -t .claude/plans/` (in the repo) for a plan newer than the one named here, then follow the latest approved plan in order and check `git status` first. Don't pick up deferred items unless the user brings them up. Related: [[commit-only-what-is-asked]], [[one-plan-step-at-a-time]], [[explain-step-before-changing]].
+```
+
+## leftovers-plan.md
+
+```markdown
+---
+name: leftovers-plan
+description: "Fifth plan (approved 2026-11-28): build hygiene, toolchain (AGP 9, SDK 37, maps-compose 9), logging, polish, My location/Undo FABs, pl/el/ro translations; progress per step"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f
+  modified: 2026-11-28T19:19:11.384Z
+---
+
+- File: `.claude/plans/elaborate-a-plan-for-elegant-crystal-of-ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f.md`, approved 2026-11-28, steps 1-26.
+- Groups: 1 build hygiene (1-6), 2 toolchain (7-12), 3 logging (13-15), 4 platform polish (16-19), 5 FABs (20-21), 6 translations (22-25), 26 docs.
+- User decisions (2026-11-28):
+  - map bugs, missing tests, CI and Kover not in this plan; chart visibility, Back with chart and MainActivity relays stay the user's
+  - targetSdk goes to 37 (step 12); no backup rules, as decided before
+  - splash icon: screenshot first, vector only if the user finds it blurry
+  - Undo after a finished distance reopens the path (markers only); works on loaded distances, map only
+  - My location FAB only with permission and a first fix
+- Progress:
+  - (none yet)
+
+**How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
 ```
 
 ## map-behaviour-decisions.md
