@@ -44,6 +44,8 @@ These are the same rules as in the earlier plans.
    - Drop `-dontwarn`/`-dontnote okhttp3`/`okio` (`proguard-okhttp.pro`), since OkHttp ships its own consumer rules.
    - Delete the two files that hold only comments (`proguard-graphview.pro`, `proguard-playservices.pro`).
    - Decide on the broad `-keep … extends java.lang.Exception` (`proguard-crashlytics.pro:19`) from what Crashlytics' docs say and from the mapping output.
+     - Decided (2026-11-28): it stays. The docs call it optional, but without it R8 merged `HttpException` into Play Review's `zzu` and left no class for `InsertDistanceException`, which the uploaded mapping can't undo. The rule now has a comment saying so.
+     - `proguard-support.pro` went whole: apart from the two v7 keeps it held only comments.
    - Check: `assembleRelease -x uploadCrashlyticsMappingFileRelease` with no new R8 warnings, a dex/mapping comparison, and a Crashlytics-off release smoke run.
 4. **`:app` configures without `keystore.properties`.** `app/build.gradle.kts:41-44` casts the missing values.
    - Create the release signing config only when the file exists.

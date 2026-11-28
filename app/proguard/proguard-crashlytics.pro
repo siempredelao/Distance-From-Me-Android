@@ -14,6 +14,8 @@
 # limitations under the License.
 #
 
-# Firebase Crashlytics (https://firebase.google.com/docs/crashlytics/get-deobfuscated-reports?platform=android)
+# Firebase Crashlytics (https://firebase.google.com/docs/crashlytics/android/get-deobfuscated-reports)
 -keepattributes SourceFile,LineNumberTable        # Keep file names and line numbers.
--keep public class * extends java.lang.Exception  # Optional: Keep custom exceptions.
+# Keep the exception names too. Without this R8 merges exception classes into unrelated ones, which the mapping can't
+# undo: in a 2026-11-28 build HttpException became Play Review's zzu, and InsertDistanceException left no class behind
+-keep public class * extends java.lang.Exception
