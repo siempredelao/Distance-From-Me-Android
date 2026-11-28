@@ -24,6 +24,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language, no Polish translation yet
 - [Translate to Polish, Greek and Romanian](translate-polish-greek-romanian.md) — future work: the uncovered languages above 1% of users; Arabic left out
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28: build hygiene, toolchain + targetSdk 37, logging, polish, two FABs, pl/el/ro; progress per step
+- [Replace the geocoding API](replace-geocoding-api.md) — future task: find a reliable replacement for Google Geocoding (search and reverse geocoding)
 ```
 
 ## commit-only-what-is-asked.md
@@ -377,8 +378,13 @@ metadata:
   - splash icon: screenshot first, vector only if the user finds it blurry
   - Undo after a finished distance reopens the path (markers only); works on loaded distances, map only
   - My location FAB only with permission and a first fix
+  - step 1 split: GraphView (only Jetifier user) replaced by a Compose chart (1a), then Jetifier off (1b); Y pinch-zoom dropped
 - Progress:
-  - (none yet)
+  - plan committed c145c881; step 1 checkJetifier done
+  - 1a (Compose chart, `ElevationAxis` + 30 tests, previews) committed ea2f9dfe; the user does its long-press check at the end of the plan, with 11 and 21
+    - evidence on the `screenshots` build with a throwaway `CannedElevation` patch (flat/constant profiles), reverted
+    - five `@Preview`s added to `ElevationChart.kt` (user asked 2026-11-28), rendered through `PreviewActivity` (force-stop between previews, or it keeps the first one)
+    - emulator: the screenshots build was uninstalled with the user's OK; the debug build is installed, with fresh data
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
 ```
@@ -454,6 +460,29 @@ Finish the current plan step (verified, and committed or explicitly parked by th
 
 **Why:** on 2026-11-21 I began step 3 of [[konsist-cleanup-series]] while step 2 was still waiting on emulator verification and a commit decision. The user stopped me ("We haven't finished with the previous part", "Let's go one step at a time") and the step 3 edits had to be stashed.
 **How to apply:** while blocked on the current step, report the blocker and wait. Related: [[commit-only-what-is-asked]].
+```
+
+## replace-geocoding-api.md
+
+```markdown
+---
+name: replace-geocoding-api
+description: "Future task (asked 2026-11-28): find a reliable replacement for the Google Geocoding API used for search and reverse geocoding"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-11-28T21:15:43.281Z
+---
+
+- Asked by the user on 2026-11-28, during the leftovers plan: a future task, not part of [[leftovers-plan]].
+- Today: `:core:address` calls the Google Geocoding web service through `:core:geocoding` (`GOOGLE_API_CLIENT`, key in `other.xml`), for search (`AddressViewModel`) and reverse geocoding (Show info).
+- Known pain points from memory, not stated by the user as the reason:
+  - rate limits after scripted runs ("Demasiadas solicitudes", OVER_QUERY_LIMIT), see [[konsist-cleanup-series]]
+  - the key's quota is kept at ~100 requests/day on purpose, see [[fastlane-play-store-plan]]
+- Elevation also uses Google (the Elevation API); the note covers geocoding only unless the user widens it.
+
+**How to apply:** bring it up when planning the next task after the leftovers plan; start with a read-only comparison of options (reliability, quotas, cost, licensing, offline/on-device), not code.
 ```
 
 ## reproduction-steps-for-fixes.md
