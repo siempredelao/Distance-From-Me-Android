@@ -26,15 +26,6 @@ class OpenSourceDiskDataSource {
 
     companion object {
 
-        private val GRAPHVIEW = OpenSourceLibraryEntity(
-            "GraphView",
-            "Android Graph Library for creating zoomable and scrollable line and bar graphs.",
-            "Jonas Gehring",
-            "4.2.2",
-            "https://github.com/jjoe64/GraphView",
-            "Apache-2.0",
-            "2016"
-        )
         private val ROOM = OpenSourceLibraryEntity(
             "Room",
             "The Room persistence library provides an abstraction layer over SQLite to allow for more robust database access while harnessing the full power of SQLite.",
@@ -155,7 +146,6 @@ class OpenSourceDiskDataSource {
         )
 
         private val OPEN_SOURCE_LIBRARIES = listOf(
-            GRAPHVIEW,
             JETPACK_COMPOSE,
             ROOM,
             CRASHLYTICS,

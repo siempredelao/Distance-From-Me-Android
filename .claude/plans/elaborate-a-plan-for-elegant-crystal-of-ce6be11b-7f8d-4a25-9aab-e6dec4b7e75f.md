@@ -24,8 +24,17 @@ These are the same rules as in the earlier plans.
 
 ## Group 1: build hygiene
 
-1. **Jetifier off.** `android.enableJetifier=true` is in `gradle.properties`. Run AGP's `checkJetifier` task first. If no dependency still needs it, remove the line.
-   - Check: `assembleDebug assembleRelease`, then compare the release dex class lists before and after.
+1. **Jetifier off.** `android.enableJetifier=true` is in `gradle.properties`.
+   - `checkJetifier` (2026-11-28): 17 of 18 projects are clean. The only one left is `:features:elevation`, through GraphView 4.2.2 (its last release, 2018) → `com.android.support:support-v4:27.1.1`. Its `Viewport`, `LineGraphSeries` and `BarGraphSeries` call `ViewCompat` and `EdgeEffectCompat`. You chose to replace GraphView (2026-11-28), so the step is split, with one commit each:
+   - **1a. Compose elevation chart.** `ElevationChart` draws the profile in a Compose `Canvas` instead of wrapping `ElevationChartView` in an `AndroidView`.
+     - Same look: the 100 dp band, the `#66191919` background, the white 15 sp title "Elevation profile (%s)", the `#00FA9A` line, white Y labels and grid, no X labels, and the close icon at the top right with its `elevation_chart_close` label.
+     - The Y labels come from a small pure function for round tick values, with its test.
+     - GraphView's Y pinch-zoom goes (your decision, 2026-11-28): the Y range always fits the data.
+     - Remove `ElevationChartView`, `view_elevation_chart.xml`, `viewBinding` in `:features:elevation`, the `graphview` catalog entries and `proguard-graphview.pro` (loaded through `fileTree`, so no build line). Also GraphView's entry in the in-app open source list and the README, and its now unused colours, dimens and `androidx.core.ktx` in `:features:elevation`.
+     - Check: BEFORE/AFTER screenshots of the chart in light and dark mode, metric and imperial, a flat and a steep profile. Then open and close the chart, and the map smoke run. [long-press]
+     - The store screenshots show the chart, so the other languages' sets are retaken at the next release (RELEASING step 9).
+   - **1b. Remove the line.** Run `checkJetifier` again (all clean), then remove `android.enableJetifier=true`.
+     - Check: `assembleDebug assembleRelease -x uploadCrashlyticsMappingFileRelease`, then compare the release dex class lists before and after.
 2. **`firebase-crashlytics-ktx` → `firebase-crashlytics`.** The catalog entry is `gradle/libs.versions.toml:66`. The KTX artifacts are discontinued and their APIs moved into the main module.
    - Fix the imports in `app/.../initializers/` (`LoggingInitializer.kt`, `FirebaseInitializer`).
    - Check: build, tests, and a Crashlytics-off release smoke run.

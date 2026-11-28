@@ -59,7 +59,6 @@ Shared Gradle setup lives in the `build-logic/` convention plugins.
 * [Material Components](https://github.com/material-components/material-components-android)
 * [Lottie](https://github.com/airbnb/lottie-android)
 * [Timber](https://github.com/JakeWharton/timber)
-* [GraphView](https://github.com/jjoe64/GraphView)
 * [LeakCanary](https://github.com/square/leakcanary)
 * [Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)
 * [Mockito](https://site.mockito.org/)
