@@ -37,6 +37,7 @@ These are the same rules as in the earlier plans.
      - Check: `assembleDebug assembleRelease -x uploadCrashlyticsMappingFileRelease`, then compare the release dex class lists before and after.
 2. **`firebase-crashlytics-ktx` → `firebase-crashlytics`.** The catalog entry is `gradle/libs.versions.toml:66`. The KTX artifacts are discontinued and their APIs moved into the main module.
    - Fix the imports in `app/.../initializers/` (`LoggingInitializer.kt`, `FirebaseInitializer`).
+     - Found (2026-11-28): nothing to fix. Both already use the main module (`FirebaseApp`, `FirebaseCrashlytics.getInstance()`), so only the catalog line changes. `firebase-common-ktx` stays, because `firebase-crashlytics` 19.4.4 and `firebase-sessions` depend on it.
    - Check: build, tests, and a Crashlytics-off release smoke run.
 3. **R8 rules** (`app/proguard/*.pro`, loaded from `app/build.gradle.kts:69-72`):
    - Drop the stale `android.support.v7` keeps (`proguard-support.pro:32-33`).
