@@ -385,6 +385,7 @@ metadata:
     - evidence on the `screenshots` build with a throwaway `CannedElevation` patch (flat/constant profiles), reverted
     - five `@Preview`s added to `ElevationChart.kt` (user asked 2026-11-28), rendered through `PreviewActivity` (force-stop between previews, or it keeps the first one)
     - emulator: the screenshots build was uninstalled with the user's OK; the debug build is installed, with fresh data
+  - 1b (Jetifier line removed) committed 5ddc17d5: checkJetifier 18/18 clean, release dex classes (5,690) and mapping identical
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
 ```
