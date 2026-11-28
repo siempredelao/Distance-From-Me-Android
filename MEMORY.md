@@ -15,8 +15,14 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Show diff after each change](show-diff-after-each-change.md) — end every change report with its diff in the reply
 - [JVM or Android module](jvm-or-android-module.md) — check a new module's imports first; plain Kotlin goes in a dfm.jvm.library module, not an Android library
 - [Sealed interface or class](sealed-interface-or-class.md) — sealed interface for domain models, sealed class for presentation models
-- [fastlane Play Store plan](fastlane-play-store-plan.md) — steps 0-5 and 7 committed 2026-11-26; step 6 waits for the version commit; uploads only by the user
+- [fastlane Play Store plan](fastlane-play-store-plan.md) — all steps done 2026-11-26 (screenshots for 4.1.0); uploads only by the user
 - [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; showChart removal deferred
+- [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
+- [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
+- [My location FAB without permission](my-location-fab-without-permission.md) — future improvement: show the FAB only with location permission
+- [Undo point FAB](undo-point-fab.md) — future improvement: a FAB that removes the last point of the distance
+- [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language, no Polish translation yet
+- [Translate to Polish, Greek and Romanian](translate-polish-greek-romanian.md) — future work: the uncovered languages above 1% of users; Arabic left out
 ```
 
 ## commit-only-what-is-asked.md
@@ -37,6 +43,24 @@ Only create the commits the user explicitly asks for. Leave all other work in th
 **Why:** in Nov 2026 the user asked me to commit a transaction fix "as a separate commit before the use cases changes". I committed the use-case changes too. The user said they never asked for that, and had me soft-reset it so they could examine it first.
 
 **How to apply:** when a request names one commit, make that one only, then ask before committing anything else. The same goes for squashes and rebases: rewrite only what was named. Related: [[konsist-cleanup-series]].
+```
+
+## develop-recreated-after-release.md
+
+```markdown
+---
+name: develop-recreated-after-release
+description: "After a release is merged into master, the user deletes develop on origin and creates it again locally from master; that's intended, not a problem to report"
+metadata:
+  type: project
+---
+
+- 2026-11-27, after 4.1.0 was merged: the user deleted `develop` on origin and checked it out again from `master` locally ("I did it myself").
+- So right after a release, `origin/develop` may not exist and local `develop` starts at the merge commit. Don't flag it.
+- `upload_release.sh` fetches `origin develop`, and RELEASING Phase 1 step 10 pushes it: the next release recreates it with that push.
+
+**Why:** the user's own branch routine; I flagged it as unexpected once.
+**How to apply:** continue work on local `develop`; push it only when asked or when a release step says so. Related: [[commit-only-what-is-asked]].
 ```
 
 ## explain-step-before-changing.md
@@ -69,8 +93,13 @@ metadata:
 ---
 
 - Steps 0-5 and 7 done and committed on develop by 2026-11-26 (step 5 = f4a25c48 build, 5789576c scripts; step 7 = a0164797).
-- Only step 6 left: all 21 screenshot sets once, after the next release's version commit, run in the background; report only unfinished sets, the user looks at the pictures (saves tokens).
+- Step 6 done 2026-11-26: all 21 sets taken for 4.1.0 (version 36), 7 pictures each, in art/play-store/. Next: the Upload section of RELEASING.md.
+- Screenshot runs go in the background; report only unfinished sets, the user looks at the pictures (saves tokens).
 - The user runs every real upload; Claude may only run `--validate-only`, and asks first.
+- 2026-11-27: `--draft` refused by Play for this app ("Changes are sent for review automatically… must not be set"); nothing committed. Drafts only via Play Console by hand, or Managed publishing (user declined it).
+- 2026-11-28: `--draft` removed again from the listing script and docs (committed cab1e72c); listing uploads use `--track beta` once the version is on open testing.
+- 2026-11-28: the user uploaded the 4.1.0 listing with `--track beta` (no draft); it's in review. Confirmed on Play by a read-only check.
+- 2026-11-27: the testers are on open testing (API track `beta`); 4.1.0 (36) was promoted there by the user and is in review. `upload_release.sh` uses `--track beta` (committed 222a01df). The user retries the listing upload once 36 is published on open testing (use `--track beta`).
 - Google quota is ~100 requests/day on purpose: no address/elevation requests, only map tiles (the screenshots build has canned data).
 - Emulator only, never the phone. The first run after a cold boot can stop on "System UI isn't responding": wait ~1 min after boot, then run again.
 - 10" tablet pictures are 1920x1080 @240 because 2560x1440 went past Play's 8 MB per picture. The user wants the 10" tablet kept at 1280x720 dp from now on (only the 10", not the 7"); the script checks it.
@@ -362,6 +391,24 @@ Keep memory files scannable: group progress under headings and use unordered lis
 **How to apply:** when recording a step, update or add its list item (step, short description, commit) instead of appending a sentence. Related: [[konsist-cleanup-series]].
 ```
 
+## my-location-fab-without-permission.md
+
+```markdown
+---
+name: my-location-fab-without-permission
+description: "Future improvement noted 2026-11-28: hide the My location FAB on the map unless location permission is granted"
+metadata:
+  type: project
+---
+
+- The user's idea (2026-11-28): the "My location" FAB is useless without location permission, so show it only when it's granted.
+- Today it's always shown: `MainScreen.kt` (`// My Location FAB`, ~line 315), and `MainViewModel.onMyLocationButtonClick()` returns silently when `currentLocation` is null, so a tap does nothing.
+- `MainUiState.isLocationPermissionGranted` already exists (used by `trackLocation()`), so the FAB could depend on it.
+- Not planned yet: offer it when the user picks the next work. Check whether the FAB should also wait for a first location fix, and the map hints in `onboarding` (e.g. `WAITING_FOR_LOCATION`).
+
+Related: [[map-behaviour-decisions]].
+```
+
 ## one-plan-step-at-a-time.md
 
 ```markdown
@@ -441,6 +488,90 @@ At the end of each change, show its diff in the reply itself, not only in a tool
 **Why:** on 2026-11-22, after move 1 of the organisation moves plan, the user asked "Can you show the diff at the end of each change?". Bash output doesn't reliably reach them, and they review from another device.
 
 **How to apply:** the diff goes after the summary and the reproduction steps, before asking whether to commit. Related: [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]], [[konsist-cleanup-series]].
+```
+
+## translate-latin-from-spanish.md
+
+```markdown
+---
+name: translate-latin-from-spanish
+description: "Translate Catalan, French, Italian and Portuguese from the Spanish text, not the English; the user verifies only English and Spanish"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: ba0d2614-7981-4658-a11e-dfa9b4d5b807
+  modified: 2026-11-26T16:13:13.168Z
+---
+
+- Latin-root languages (ca, fr, it, pt, and es-419/pt-BR variants) are translated from the **Spanish** text, not the English one.
+- The user verifies the English and Spanish texts; show those two for approval first, then translate the rest from the approved Spanish.
+- German stays translated from English.
+- Planned languages (2026-11-28): Romanian from Spanish; Polish and Greek from English. See [[translate-polish-greek-romanian]].
+
+**Why:** the user reads English and Spanish well, so Spanish is the checked source for the languages closest to it (said 2026-11-26, when they rewrote the es-ES release notes for 4.1.0).
+**How to apply:** app strings, store listing texts and release notes alike (see [[fastlane-play-store-plan]]). Never commit translations before the user has approved the English and Spanish they come from.
+```
+
+## translate-polish-greek-romanian.md
+
+```markdown
+---
+name: translate-polish-greek-romanian
+description: "Future work decided 2026-11-28: translate the app and its Play listing into Polish, Greek and Romanian, the uncovered languages above 1% of users"
+metadata:
+  type: project
+---
+
+- Decided 2026-11-28 from the Play Console numbers in [[user-base-countries-languages]]: Polish ~15%, Greek 1.4%, Romanian 1.2% of users, none translated yet.
+- Arabic (1.3%) is also above 1% but wasn't chosen; it would need right-to-left layout. Ask before adding it.
+- Not planned or started yet: offer it when the user picks the next work.
+
+What it touches (as of 2026-11-28):
+- ~136 strings in 11 `res/values/strings.xml` (app 36, settings 24, show-info 19, faq 18, about 17, opensource 8, core/address 6, feedback 3, elevation 2, support/android 2, address 1): new `values-pl`, `values-el`, `values-ro`.
+- `localeFilters` in `app/build.gradle.kts` (line ~52) and the supported locales line in `CLAUDE.md`.
+- Play listing: `fastlane/metadata/android/pl-PL`, `el-GR`, `ro` (check Play's exact codes) with title, short and full description; `StoreListingKonsistTest` locale list; release notes in every locale from then on (RELEASING step 6).
+- Screenshots: `take_store_screenshots.sh` builds its language list from the listing folders; `store_screenshots.py` finds controls by their translated text. 3 more languages x 3 devices.
+
+Source text (user, 2026-11-28): Romanian from the approved Spanish; Polish and Greek from the approved English. Same rule as [[translate-latin-from-spanish]]: the user verifies only English and Spanish.
+```
+
+## undo-point-fab.md
+
+```markdown
+---
+name: undo-point-fab
+description: "Future improvement noted 2026-11-28: a FAB on the map that removes the last point of the distance"
+metadata:
+  type: project
+---
+
+- The user's idea (2026-11-28): a FAB to undo a point, i.e. remove the last point of the distance being drawn.
+- Today a point can't be removed: the only way back is `resetMap()` in `MainViewModel` (switching distance mode), which clears everything.
+- `CoordinatesRepository` (`:core:coordinates`) only has `observeDistance()`, `append()` and `clear()`: it needs a `removeLast()` (with a test), and the map's markers, polylines, distance label and elevation profile must follow.
+- Open questions for when it's planned: what undo does in "from current position" mode (the first point is the location), when the FAB shows (only with 2+ points?), and how it sits with the other FABs (Show chart, My location) and the map hints.
+
+Related: [[my-location-fab-without-permission]], [[map-behaviour-decisions]].
+```
+
+## user-base-countries-languages.md
+
+```markdown
+---
+name: user-base-countries-languages
+description: "Play Console users with the app installed (30-day average), Nov 2026: countries, and languages grouped; Polish is the 2nd language but the app has no Polish"
+metadata:
+  type: project
+---
+
+From Play Console screenshots the user shared on 2026-11-28 ("Usuarios con la aplicación descargada", 30-day average, daily). Values are small decimals (Spanish format: 409,867 = 409.9 users).
+
+- Countries (26 Nov 2026): Poland 409.9, United States 333.4, Philippines 289.5, Italy 205.6, United Kingdom 121.7, France 120.8, India 112.1, Germany 105.5, Spain 75.0, Ethiopia 74.0.
+- Languages (13 Nov 2026): English (US) 763.8, Polish 423.3, English (UK) 389.4, French 248.7, Italian 201.5, Spanish (US) 77.4, German 76.5, Spanish (Spain) 75.9, English (Australia) 59.6, Portuguese (Brazil) 57.9.
+- More languages (26 Nov 2026), sent later: en-ZA 58.2, en-IN 45.9, Greek 39.5, pt-PT 37.2, Romanian 32.9, en-CA 27.1, French (no region) 24.8, Croatian 22.8, Arabic (no region) 22.9, es-419 16.0, Serbian 16.7, Dutch 18.9, Russian 18.7, ar-EG 14.9, Swedish 14.0, Indonesian 14.0, Norwegian 15.3, de-AT 13.1, Danish 10.0, en-IE 11.7.
+- Grouped by language (mixing both dates, shown entries only, total about 2,849): English 1,355.7 (48%), Polish 423.3 (15%), French 273.4, Italian 201.5, Spanish 169.3, Portuguese 95.1, German 89.7, Greek 39.5, Arabic 37.8, Romanian 32.9, then Croatian, Dutch, Russian, Serbian, Norwegian, Indonesian, Swedish, Danish (10-23 each). Supported languages are about 77%.
+- The app and its listing have no Polish (locales en, ca, de, es, fr, it, pt; listing ca, de-DE, en-GB, es-ES, fr-FR, it-IT, pt-PT), although Poland is the 1st country and Polish the 2nd language. Catalan isn't in the top 10.
+
+**How to apply:** weigh these when choosing translations or listing locales (e.g. a Polish translation and a pl-PL listing). Ask for fresh numbers before relying on them later. See [[translate-latin-from-spanish]], [[fastlane-play-store-plan]].
 ```
 
 ## visual-evidence-for-changes.md
