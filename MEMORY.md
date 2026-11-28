@@ -388,6 +388,10 @@ metadata:
   - 1b (Jetifier line removed) committed 5ddc17d5: checkJetifier 18/18 clean, release dex classes (5,690) and mapping identical
   - 2 (catalog: firebase-crashlytics instead of -ktx) committed 5cf0b5a4: no code change needed; firebase-common-ktx stays (crashlytics 19.4.4 needs it)
     - smoke run on the `screenshots` build (collection off): Crashlytics 19.4.4 starts, no crash; emulator back on debug, fresh data
+  - 3 (R8 files: support, okhttp, playservices deleted; exception keep stays, with a comment) committed b9a2f359
+    - without the exception keep R8 merges HttpException into Play Review's zzu: the mapping can't undo it
+    - release dex, classes and mapping identical to step 2; screenshots dex CRC identical to step 2's smoke-tested APK
+- Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
 ```
