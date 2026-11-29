@@ -54,7 +54,6 @@ class BuildConventionsKonsistTest {
             "compose = true",
             "libs.plugins.android.application",
             "libs.plugins.android.library",
-            "libs.plugins.jetbrains.kotlin.android",
             "libs.plugins.jetbrains.kotlin.jvm",
             "libs.plugins.kotlin.compose.compiler",
             "libs.compose.bom",
