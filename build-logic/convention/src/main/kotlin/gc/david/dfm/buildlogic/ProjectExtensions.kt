@@ -43,12 +43,12 @@ internal fun VersionCatalog.library(alias: String): Provider<MinimalExternalModu
  * The `android` extension of an application or library module. The Android convention plugin
  * has to come first in the module's `plugins` block.
  */
-internal val Project.android: CommonExtension<*, *, *, *, *, *>
-    get() = extensions.findByName("android") as? CommonExtension<*, *, *, *, *, *>
+internal val Project.android: CommonExtension
+    get() = extensions.findByName("android") as? CommonExtension
         ?: error("$path: apply dfm.android.application or dfm.android.library before $name's other dfm plugins")
 
 /** SDK levels, Java and Kotlin targets shared by every Android module. */
-internal fun Project.configureKotlinAndroid(extension: CommonExtension<*, *, *, *, *, *>) {
+internal fun Project.configureKotlinAndroid(extension: CommonExtension) {
     extension.apply {
         compileSdk = libs.version("compileSdk").toInt()
         defaultConfig.minSdk = libs.version("minSdk").toInt()
