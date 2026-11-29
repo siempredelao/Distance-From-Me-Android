@@ -417,6 +417,9 @@ metadata:
       - release dex identical to commit 1 except R8's map id; mapping differs only in Compose lambda getters' module suffix (`$Distance_From_Me_Android_app_release` → `$app`); `kotlin-tooling-metadata.json` no longer in the APK
       - monkey can open LeakCanary's launcher in debug: launch with `am start -n gc.david.dfm/.onboarding.presentation.OnboardActivity`
       - new warnings for commits 3/4: `android {}` accessor in app/build.gradle.kts deprecated (newDsl); `excludeLibraryComponentsFromConstraints` x69 (useConstraints)
+    - commit 3 (new DSL) committed: only `android.newDsl=false` removed and `res.srcDir` → `res.directories +=` for the screenshots source set; module scripts already compatible
+      - release dex and mapping byte-identical to commit 2, same signer; debug APK not even rebuilt; merged debug/screenshots resources and all manifests identical
+      - Crashlytics `mapping_file_id` is random per release build and `000…0` for debug/screenshots (upload off) — expect it in every release diff
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
