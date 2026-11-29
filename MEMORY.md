@@ -396,6 +396,9 @@ metadata:
   - 5 dropped (user's call 2026-11-29): `exported="false"` is the default without intent filters, and targetSdk 31+ builds fail if a filtered activity omits it
     - instead removed the redundant `exported="false"` from Launcher, Main and Settings (committed 84f18e79); the launcher alias keeps `exported="true"`
     - merged manifest differs only by those attributes; `am start` from the shell refused as on HEAD; the app opens from its launcher entry
+  - 6 (junit-platform-launcher, versionless in the catalog, in dfm.unit-test and dfm.jvm.library) committed becf05eb
+    - the Gradle 9 deprecation is gone; launcher resolves to 1.11.4 through junit-bom 5.11.4
+    - 479 tests before and after (428 unit + 51 Konsist); stale 2026-11-23 results in `core/{coordinates,units}/build/test-results/testDebugUnitTest` (14 tests) inflate a naive count to 493
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
