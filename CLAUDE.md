@@ -19,7 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew lint                               # Android lint (app/lint.xml is empty, so defaults apply)
 ```
 
-Build types are `debug`, `release` and `screenshots` (only for the Play Store screenshots, see below). `release` needs `keystore.properties` at the repo root. It is gitignored and holds `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. The `release` signing config reads it unconditionally.
+Build types are `debug`, `release` and `screenshots` (only for the Play Store screenshots, see below). `release` and `screenshots` are signed with the key in `keystore.properties` at the repo root. It is gitignored and holds `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Without it, debug builds, tests and lint still work, and a build that packages `release` or `screenshots` stops at once with a message.
 
 API keys live in gitignored `other.xml` string resources: `maps_api_key` in `app/src/main/res/values/other.xml`, and `maps_geocode_api_key` in `core/geocoding/src/{main,debug,release}/res/values/other.xml`. A fresh clone won't build until these exist.
 
