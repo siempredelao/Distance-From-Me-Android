@@ -420,6 +420,14 @@ metadata:
     - commit 3 (new DSL) committed: only `android.newDsl=false` removed and `res.srcDir` → `res.directories +=` for the screenshots source set; module scripts already compatible
       - release dex and mapping byte-identical to commit 2, same signer; debug APK not even rebuilt; merged debug/screenshots resources and all manifests identical
       - Crashlytics `mapping_file_id` is random per release build and `000…0` for debug/screenshots (upload off) — expect it in every release diff
+    - commit 4 (AGP 9 defaults) committed; user chose to replace debug for the release smoke run and to drop useConstraints:
+      - resvalues, defaultTargetSdkToCompileSdk, enableAppCompileTimeRClass, usesSdkInManifest, uniquePackageNames: no output change (release dex, debug APK, merged res, lint identical)
+      - useConstraints off: only the compile classpaths change (they no longer get runtime versions, e.g. serialization 1.7.3 vs 1.11.0); runtime and unit-test classpaths, release dex and tests identical
+      - strictFullModeForKeepRules KEPT (=false, with a comment): strict mode drops the no-arg constructors of Firebase's registrars (Crashlytics 19.4.4 keeps them only implicitly), and R8 then removes CrashlyticsCore and 123 report model classes; revisit after a Firebase update
+      - optimizedResourceShrinking adopted: APK 3.77 → 3.26 MB, 4112 → 1890 resources, all library ones; Maps key, google-services values, mapping_file_id kept (only the unused google_crash_reporting_api_key goes); registrars kept; PlayStorePageKt/PermissionRationaleDialogKt inlined
+      - classpaths dumped with a scratchpad init script (`step9/dump-classpaths.init.gradle.kts`, task `dumpClasspaths`, `-DcpOut=`)
+      - smoke run on the `screenshots` build (fresh install): map + release Maps key, permission flow, distance, Show info, Settings + unit dialog, About, licences, FAQ; Crashlytics 19.4.4 initialised, no crash; debug reinstalled, fresh data
+      - the screenshots build shows no chart button except near Santa María de Guía (`CannedElevation` returns NoData elsewhere)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
