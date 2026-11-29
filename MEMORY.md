@@ -430,6 +430,12 @@ metadata:
       - the screenshots build shows no chart button except near Santa María de Guía (`CannedElevation` returns NoData elsewhere)
   - 9 done (commits df3b8349, b95df09c, 45505f88, 332f2baf)
   - 10 (compileSdk 37) committed: release dex and mapping byte-identical to commit 4, manifest only records compileSdkVersion 37; lint loses the "newer compileSdk" warning; 479 tests; debug smoke run OK
+  - 11 (maps-compose 9.0.1) in progress; its changes are stashed ("step 11 maps-compose 9") while Java 17 goes first:
+    - LeakCanary BEFORE reproduced on the debug build: switch `cmd uimode night yes` ~0.5 s after MainActivity is top-resumed (at ~0.2 s nothing leaks yet), then HOME; grant POST_NOTIFICATIONS or LeakCanary keeps its permission prompt "visible" and never dumps; trace saved in scratchpad `step9/leak-before.txt` (MainActivity mDestroyed=true held by WindowRecomposer → Recomposer.runnerJob → SnapshotKt.applyObservers)
+    - LeakCanary tabs sit under the nav bar: tap y≈2170 for Heap Dumps / Leaks
+    - maps-compose 9.0.1 is built for JVM 17: `rememberCameraPositionState` (inline) fails on JVM target 11 → user chose Java 17 everywhere as its own commit
+    - Java 17 committed: JAVA_VERSION/JVM_TARGET 17 in ProjectExtensions.kt, CLAUDE.md line; 479 tests, lint same, bytecode 61, release dex + mapping byte-identical to step 10; debug smoke OK
+    - maps-compose 9 pulls Compose 1.10.4 → 1.12.1 (BOM 2026.09.00), core 1.19.1, appcompat 1.8.0, material3-adaptive 1.3.0, coroutines 1.11.0, maps-ktx → maps-utils-core; transition 1.6.0 → 1.5.0 because Compose UI 1.12 no longer requests it (material asks 1.5.0); app uses only MapType.HYBRID
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
