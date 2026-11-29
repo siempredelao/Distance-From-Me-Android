@@ -101,7 +101,6 @@ When the user asks to prepare a release, or to tag and merge one after its Play 
 Play Store work lives in `scripts/` (the fastlane uploads of a release and of the listing, and the screenshots), `fastlane/metadata/` (the listing texts and release notes, see `fastlane/README.md`) and `art/` (the pictures, git-ignored, see `art/README.md`). The screenshots use the `screenshots` build type (`app/src/screenshots`): release with canned addresses and elevation, never uploaded.
 
 ## Known issues
-- `MainActivity` leaks when it's destroyed before its map loads, for example a size, density or dark-mode change within about a second of launch. maps-compose 6.x waits for the map with a non-cancellable `awaitMap()`, so the window recomposer never shuts down (comment at the `GoogleMap` call in `MapContent.kt`). maps-compose 9 fixes it, but needs compileSdk 37 and AGP 9.1; that upgrade is planned separately.
 - A release build uploads its mapping file to Firebase. Exclude `uploadCrashlyticsMappingFileRelease` for local builds that aren't a release, and remember that running such a build reports to the production Crashlytics project.
 
 ## Conventions

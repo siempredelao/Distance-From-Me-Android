@@ -38,7 +38,7 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.CoordinatesUiModel
 import gc.david.dfm.main.presentation.model.MapUiState
@@ -109,11 +109,6 @@ fun MapContent(
         }
     }
 
-    // Known leak in maps-compose 6.x: GoogleMap waits for its map with maps-ktx's awaitMap(), which
-    // can't be cancelled. If MainActivity is destroyed before the map loads (a size, density or
-    // dark-mode change within about a second of launch), that wait never ends, so the window
-    // recomposer and the destroyed Activity stay in memory until the process dies. maps-compose 9
-    // waits with a cancellable awaitMap; upgrading needs compileSdk 37 and AGP 9.1 first.
     GoogleMap(
         modifier = modifier,
         cameraPositionState = cameraPositionState,
@@ -161,7 +156,7 @@ private fun Markers(
         val markerKey = "${markerData.position.latitude},${markerData.position.longitude}"
         
         key(markerKey) {
-            val markerState = rememberMarkerState(
+            val markerState = rememberUpdatedMarkerState(
                 position = markerData.position.toLatLng()
             )
 
