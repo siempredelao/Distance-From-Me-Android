@@ -441,6 +441,13 @@ metadata:
     - release: 3.26 → 3.31 MB, registrars and CrashlyticsCore kept, runtime resources present; lint −1 NewerVersionAvailable
     - release smoke run (screenshots build, fresh install): search "Santa Maria de Guia" gives the canned chart; Show info, Settings + unit dialog, About OK; Crashlytics initialised, no crash; debug reinstalled, fresh data
     - long-press check for 11 still deferred to the end of the plan, with 1a and 21
+  - 11 committed c96cce0c
+  - 12 (targetSdk 37) committed: none of the Android 17 targeting changes applies (no widgets, MessageQueue reflection, LAN, PendingIntent, audio, BT, SMS, contacts, native loading, orientation opt-out); 479 tests, lint −OldTargetApi, release dex + mapping identical to step 11 (manifest targetSdkVersion only)
+    - smoke runs: new AVDs Pixel_4a_API_37 (google_apis 37.0) and Pixel_4a_API_34 (google_apis 34), both 2G data, no sdcard; emulator 37.3.10
+    - Settings on Android 17 shows an empty strip between the status bar and toolbar, identical with targetSdk 36 → existing fitsSystemWindows layout, not a targetSdk 37 change (candidate for the Settings screen later)
+    - `android sdk install` writes to ~/Android/Sdk (its own default), not sdk.dir: pass `--sdk=/home/david/bin/android-sdk`; the stray copy was moved/deleted
+    - Elevation debug key answers OVER_QUERY_LIMIT on and off on 2026-11-29
+    - disk: user OK to delete the API 35 image and the API 34 image + AVD after step 12 (reinstall with `--sdk` if Android 14 is needed again); API 37 AVD kept
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
