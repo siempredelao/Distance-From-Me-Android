@@ -1,7 +1,7 @@
 [versions]
 # SDK versions
 minSdk = "24"
-targetSdk = "36"
+targetSdk = "37"
 compileSdk = "37"
 
 # App version
