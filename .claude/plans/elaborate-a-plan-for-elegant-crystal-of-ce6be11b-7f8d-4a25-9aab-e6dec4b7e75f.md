@@ -51,8 +51,9 @@ These are the same rules as in the earlier plans.
    - Create the release signing config only when the file exists.
    - When it doesn't, `assembleRelease` fails with a clear message.
    - Check: move the file aside, then `./gradlew help assembleDebug` passes and `assembleRelease` gives the message. Put the file back.
-5. **Explicit `android:exported="false"`** on the activities in the about, faq, opensource and show-info manifests (settings already has it).
-   - Add a guard in `ActivityKonsistTest` that every activity declares `exported`.
+5. ~~**Explicit `android:exported="false"`** on the activities in the about, faq, opensource and show-info manifests (settings already has it).~~
+   - ~~Add a guard in `ActivityKonsistTest` that every activity declares `exported`.~~
+   - Dropped 2026-11-29 (user's call): `false` is the default for an activity without intent filters, and since targetSdk 31 the build already fails if an activity with an intent filter leaves `exported` out. The redundant `exported="false"` on Launcher, Main and Settings were removed instead; the launcher alias keeps `exported="true"`.
 6. **JUnit platform launcher.** Add `junit-platform-launcher` as `testRuntimeOnly` in `UnitTestConventionPlugin.kt` (~:52) and `JvmLibraryConventionPlugin.kt` (~:45), plus its catalog entry.
    - Check: the Gradle warning "automatic loading of test framework implementation dependencies" is gone, and the test count is unchanged.
 

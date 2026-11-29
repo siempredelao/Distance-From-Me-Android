@@ -19,7 +19,6 @@
 
     <application>
         <activity
-            android:name=".presentation.SettingsActivity"
-            android:exported="false" />
+            android:name=".presentation.SettingsActivity" />
     </application>
 </manifest>
