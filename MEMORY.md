@@ -391,8 +391,11 @@ metadata:
   - 3 (R8 files: support, okhttp, playservices deleted; exception keep stays, with a comment) committed b9a2f359
     - without the exception keep R8 merges HttpException into Play Review's zzu: the mapping can't undo it
     - release dex, classes and mapping identical to step 2; screenshots dex CRC identical to step 2's smoke-tested APK
-  - 4 (optional release signing; a signing build stops with a message without keystore.properties) done 2026-11-29, uncommitted
+  - 4 (optional release signing; a signing build stops with a message without keystore.properties) committed 1622e6e2
     - checked by renaming the file aside (always restored); release cert and dex unchanged
+  - 5 dropped (user's call 2026-11-29): `exported="false"` is the default without intent filters, and targetSdk 31+ builds fail if a filtered activity omits it
+    - instead removed the redundant `exported="false"` from Launcher, Main and Settings (committed 84f18e79); the launcher alias keeps `exported="true"`
+    - merged manifest differs only by those attributes; `am start` from the shell refused as on HEAD; the app opens from its launcher entry
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
