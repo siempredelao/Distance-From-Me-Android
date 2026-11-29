@@ -84,7 +84,7 @@ android {
 
 	sourceSets {
 		// The release Maps key
-		getByName("screenshots").res.srcDir("src/release/res")
+		getByName("screenshots").res.directories += "src/release/res"
 	}
 
 	buildFeatures {
