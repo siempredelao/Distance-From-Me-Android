@@ -412,6 +412,11 @@ metadata:
   - 9 as four commits: (1) toolchain + assistant's opt-out flags, (2) built-in Kotlin, (3) new DSL, (4) adopt the remaining AGP 9 defaults where release dex, resources and resolved deps don't change
     - Upgrade Assistant run by the user (no computer-use tools here): AGP 9.3.3, Gradle 9.5.0 and ten opt-out flags in `gradle.properties`, as planned; its sync failed until `CommonExtension` lost its type parameters (build-logic compiles against the AGP 9 API whatever `android.newDsl` says)
     - commit 1 ready: wrapper regenerated at 9.7.0 (license header kept in the properties); 479 tests, lint as before (plus AGP 9.5.3 available), release R8 without metadata warnings, mapping_file_id present, debug smoke run OK; reference release APK in scratchpad `step9/c1`
+    - commit 1 committed df3b8349
+    - commit 2 (built-in Kotlin) committed: kotlin.android plugin gone (convention plugins, root build, catalog, Konsist list), Android jvmTarget block dropped (built-in Kotlin takes it from targetCompatibility, bytecode still 55)
+      - release dex identical to commit 1 except R8's map id; mapping differs only in Compose lambda getters' module suffix (`$Distance_From_Me_Android_app_release` → `$app`); `kotlin-tooling-metadata.json` no longer in the APK
+      - monkey can open LeakCanary's launcher in debug: launch with `am start -n gc.david.dfm/.onboarding.presentation.OnboardActivity`
+      - new warnings for commits 3/4: `android {}` accessor in app/build.gradle.kts deprecated (newDsl); `excludeLibraryComponentsFromConstraints` x69 (useConstraints)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
