@@ -399,6 +399,14 @@ metadata:
   - 6 (junit-platform-launcher, versionless in the catalog, in dfm.unit-test and dfm.jvm.library) committed becf05eb
     - the Gradle 9 deprecation is gone; launcher resolves to 1.11.4 through junit-bom 5.11.4
     - 479 tests before and after (428 unit + 51 Konsist); stale 2026-11-23 results in `core/{coordinates,units}/build/test-results/testDebugUnitTest` (14 tests) inflate a naive count to 493
+  - 7 (read-only compatibility check) done 2026-11-29, reported; findings:
+    - latest: AGP 9.5.3, Gradle 9.9.3, KGP 2.4.21, KSP 2.3.14, Room 2.8.5, maps-compose 9.0.1, Crashlytics plugin 3.0.8, google-services 4.6.0
+    - AGP min Gradle: 9.3 → 9.5.0, 9.5 → 9.6.0; API 37 from AGP 9.1; KGP table: 2.3.10 tested only to AGP 9.0.0 / Gradle 9.0.0, 2.4.20-2.4.21 to AGP 9.3.1 / Gradle 9.7.0
+    - maps-compose 9.0.1 AAR has minCompileSdk 37 and pulls core 1.19.1 (minCompileSdk 37, min AGP 9.1.0), Compose BOM 2026.09.00, stdlib 2.4.20, coroutines 1.11.0, play-services-maps 20.0.0 (via maps-utils-core 6.0.0)
+    - leak fix confirmed in source: maps-utils 6.0.0 `MapView.awaitMap()` uses `suspendCancellableCoroutine` (maps-ktx didn't); since 8.6.0 `mapColorScheme` defaults to FOLLOW_SYSTEM (normal map type goes dark in dark mode)
+    - Crashlytics on AGP 9: #8564 was the KTX SDK (gone since step 2); #8545 only with the new `optimization {}` DSL, fixed in AGP 9.3.3/9.4.1/9.5.0
+    - AGP 9 code changes: `CommonExtension` loses its type parameters (`ProjectExtensions.kt`), `org.jetbrains.kotlin.android` removed (root build, catalog, two convention plugins)
+    - SDK: platform 37.0 installed; build-tools 37.0.0, API 37.0 and API 34 `google_apis` x86_64 images available, not installed
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
