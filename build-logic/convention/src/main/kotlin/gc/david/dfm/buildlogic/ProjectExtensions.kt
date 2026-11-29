@@ -26,8 +26,8 @@ import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-internal val JAVA_VERSION = JavaVersion.VERSION_11
-internal val JVM_TARGET = JvmTarget.JVM_11
+internal val JAVA_VERSION = JavaVersion.VERSION_17
+internal val JVM_TARGET = JvmTarget.JVM_17
 
 internal val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")

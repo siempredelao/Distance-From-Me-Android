@@ -26,7 +26,7 @@ API keys live in gitignored `other.xml` string resources: `maps_api_key` in `app
 SDK levels, app `versionCode`/`versionName`, and all dependency versions are in `gradle/libs.versions.toml`. A release bump means editing `appVersionCode` and `appVersionName` there.
 
 Shared build setup lives in the `build-logic/` included build. Every module applies these convention plugins instead of configuring them itself; `BuildConventionsKonsistTest` keeps it that way:
-- `dfm.android.application`, `dfm.android.library`: AGP with its built-in Kotlin, SDK levels and Java 11, which also sets the Kotlin JVM target.
+- `dfm.android.application`, `dfm.android.library`: AGP with its built-in Kotlin, SDK levels and Java 17, which also sets the Kotlin JVM target.
 - `dfm.android.compose`: the Compose compiler, `buildFeatures.compose`, the Compose BOM and preview tooling.
 - `dfm.jvm.library`: a plain Kotlin JVM module with the same targets and JUnit 5, plus a `testDebugUnitTest` task that runs `test`.
 - `dfm.unit-test`: JUnit 5, Mockito, `kotlinx-coroutines-test`, and `:support:test` in Android modules.
