@@ -428,6 +428,8 @@ metadata:
       - classpaths dumped with a scratchpad init script (`step9/dump-classpaths.init.gradle.kts`, task `dumpClasspaths`, `-DcpOut=`)
       - smoke run on the `screenshots` build (fresh install): map + release Maps key, permission flow, distance, Show info, Settings + unit dialog, About, licences, FAQ; Crashlytics 19.4.4 initialised, no crash; debug reinstalled, fresh data
       - the screenshots build shows no chart button except near Santa María de Guía (`CannedElevation` returns NoData elsewhere)
+  - 9 done (commits df3b8349, b95df09c, 45505f88, 332f2baf)
+  - 10 (compileSdk 37) committed: release dex and mapping byte-identical to commit 4, manifest only records compileSdkVersion 37; lint loses the "newer compileSdk" warning; 479 tests; debug smoke run OK
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
