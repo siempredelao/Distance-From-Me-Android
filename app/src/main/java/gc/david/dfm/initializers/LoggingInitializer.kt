@@ -29,12 +29,12 @@ import java.io.StringWriter
 class LoggingInitializer(private val context: Context) : Initializer {
 
     override fun init(application: Application) {
-        // This shall be better done through different flavors
         Timber.plant(if (shouldLogToCrashlytics()) ReleaseTree(FirebaseCrashReporter(context)) else Timber.DebugTree())
     }
 
+    // Screenshots builds turn Crashlytics collection off in their manifest, so they log to logcat like debug builds
     private fun shouldLogToCrashlytics(): Boolean {
-        return !BuildConfig.DEBUG && isInitialized()
+        return !BuildConfig.DEBUG && isInitialized() && FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled
     }
 
     private fun isInitialized(): Boolean {
