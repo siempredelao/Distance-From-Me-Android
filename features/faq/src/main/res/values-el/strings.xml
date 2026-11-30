@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="faq_title">Βοήθεια και σχόλια</string>
+    <string name="faq_navigate_back">Επιστροφή</string>
+    <string name="faq_question_distance">Πώς μπορώ να μετρήσω μια απόσταση;</string>
+    <string name="faq_answer_distance">Από την τρέχουσα θέση σας, απλώς πατήστε παρατεταμένα στον χάρτη. Από οποιαδήποτε άλλη θέση, πατήστε πρώτα το σημείο εκκίνησης :)</string>
+    <string name="faq_question_distance_current_position">Πώς μπορώ να μετρήσω την απόσταση από την τρέχουσα θέση μου έως οποιαδήποτε θέση στον χάρτη;</string>
+    <string name="faq_answer_distance_current_position">Στο πλαϊνό μενού, επιλέξτε \"Τρέχουσα θέση\" και μετά πατήστε παρατεταμένα το μέρος που θέλετε στον χάρτη.</string>
+    <string name="faq_question_distance_any_position">Πώς μπορώ να μετρήσω την απόσταση από οποιαδήποτε θέση έως μια άλλη θέση στον χάρτη;</string>
+    <string name="faq_answer_distance_any_position">Στο πλαϊνό μενού, επιλέξτε \"Οποιαδήποτε θέση\", πατήστε το σημείο εκκίνησης στον χάρτη και μετά πατήστε παρατεταμένα το μέρος που θέλετε.</string>
+    <string name="faq_question_permission_current_position">Χρειάζεται να παραχωρήσω την άδεια \"Τοποθεσία\" για να μετρώ αποστάσεις από την τρέχουσα θέση;</string>
+    <string name="faq_answer_permission_current_position">Ναι.</string>
+    <string name="faq_question_permission_any_position">Χρειάζεται να παραχωρήσω την άδεια \"Τοποθεσία\" για να μετρώ αποστάσεις από οποιοδήποτε σημείο;</string>
+    <string name="faq_answer_permission_any_position">Όχι.</string>
+    <string name="faq_question_multiple_points">Πώς μπορώ να δημιουργήσω μια απόσταση με πολλά σημεία;</string>
+    <string name="faq_answer_multiple_points">Πατήστε μία φορά τα σημεία που θέλετε και πατήστε παρατεταμένα το τελευταίο.</string>
+    <string name="faq_question_reset_map">Πώς μπορώ να επαναφέρω τον χάρτη;</string>
+    <string name="faq_answer_reset_map">Επιλέξτε οποιαδήποτε λειτουργία θέσης στο πλαϊνό μενού.</string>
+    <string name="faq_question_gps_accuracy">Γιατί η θέση GPS μου δεν είναι ακριβής;</string>
+    <string name="faq_answer_gps_accuracy">Αυτό μπορεί να οφείλεται στον αισθητήρα GPS της συσκευής σας.</string>
+</resources>

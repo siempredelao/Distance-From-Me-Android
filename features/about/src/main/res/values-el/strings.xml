@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="about_title">Σχετικά</string>
+    <string name="cd_back">Πίσω</string>
+    <string name="greeting_title">Γεια σας 👋😀</string>
+    <string name="greeting_message">Ευχαριστώ που κατεβάσατε το Distance From Me — σημαίνει πολλά για μένα. Είμαι ο David και αυτό είναι το προσωπικό μου έργο. Ελπίζω πραγματικά να απολαμβάνετε τη χρήση του όσο απόλαυσα κι εγώ τη δημιουργία του, και να κάνει τη μέρα σας λίγο πιο εύκολη.</string>
+    <string name="version_title">Έκδοση εφαρμογής</string>
+    <string name="version_unknown">Άγνωστη έκδοση</string>
+    <string name="links_title">Σύνδεσμοι</string>
+    <string name="link_github">Προφίλ στο GitHub</string>
+    <string name="link_google_play">Άνοιγμα στο Google Play</string>
+    <string name="link_open_source_licenses">Δείτε τις άδειες ανοιχτού κώδικα</string>
+    <string name="link_privacy_policy">Πολιτική απορρήτου</string>
+    <string name="whats_new_title">Τι νέο υπάρχει</string>
+    <string name="whats_new_message">Οι υποδείξεις στον χάρτη σάς δείχνουν πλέον πώς να μετράτε, και η εφαρμογή λειτουργεί με κατά προσέγγιση τοποθεσία ή και χωρίς καθόλου τοποθεσία. Σε tablet και φαρδιές οθόνες το μενού μένει δίπλα στον χάρτη. Οι λεπτομέρειες της απόστασης λειτουργούν χωρίς σύνδεση, οι αποθηκευμένες αποστάσεις δείχνουν το μήκος τους, και πολλές μικρές διορθώσεις κάνουν την εφαρμογή πιο αξιόπιστη.</string>
+    <string name="translations_title">Μεταφράσεις</string>
+    <string name="translations_message">Αυτή η εφαρμογή είναι διαθέσιμη σε πολλές γλώσσες. Αν βρείτε κάποιο λάθος ή θέλετε να προτείνετε καλύτερη μετάφραση, πατήστε εδώ για να μου στείλετε email.</string>
+    <string name="translations_email_subject">Σχόλια για τη μετάφραση του Distance From Me</string>
+</resources>
