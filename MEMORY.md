@@ -523,6 +523,10 @@ metadata:
     - emulator (API 37): the map doesn't redraw removed markers/lines until something else changes (a drag shows the true state, a11y tree has no marker node); new markers also appear seconds late; Undo/chart FABs update at once; GIFs sent; long-press check by the user still pending (end of plan)
     - device-check tips: a tiny `input swipe` (5 px) is a tap and adds a point, drag >= 100 px; screenrecord needs `--time-limit` > the scripted run (uiautomator dumps take seconds)
   - 21 done (855eef54); future note undo-point-fab removed (superseded)
+  - 22 pl committed dbd21501: `values-pl/strings.xml` in 11 modules, 124 strings from English (no plurals in the app; arrays and translatable="false" left out like the other locales); lint = baseline
+    - `localeFilters` strips a locale it does not list, so the device check adds it to `app/build.gradle.kts` for the build only and reverts it (the wiring is step 23)
+    - generator `scratchpad/step22/write_locale.py <repo> <locale> <table.json>` writes the files with the licence header; `ui.sh tap "<text>"` taps by text or content-desc
+    - menu shows "Debug section" / "Crash" in English on debug builds (debug-only, not translated)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
