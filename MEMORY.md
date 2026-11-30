@@ -19,7 +19,6 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; showChart removal deferred
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
-- [Undo point FAB](undo-point-fab.md) — future improvement: a FAB that removes the last point of the distance
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language, no Polish translation yet
 - [Translate to Polish, Greek and Romanian](translate-polish-greek-romanian.md) — future work: the uncovered languages above 1% of users; Arabic left out
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28: build hygiene, toolchain + targetSdk 37, logging, polish, two FABs, pl/el/ro; progress per step
@@ -518,6 +517,12 @@ metadata:
     - 4 MainViewModelTest cases (502 tests); device: before the FAB showed in all 3 states, after only with permission + fix
     - device-check tips: no fix = `cmd location set-location-enabled false` + `pm grant`; fix = `adb emu geo fix`; without permission the app shows its own rationale dialog (tap "Cancel")
   - 20 done (d33e9123); future note my-location-fab-without-permission removed (superseded)
+  - 21 (Undo FAB) : `CoordinatesRepository.removeLast()` (+ new CoordinatesMemoryDataSourceTest); `MainViewModel.onUndoClick()` reopens the path (markers only, no line/label/profile, isUserSelectingPoints = true) or `resetMap()` when no user point is left; `pathStartsAtLocation` set where a path starts (tap/long press/search from empty, false on load); `isUndoAvailable` StateFlow = observeDistance().isNotEmpty(); FAB on top of the column, `Icons.AutoMirrored.Filled.Undo`, string `fab_undo_description` in 7 locales (user approved en "Undo last point", es "Deshacer último punto")
+    - hints: a long press retires ADD_OR_FINISH, so after undoing a finished path no hint returns (by design); the test follows a search + tap path instead
+    - 13 MainViewModelTest cases, 518 tests; two mutations of the location flag caught
+    - emulator (API 37): the map doesn't redraw removed markers/lines until something else changes (a drag shows the true state, a11y tree has no marker node); new markers also appear seconds late; Undo/chart FABs update at once; GIFs sent; long-press check by the user still pending (end of plan)
+    - device-check tips: a tiny `input swipe` (5 px) is a tap and adds a point, drag >= 100 px; screenrecord needs `--time-limit` > the scripted run (uiautomator dumps take seconds)
+  - 21 done (855eef54); future note undo-point-fab removed (superseded)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
@@ -727,24 +732,6 @@ What it touches (as of 2026-11-28):
 - Screenshots: `take_store_screenshots.sh` builds its language list from the listing folders; `store_screenshots.py` finds controls by their translated text. 3 more languages x 3 devices.
 
 Source text (user, 2026-11-28): Romanian from the approved Spanish; Polish and Greek from the approved English. Same rule as [[translate-latin-from-spanish]]: the user verifies only English and Spanish.
-```
-
-## undo-point-fab.md
-
-```markdown
----
-name: undo-point-fab
-description: "Future improvement noted 2026-11-28: a FAB on the map that removes the last point of the distance"
-metadata:
-  type: project
----
-
-- The user's idea (2026-11-28): a FAB to undo a point, i.e. remove the last point of the distance being drawn.
-- Today a point can't be removed: the only way back is `resetMap()` in `MainViewModel` (switching distance mode), which clears everything.
-- `CoordinatesRepository` (`:core:coordinates`) only has `observeDistance()`, `append()` and `clear()`: it needs a `removeLast()` (with a test), and the map's markers, polylines, distance label and elevation profile must follow.
-- Open questions for when it's planned: what undo does in "from current position" mode (the first point is the location), when the FAB shows (only with 2+ points?), and how it sits with the other FABs (Show chart, My location) and the map hints.
-
-Related: [[my-location-fab-without-permission]], [[map-behaviour-decisions]].
 ```
 
 ## user-base-countries-languages.md
