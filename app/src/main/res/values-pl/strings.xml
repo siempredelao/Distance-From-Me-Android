@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="action_bar_search_title">Szukaj</string>
+    <string name="action_bar_search_hint">Szukaj w Distance From Me</string>
+    <string name="search_bar_open_menu">Menu</string>
+    <string name="search_bar_close">Zamknij wyszukiwanie</string>
+    <string name="navigation_rail_close">Zamknij menu</string>
+    <string name="search_bar_clear">Wyczyść</string>
+    <string name="menu_load_title">Wczytaj odległość</string>
+    <string name="menu_rate_app_title">Oceń aplikację</string>
+    <string name="rate_app_prompt">Podoba Ci się ta aplikacja?</string>
+    <string name="rate_app_cta">Oceń teraz</string>
+    <string name="menu_settings_title">Ustawienia</string>
+    <string name="menu_help_feedback_title">Pomoc i opinie</string>
+    <string name="menu_about_title">Informacje</string>
+    <string name="snackbar_location_permission_needed">Ta funkcja wymaga uprawnień do lokalizacji.</string>
+    <string name="snackbar_location_permission_action">Otwórz ustawienia</string>
+    <string name="toast_loading_position">Szukanie Twojej pozycji. Proszę czekać</string>
+    <string name="dialog_select_address_title">Wybierz adres</string>
+    <string name="dialog_load_distances_title">Wybierz odległość</string>
+    <string name="navigation_drawer_starting_point_current_position_item">Bieżąca pozycja</string>
+    <string name="navigation_drawer_starting_point_any_position_item">Dowolna pozycja</string>
+    <string name="fab_show_chart_description">Pokaż wykres wysokości</string>
+    <string name="fab_my_location_description">Moja lokalizacja</string>
+    <string name="fab_undo_description">Cofnij ostatni punkt</string>
+    <string name="toast_first_point_needed">Potrzebny jest punkt początkowy. Wybierz punkt.</string>
+    <string name="permission_rationale_title">Wymagane uprawnienie do lokalizacji</string>
+    <string name="permission_rationale_message">Ta aplikacja potrzebuje dostępu do lokalizacji, aby pokazywać odległości od Twojej bieżącej pozycji. Przyznaj uprawnienie, aby kontynuować.\nJeśli anulujesz, zawsze możesz wybierać pozycje w dowolnym miejscu mapy.</string>
+    <string name="permission_rationale_grant">Przyznaj uprawnienie</string>
+    <string name="permission_rationale_cancel">Anuluj</string>
+    <string name="toast_no_internet_connection">Brak połączenia z internetem</string>
+    <string name="play_services_not_supported">To urządzenie nie obsługuje Usług Google Play.</string>
+    <string name="map_hint_waiting_for_location">Oczekiwanie na Twoją pozycję…</string>
+    <string name="map_hint_measure_from_location">Przytrzymaj miejsce, aby zmierzyć do niego odległość od Twojej pozycji</string>
+    <string name="map_hint_start_anywhere">Dotknij miejsca, aby zacząć pomiar</string>
+    <string name="map_hint_add_or_finish">Dotykaj, aby dodać punkty, lub przytrzymaj ostatni, aby zakończyć</string>
+    <string name="map_hint_open_details">Dotknij etykiety, aby zobaczyć adresy, udostępnić odległość lub ją zapisać</string>
+    <string name="map_hint_close">Zamknij wskazówkę</string>
+</resources>

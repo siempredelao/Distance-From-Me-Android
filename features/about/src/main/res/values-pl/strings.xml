@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="about_title">Informacje</string>
+    <string name="cd_back">Wstecz</string>
+    <string name="greeting_title">Cześć 👋😀</string>
+    <string name="greeting_message">Dzięki za pobranie Distance From Me — wiele to dla mnie znaczy. Jestem David, a to mój osobisty projekt. Mam nadzieję, że będziesz korzystać z aplikacji z taką samą przyjemnością, z jaką ją tworzyłem, i że choć trochę ułatwi Ci dzień.</string>
+    <string name="version_title">Wersja aplikacji</string>
+    <string name="version_unknown">Nieznana wersja</string>
+    <string name="links_title">Linki</string>
+    <string name="link_github">Profil w GitHubie</string>
+    <string name="link_google_play">Otwórz w Google Play</string>
+    <string name="link_open_source_licenses">Zobacz licencje open source</string>
+    <string name="link_privacy_policy">Polityka prywatności</string>
+    <string name="whats_new_title">Co nowego</string>
+    <string name="whats_new_message">Wskazówki na mapie pokazują teraz, jak mierzyć, a aplikacja działa z przybliżoną lokalizacją lub całkiem bez niej. Na tabletach i szerokich ekranach menu pozostaje obok mapy. Szczegóły odległości działają offline, zapisane odległości pokazują swoją długość, a wiele drobnych poprawek zwiększa niezawodność aplikacji.</string>
+    <string name="translations_title">Tłumaczenia</string>
+    <string name="translations_message">Ta aplikacja jest dostępna w wielu językach. Jeśli znajdziesz błąd lub chcesz zaproponować lepsze tłumaczenie, dotknij tutaj, aby napisać do mnie e-mail.</string>
+    <string name="translations_email_subject">Uwagi do tłumaczenia Distance From Me</string>
+</resources>

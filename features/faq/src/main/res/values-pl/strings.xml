@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="faq_title">Pomoc i opinie</string>
+    <string name="faq_navigate_back">Wróć</string>
+    <string name="faq_question_distance">Jak zmierzyć odległość?</string>
+    <string name="faq_answer_distance">Od Twojej bieżącej pozycji wystarczy przytrzymać miejsce na mapie. Od dowolnej innej pozycji najpierw dotknij punktu początkowego :)</string>
+    <string name="faq_question_distance_current_position">Jak zmierzyć odległość od mojej bieżącej pozycji do dowolnego miejsca na mapie?</string>
+    <string name="faq_answer_distance_current_position">W menu bocznym wybierz \"Bieżąca pozycja\", a następnie przytrzymaj wybrane miejsce na mapie.</string>
+    <string name="faq_question_distance_any_position">Jak zmierzyć odległość od dowolnego miejsca do innego miejsca na mapie?</string>
+    <string name="faq_answer_distance_any_position">W menu bocznym wybierz \"Dowolna pozycja\", dotknij punktu początkowego na mapie, a następnie przytrzymaj wybrane miejsce.</string>
+    <string name="faq_question_permission_current_position">Czy muszę przyznać uprawnienie \"Lokalizacja\", aby mierzyć odległości od bieżącej pozycji?</string>
+    <string name="faq_answer_permission_current_position">Tak.</string>
+    <string name="faq_question_permission_any_position">Czy muszę przyznać uprawnienie \"Lokalizacja\", aby mierzyć odległości od dowolnego punktu?</string>
+    <string name="faq_answer_permission_any_position">Nie.</string>
+    <string name="faq_question_multiple_points">Jak zmierzyć odległość przez kilka punktów?</string>
+    <string name="faq_answer_multiple_points">Dotknij kolejno wybranych punktów, a ostatni przytrzymaj.</string>
+    <string name="faq_question_reset_map">Jak wyczyścić mapę?</string>
+    <string name="faq_answer_reset_map">Wybierz dowolny tryb pozycji w menu bocznym.</string>
+    <string name="faq_question_gps_accuracy">Dlaczego moja pozycja GPS jest niedokładna?</string>
+    <string name="faq_answer_gps_accuracy">Może to wynikać z czujnika GPS Twojego urządzenia.</string>
+</resources>
