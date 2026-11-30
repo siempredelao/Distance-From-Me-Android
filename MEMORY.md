@@ -19,7 +19,6 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; showChart removal deferred
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
-- [My location FAB without permission](my-location-fab-without-permission.md) — future improvement: show the FAB only with location permission
 - [Undo point FAB](undo-point-fab.md) — future improvement: a FAB that removes the last point of the distance
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language, no Polish translation yet
 - [Translate to Polish, Greek and Romanian](translate-polish-greek-romanian.md) — future work: the uncovered languages above 1% of users; Arabic left out
@@ -514,6 +513,11 @@ metadata:
     - checked on API 37 at `wm size 1600x2560` + density 320, portrait and landscape: centred at 600 dp; phone portrait pixel-identical (only the gesture handle differs); 498 tests, Konsist, lint same
     - device-check tips: SDK is /home/david/bin/android-sdk; `adb root` lets `am start` open the non-exported screens; right after boot `wm size` can raise "System UI isn't responding": wait ~20 s and check the shots
   - 19 done (f618b167)
+  - 20 (My location FAB): `MainUiState.isMyLocationButtonVisible`, set in `onLocationChanged` (= permission granted) and `onLocationPermissionChanged` (= granted && currentLocation known); FAB drawn only then; FAB column uses `Arrangement.spacedBy(16.dp)` so Show chart stays in the corner when alone
+    - user: no `MainUiState.withMyLocationButton()` helper extension, set the flag inline in the two places
+    - 4 MainViewModelTest cases (502 tests); device: before the FAB showed in all 3 states, after only with permission + fix
+    - device-check tips: no fix = `cmd location set-location-enabled false` + `pm grant`; fix = `adb emu geo fix`; without permission the app shows its own rationale dialog (tap "Cancel")
+  - 20 done (d33e9123); future note my-location-fab-without-permission removed (superseded)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
@@ -553,24 +557,6 @@ Keep memory files scannable: group progress under headings and use unordered lis
 
 **Why:** on 2026-11-22 the user said the memory file was "hard to follow on the plans paragraphs" and asked for unordered lists. The plan progress had grown into one paragraph of several hundred words.
 **How to apply:** when recording a step, update or add its list item (step, short description, commit) instead of appending a sentence. Related: [[konsist-cleanup-series]].
-```
-
-## my-location-fab-without-permission.md
-
-```markdown
----
-name: my-location-fab-without-permission
-description: "Future improvement noted 2026-11-28: hide the My location FAB on the map unless location permission is granted"
-metadata:
-  type: project
----
-
-- The user's idea (2026-11-28): the "My location" FAB is useless without location permission, so show it only when it's granted.
-- Today it's always shown: `MainScreen.kt` (`// My Location FAB`, ~line 315), and `MainViewModel.onMyLocationButtonClick()` returns silently when `currentLocation` is null, so a tap does nothing.
-- `MainUiState.isLocationPermissionGranted` already exists (used by `trackLocation()`), so the FAB could depend on it.
-- Not planned yet: offer it when the user picks the next work. Check whether the FAB should also wait for a first location fix, and the map hints in `onboarding` (e.g. `WAITING_FOR_LOCATION`).
-
-Related: [[map-behaviour-decisions]].
 ```
 
 ## no-tests-for-logging.md
