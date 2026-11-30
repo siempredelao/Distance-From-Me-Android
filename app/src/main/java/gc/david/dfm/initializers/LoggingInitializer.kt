@@ -23,12 +23,14 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import gc.david.dfm.BuildConfig
 import timber.log.Timber
+import java.io.PrintWriter
+import java.io.StringWriter
 
 class LoggingInitializer(private val context: Context) : Initializer {
 
     override fun init(application: Application) {
         // This shall be better done through different flavors
-        Timber.plant(if (shouldLogToCrashlytics()) ReleaseTree(context) else Timber.DebugTree())
+        Timber.plant(if (shouldLogToCrashlytics()) ReleaseTree(FirebaseCrashReporter(context)) else Timber.DebugTree())
     }
 
     private fun shouldLogToCrashlytics(): Boolean {
@@ -40,25 +42,22 @@ class LoggingInitializer(private val context: Context) : Initializer {
     }
 }
 
-class ReleaseTree(private val context: Context) : Timber.Tree() {
+/** Where release logs go: Crashlytics breadcrumbs and non-fatal reports */
+interface CrashReporter {
 
-    override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
-        if (priority < MIN_LOG_LEVEL) return
+    fun log(message: String)
 
-        if (t != null) {
-            exception(t)
-        } else {
-            val logTag = tag ?: DEFAULT_TAG
-            log("$logTag: $message")
-        }
-    }
+    fun recordException(throwable: Throwable)
+}
 
-    private fun log(message: String) {
+class FirebaseCrashReporter(private val context: Context) : CrashReporter {
+
+    override fun log(message: String) {
         if (!isInitialized()) return
         FirebaseCrashlytics.getInstance().log(message)
     }
 
-    private fun exception(throwable: Throwable) {
+    override fun recordException(throwable: Throwable) {
         if (!isInitialized()) return
         FirebaseCrashlytics.getInstance().recordException(throwable)
     }
@@ -66,10 +65,41 @@ class ReleaseTree(private val context: Context) : Timber.Tree() {
     private fun isInitialized(): Boolean {
         return FirebaseApp.getApps(context).isNotEmpty()
     }
+}
+
+class ReleaseTree(private val crashReporter: CrashReporter) : Timber.Tree() {
+
+    override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+        if (priority < MIN_LOG_LEVEL) return
+
+        // Timber appends the throwable's stack trace to the message, and the report already carries it
+        val text = if (t == null) {
+            message
+        } else {
+            message.removeSuffix(t.stackTraceString()).trimEnd()
+        }
+
+        // Logged before the exception, so that its report includes the message
+        if (text.isNotEmpty()) {
+            crashReporter.log("${tag ?: DEFAULT_TAG}: $text")
+        }
+
+        if (t != null) {
+            crashReporter.recordException(t)
+        }
+    }
+
+    // The same text Timber appends
+    private fun Throwable.stackTraceString(): String {
+        val writer = StringWriter(STACK_TRACE_BUFFER_SIZE)
+        PrintWriter(writer, false).use { printStackTrace(it) }
+        return writer.toString()
+    }
 
     companion object {
 
         private const val DEFAULT_TAG = "DFM"
         private const val MIN_LOG_LEVEL = Log.INFO
+        private const val STACK_TRACE_BUFFER_SIZE = 256
     }
 }
