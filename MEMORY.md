@@ -530,6 +530,9 @@ metadata:
     - menu shows "Debug section" / "Crash" in English on debug builds (debug-only, not translated)
   - 22 el committed 58465810: `values-el` in 11 modules, 124 strings from English, polite form ("Πατήστε", "Επιλέξτε"), Greek question mark written as ";"; lint = baseline; emulator screens fit
     - app data survives a reinstall, so hints retired in an earlier run stay hidden: `pm clear` (then set the app locale and grant location again) to see them
+  - 22 ro committed 0e9c7ef6: `values-ro` in 11 modules, 124 strings from the Spanish, same register as the Spanish (dvs./polite where es uses usted, tu where es uses tú: FAQ, About, geocoding errors); comma-below ș ț only (checked); lint = baseline; emulator screens fit
+    - tapping the distance label: take a screenshot after the map settles and tap the label from it; a tap that misses adds a point
+  - 22 done (pl dbd21501, el 58465810, ro 0e9c7ef6)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
