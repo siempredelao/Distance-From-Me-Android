@@ -26,6 +26,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28: build hygiene, toolchain + targetSdk 37, logging, polish, two FABs, pl/el/ro; progress per step
 - [Replace the geocoding API](replace-geocoding-api.md) — future task: find a reliable replacement for Google Geocoding (search and reverse geocoding)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
+- [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
 ```
 
 ## commit-only-what-is-asked.md
@@ -390,7 +391,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f
-  modified: 2026-11-30T08:46:08.036Z
+  modified: 2026-11-30T09:20:46.817Z
 ---
 
 - File: `.claude/plans/elaborate-a-plan-for-elegant-crystal-of-ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f.md`, approved 2026-11-28, steps 1-26.
@@ -475,7 +476,13 @@ metadata:
   - 13 (ReleaseTree keeps the message) done (b3f5441a): `CrashReporter` seam + `FirebaseCrashReporter` in LoggingInitializer.kt; with a throwable it logs "<tag>: <message>" (Timber's appended stack trace removed) then recordException; throwable-only logs no breadcrumb
     - no test existed: new ReleaseTreeTest (5 cases), red on the old behaviour (message case), then green; 484 tests; lint same; R8 inlines ReleaseTree/FirebaseCrashReporter as before, methods present in the mapping
     - user kept LoggingInitializer in main (no build type source sets): BuildConfig.DEBUG is constant, a split would move ReleaseTreeTest out of testDebugUnitTest
-  - extra fix after 13 (user asked): screenshots builds plant DebugTree, not ReleaseTree; `shouldLogToCrashlytics` also needs `FirebaseCrashlytics.isCrashlyticsCollectionEnabled` (off in the screenshots manifest); checked by logcat of before/after screenshots APKs on API 37 (0 vs 3 startup lines); 498 tests incl. Konsist, lint same
+  - extra fix after 13 (user asked): screenshots builds plant DebugTree, not ReleaseTree; `shouldLogToCrashlytics` also needs `FirebaseCrashlytics.isCrashlyticsCollectionEnabled` (off in the screenshots manifest); checked by logcat of before/after screenshots APKs on API 37 (0 vs 3 startup lines); 498 tests incl. Konsist, lint same; done (b2429f23)
+  - 14 (rejected statuses as non-fatals) ready, logged in the data layer (user's choice over the ViewModels, so features don't see an exception only for logging):
+    - `internal GeocodingRejectedException` in `:core:address` data, logged by `BaseAddressRepository` for both lookups (search and Show info)
+    - `internal ElevationRejectedException` in `:features:elevation` data, logged by `BaseElevationRepository`
+    - Elevation/ShowInfo ViewModels lost their "rejected" breadcrumbs; Address ViewModel unchanged; no new module dependencies
+    - first tries, dropped: one `ApiRejectedException` in `:core:geocoding` logged from the ViewModels (domain package: ArchitectureKonsistTest forbids presentation → data), plus ViewModel logging tests ([[no-tests-for-logging]])
+    - checked: 498 tests, Konsist, lint same, release mapping keeps both exception names; no device check
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
@@ -533,6 +540,27 @@ metadata:
 - Not planned yet: offer it when the user picks the next work. Check whether the FAB should also wait for a first location fix, and the map hints in `onboarding` (e.g. `WAITING_FOR_LOCATION`).
 
 Related: [[map-behaviour-decisions]].
+```
+
+## no-tests-for-logging.md
+
+```markdown
+---
+name: no-tests-for-logging
+description: "Don't add tests that assert what code logs (Timber calls) to business-logic tests such as ViewModel tests"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-11-30T10:35:10.152Z
+---
+
+- Don't write tests that check logging (which Timber entry, priority, throwable) in ViewModel, use case or other business-logic tests, and don't add test helpers (like a recording Timber tree) for that purpose.
+- Logging changes are checked by building, by the existing tests still passing, and on a device (logcat) where that is possible.
+
+**Why:** on 2026-11-30, in leftovers step 14, I added a "reports a rejected … as an error" test to the Elevation, Show info and Address ViewModel tests, plus a `TimberExtension` in `:support:test`. The user said: "Don't add testing for logging, it pollutes the important business logic." Both were removed.
+
+**How to apply:** when a plan step says "add tests" for a logging change, leave the logging untested and say so in the step's explanation. Tests of the logging infrastructure itself (`ReleaseTreeTest`, `UnexpectedFailureLoggingTest`) already exist; ask before adding more of those. Related: [[leftovers-plan]].
 ```
 
 ## one-plan-step-at-a-time.md
