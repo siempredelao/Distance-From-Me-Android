@@ -483,6 +483,11 @@ metadata:
     - Elevation/ShowInfo ViewModels lost their "rejected" breadcrumbs; Address ViewModel unchanged; no new module dependencies
     - first tries, dropped: one `ApiRejectedException` in `:core:geocoding` logged from the ViewModels (domain package: ArchitectureKonsistTest forbids presentation → data), plus ViewModel logging tests ([[no-tests-for-logging]])
     - checked: 498 tests, Konsist, lint same, release mapping keeps both exception names; no device check
+  - 14 done (302d9100)
+  - 15 (timeouts) ready: GOOGLE_API_CLIENT gets connect 10 s, read 10 s (OkHttp's defaults, now explicit) and callTimeout 15 s, as Kotlin Durations
+    - no other change needed: both timeouts are IOExceptions (SocketTimeoutException, InterruptedIOException "timeout"), so logUnexpectedFailure logs a connectivity breadcrumb and the search shows the generic "Unable to get location" toast, as for a dropped network
+    - checked on API 37 with netem 3000 ms, fresh process per search: before still loading at 33.8 s, result at 44.5 s; after: timeout at 15.3-16.0 s after onAddressSearch, then the toast
+    - device-check tips: force-stop the app first (a reused connection needs fewer delayed packets); the Lottie loader is invisible to uiautomator; `screencap` takes ~4 s, so catch short toasts with `screenrecord` + ffmpeg frames
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
