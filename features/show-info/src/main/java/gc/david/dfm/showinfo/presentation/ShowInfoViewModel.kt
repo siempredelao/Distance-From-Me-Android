@@ -43,7 +43,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 class ShowInfoViewModel(
     private val getAddressNameByCoordinatesUseCase: GetAddressNameByCoordinatesUseCase,
@@ -147,10 +146,7 @@ class ShowInfoViewModel(
                 is GeocodingResult.Found -> geocodingResult.addresses.first().formattedAddress
                 GeocodingResult.NoResults ->
                     resourceProvider.get(R.string.error_no_address_found_message)
-                is GeocodingResult.Rejected -> {
-                    Timber.tag(TAG).e("Geocoding rejected: %s", geocodingResult.error)
-                    geocodingErrorMessageMapper.map(geocodingResult.error)
-                }
+                is GeocodingResult.Rejected -> geocodingErrorMessageMapper.map(geocodingResult.error)
             }
         }, { error ->
             logUnexpectedFailure(TAG, error)

@@ -19,6 +19,7 @@ package gc.david.dfm.elevation.data
 import gc.david.dfm.elevation.data.mapper.ElevationEntityDataMapper
 import gc.david.dfm.elevation.domain.ElevationRepository
 import gc.david.dfm.elevation.domain.model.ElevationResult
+import timber.log.Timber
 
 class BaseElevationRepository(
     private val remoteDataSource: ElevationRemoteDataSource,
@@ -26,5 +27,14 @@ class BaseElevationRepository(
 ) : ElevationRepository {
 
     override suspend fun getElevation(coordinatesPath: String, maxSamples: Int): ElevationResult =
-        mapper.transform(remoteDataSource.getElevation(coordinatesPath, maxSamples))
+        mapper.transform(remoteDataSource.getElevation(coordinatesPath, maxSamples)).also { result ->
+            if (result is ElevationResult.Rejected) {
+                Timber.tag(TAG).e(ElevationRejectedException(result.error))
+            }
+        }
+
+    private companion object {
+
+        const val TAG = "ElevationRepository"
+    }
 }
