@@ -25,6 +25,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Translate to Polish, Greek and Romanian](translate-polish-greek-romanian.md) — future work: the uncovered languages above 1% of users; Arabic left out
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28: build hygiene, toolchain + targetSdk 37, logging, polish, two FABs, pl/el/ro; progress per step
 - [Replace the geocoding API](replace-geocoding-api.md) — future task: find a reliable replacement for Google Geocoding (search and reverse geocoding)
+- [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 ```
 
 ## commit-only-what-is-asked.md
@@ -63,6 +64,28 @@ metadata:
 
 **Why:** the user's own branch routine; I flagged it as unexpected once.
 **How to apply:** continue work on local `develop`; push it only when asked or when a release step says so. Related: [[commit-only-what-is-asked]].
+```
+
+## emulator-and-build-not-together.md
+
+```markdown
+---
+name: emulator-and-build-not-together
+description: Never run the emulator and a Gradle build at the same time on this laptop; it froze it on 2026-11-30
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-11-30T08:46:11.425Z
+---
+
+- Don't run a Gradle build (above all R8 / assemble*) while the emulator runs: build first, `./gradlew --stop`, then boot the emulator (`-memory 2048`), and stop it before the next build.
+- Check `free -h` first: with swap near full, ask the user to free it (`sudo swapoff -a && sudo swapon -a`) before heavy work.
+- Never `pkill -f` with a pattern that also appears in the same shell command: it kills that shell (exit 144).
+
+**Why:** on 2026-11-30 the API 37 emulator booting during `assembleScreenshots` froze the laptop and the user had to kill it. Swap was 85% full (Android Studio held 4.7 GB for days), and systemd-oomd (swap limit 90%) killed the Gradle daemon twice ("daemon disappeared unexpectedly").
+
+**How to apply:** for every on-device check, order the work as builds → stop daemons → emulator → stop emulator. Related: [[leftovers-plan]].
 ```
 
 ## explain-step-before-changing.md
@@ -367,7 +390,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f
-  modified: 2026-11-28T19:19:11.384Z
+  modified: 2026-11-30T08:46:08.036Z
 ---
 
 - File: `.claude/plans/elaborate-a-plan-for-elegant-crystal-of-ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f.md`, approved 2026-11-28, steps 1-26.
@@ -449,8 +472,10 @@ metadata:
     - Elevation debug key answers OVER_QUERY_LIMIT on and off on 2026-11-29
     - disk: user OK to delete the API 35 image and the API 34 image + AVD after step 12 (reinstall with `--sdk` if Android 14 is needed again); API 37 AVD kept
     - done: API 34 AVD and API 34/35 images deleted, 19 GB free; AVDs left: Pixel_4a_API_36, Pixel_4a_API_37
-  - 13 (ReleaseTree keeps the message) ready: `CrashReporter` seam + `FirebaseCrashReporter` in LoggingInitializer.kt; with a throwable it logs "<tag>: <message>" (Timber's appended stack trace removed) then recordException; throwable-only logs no breadcrumb
+  - 13 (ReleaseTree keeps the message) done (b3f5441a): `CrashReporter` seam + `FirebaseCrashReporter` in LoggingInitializer.kt; with a throwable it logs "<tag>: <message>" (Timber's appended stack trace removed) then recordException; throwable-only logs no breadcrumb
     - no test existed: new ReleaseTreeTest (5 cases), red on the old behaviour (message case), then green; 484 tests; lint same; R8 inlines ReleaseTree/FirebaseCrashReporter as before, methods present in the mapping
+    - user kept LoggingInitializer in main (no build type source sets): BuildConfig.DEBUG is constant, a split would move ReleaseTreeTest out of testDebugUnitTest
+  - extra fix after 13 (user asked): screenshots builds plant DebugTree, not ReleaseTree; `shouldLogToCrashlytics` also needs `FirebaseCrashlytics.isCrashlyticsCollectionEnabled` (off in the screenshots manifest); checked by logcat of before/after screenshots APKs on API 37 (0 vs 3 startup lines); 498 tests incl. Konsist, lint same
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
