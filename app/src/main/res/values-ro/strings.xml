@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="action_bar_search_title">Căutare</string>
+    <string name="action_bar_search_hint">Căutați în Distance From Me</string>
+    <string name="search_bar_open_menu">Meniu</string>
+    <string name="search_bar_close">Închideți căutarea</string>
+    <string name="navigation_rail_close">Închideți meniul</string>
+    <string name="search_bar_clear">Ștergeți</string>
+    <string name="toast_loading_position">Se caută poziția dvs. Vă rugăm să așteptați câteva momente</string>
+    <string name="menu_load_title">Încărcați o distanță</string>
+    <string name="dialog_select_address_title">Alegeți o adresă</string>
+    <string name="dialog_load_distances_title">Alegeți o distanță</string>
+    <string name="menu_rate_app_title">Evaluați aplicația</string>
+    <string name="rate_app_prompt">Îți place să folosești această aplicație?</string>
+    <string name="rate_app_cta">Evalueaz-o acum</string>
+    <string name="menu_settings_title">Preferințe</string>
+    <string name="toast_first_point_needed">Vă rugăm să indicați un punct de pornire.</string>
+    <string name="navigation_drawer_starting_point_any_position_item">Orice poziție</string>
+    <string name="navigation_drawer_starting_point_current_position_item">Poziția actuală</string>
+    <string name="fab_show_chart_description">Afișați graficul de altitudine</string>
+    <string name="fab_my_location_description">Locația mea</string>
+    <string name="fab_undo_description">Anulați ultimul punct</string>
+    <string name="menu_about_title">Despre</string>
+    <string name="menu_help_feedback_title">Ajutor și feedback</string>
+    <string name="permission_rationale_title">Este necesară permisiunea de localizare</string>
+    <string name="permission_rationale_message">Această aplicație are nevoie de acces la locație pentru a afișa distanțe de la poziția dvs. actuală. Acordați permisiunea pentru a continua.\nDacă anulați, puteți selecta oricând poziții din orice punct al hărții.</string>
+    <string name="permission_rationale_grant">Acordați permisiunea</string>
+    <string name="permission_rationale_cancel">Anulați</string>
+    <string name="snackbar_location_permission_needed">Această funcție are nevoie de permisiuni de localizare.</string>
+    <string name="snackbar_location_permission_action">Deschideți setările</string>
+    <string name="toast_no_internet_connection">Fără conexiune la internet</string>
+    <string name="play_services_not_supported">Acest dispozitiv nu este compatibil cu Serviciile Google Play.</string>
+    <string name="map_hint_waiting_for_location">Se așteaptă poziția dvs.…</string>
+    <string name="map_hint_measure_from_location">Țineți apăsat pe un loc pentru a măsura distanța de unde vă aflați</string>
+    <string name="map_hint_start_anywhere">Atingeți un loc pentru a începe să măsurați</string>
+    <string name="map_hint_add_or_finish">Atingeți pentru a adăuga puncte sau țineți apăsat pe ultimul pentru a termina</string>
+    <string name="map_hint_open_details">Atingeți eticheta pentru a vedea adresele, a partaja distanța sau a o salva</string>
+    <string name="map_hint_close">Închideți sfatul</string>
+</resources>
