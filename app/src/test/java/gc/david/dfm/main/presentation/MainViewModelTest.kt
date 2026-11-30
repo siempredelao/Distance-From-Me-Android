@@ -385,6 +385,40 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `hides the my location button without location access`() {
+
+        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+    }
+
+    @Test
+    fun `hides the my location button until the first location arrives`() = runTest {
+
+        givenLocationTracked()
+
+        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+    }
+
+    @Test
+    fun `shows the my location button once a location arrives`() = runTest {
+        givenLocationTracked()
+
+        locations.emit(LONDON)
+
+        assertTrue(viewModel.uiState.value.isMyLocationButtonVisible)
+    }
+
+    @Test
+    fun `hides the my location button when location access is revoked`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        whenever(permissionChecker.isLocationPermissionGranted()).thenReturn(false)
+
+        viewModel.onLocationPermissionChanged()
+
+        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+    }
+
+    @Test
     fun `onMyLocationButtonClick does nothing without a location`() {
 
         viewModel.onMyLocationButtonClick()

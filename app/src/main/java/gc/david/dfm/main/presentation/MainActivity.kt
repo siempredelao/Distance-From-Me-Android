@@ -229,6 +229,7 @@ class MainActivity : FragmentActivity() {
                     // The chart keeps its last drawing, which belongs to another distance, until it has a profile
                     showChart = showChart && elevationUiState.elevation != null,
                     showChartFab = elevationUiState.elevation != null && !showChart,
+                    showMyLocationFab = mainUiState.isMyLocationButtonVisible,
                     distancesToLoad = mainUiState.selectFromDistancesLoaded,
                     addressSuggestions = addressUiState.multipleAddressesFound,
                     isMyLocationEnabled = mainUiState.distanceMode == DistanceMode.FROM_CURRENT_POINT

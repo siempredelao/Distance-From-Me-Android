@@ -30,6 +30,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -106,6 +107,7 @@ fun MainScreen(
     elevationData: ElevationUiModel?,
     showChart: Boolean,
     showChartFab: Boolean,
+    showMyLocationFab: Boolean,
     distancesToLoad: ImmutableList<DistanceSelectionUiModel>?,
     addressSuggestions: ImmutableList<AddressUiModel>?,
     isMyLocationEnabled: Boolean,
@@ -297,13 +299,14 @@ fun MainScreen(
                     .offset(x = -fabOffsetX)
                     // Clear of the navigation bar and, in landscape, of the display cutout
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.End))
-                    .padding(16.dp)
+                    .padding(16.dp),
+                // Between the buttons only, so that the lowest one keeps its place when the other is hidden
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Show Chart FAB
                 if (showChartFab) {
                     FloatingActionButton(
-                        onClick = onShowChartClick,
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        onClick = onShowChartClick
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ShowChart,
@@ -313,13 +316,15 @@ fun MainScreen(
                 }
 
                 // My Location FAB
-                FloatingActionButton(
-                    onClick = onMyLocationClick
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = stringResource(R.string.fab_my_location_description)
-                    )
+                if (showMyLocationFab) {
+                    FloatingActionButton(
+                        onClick = onMyLocationClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MyLocation,
+                            contentDescription = stringResource(R.string.fab_my_location_description)
+                        )
+                    }
                 }
             }
         }

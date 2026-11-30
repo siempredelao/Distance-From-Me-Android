@@ -267,6 +267,7 @@ class MainViewModel(
 
     private fun onLocationChanged(coordinates: Coordinates) {
         currentLocation.value = coordinates
+        _uiState.update { it.copy(isMyLocationButtonVisible = it.isLocationPermissionGranted) }
 
         if (appHasJustStarted) {
             Timber.tag(TAG).d("onLocationChanged appHasJustStarted")
@@ -476,7 +477,13 @@ class MainViewModel(
      * covers a grant made in the system settings.
      */
     fun onLocationPermissionChanged() {
-        _uiState.update { it.copy(isLocationPermissionGranted = permissionChecker.isLocationPermissionGranted()) }
+        val isGranted = permissionChecker.isLocationPermissionGranted()
+        _uiState.update {
+            it.copy(
+                isLocationPermissionGranted = isGranted,
+                isMyLocationButtonVisible = isGranted && currentLocation.value != null
+            )
+        }
     }
 
     fun onLocationPermissionRequestHandled() {
