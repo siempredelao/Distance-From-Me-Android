@@ -44,6 +44,7 @@
 
     <string name="fab_show_chart_description">Show elevation chart</string>
     <string name="fab_my_location_description">My location</string>
+    <string name="fab_undo_description">Undo last point</string>
 
     <string name="toast_first_point_needed">Starting point needed. Please select a point.</string>
 

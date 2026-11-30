@@ -66,6 +66,13 @@ class BaseCoordinatesRepositoryTest {
     }
 
     @Test
+    fun `removeLast delegates to memory data source`() {
+        repository.removeLast()
+
+        verify(memoryDataSource).removeLast()
+    }
+
+    @Test
     fun `clear delegates to memory data source`() {
         repository.clear()
 

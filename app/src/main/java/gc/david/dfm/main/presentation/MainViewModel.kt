@@ -107,11 +107,21 @@ class MainViewModel(
             .observeHint(combine(_uiState, currentLocation) { state, location -> state.toMapSituation(location) })
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
 
+    /** Whether there is a point to undo. The map draws exactly the stored points, so the two can't disagree. */
+    val isUndoAvailable: StateFlow<Boolean> =
+        coordinatesRepository
+            .observeDistance()
+            .map { it.isNotEmpty() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+
     // The situation that the user is acting on
     private val currentSituation get() = _uiState.value.toMapSituation(currentLocation.value)
 
     // Determines whether a multi-point distance is being marked on the map
     private var isUserSelectingPoints: Boolean = false
+
+    // Whether the path's first point is the device's location, which the app adds and the user never placed
+    private var pathStartsAtLocation = false
 
     // Ask for location at most once per screen, so a refusal can never turn into a prompt loop
     private var hasPromptedForLocationPermission = false
@@ -204,6 +214,8 @@ class MainViewModel(
                 is PositionListResult.Found -> {
                     val coordinates = result.positions.toCoordinates()
                     coordinatesRepository.setList(coordinates)
+                    // Every point of a saved distance is the user's, even one that was their location back then
+                    pathStartsAtLocation = false
 
                     plotDistances(coordinates, name, DrawDistanceUiModel.Source.DATABASE)
                 }
@@ -309,8 +321,9 @@ class MainViewModel(
 
         // To calculate the distance from the current position,
         // we effectively need the current position ;)
-        if (origin != null && this@MainViewModel.coordinates.isEmpty()) {
-            coordinatesRepository.append(origin)
+        if (this@MainViewModel.coordinates.isEmpty()) {
+            pathStartsAtLocation = origin != null
+            origin?.let(coordinatesRepository::append)
         }
         coordinatesRepository.append(coordinates)
 
@@ -325,6 +338,7 @@ class MainViewModel(
             DistanceMode.FROM_ANY_POINT if this@MainViewModel.coordinates.isEmpty() -> {
                 // The place starts a path, so the next tap adds to it instead of clearing it
                 isUserSelectingPoints = true
+                pathStartsAtLocation = false
                 coordinatesRepository.append(coordinates)
                 val markers = this@MainViewModel.coordinates.toMarkers()
                 _uiState.update {
@@ -372,6 +386,7 @@ class MainViewModel(
                 // To calculate the distance from the current position,
                 // we effectively need the current position ;)
                 if (this@MainViewModel.coordinates.isEmpty()) {
+                    pathStartsAtLocation = true
                     coordinatesRepository.append(origin)
                 }
             }
@@ -382,6 +397,27 @@ class MainViewModel(
         plotDistances(this@MainViewModel.coordinates, "", DrawDistanceUiModel.Source.MANUAL)
 
         isUserSelectingPoints = false
+    }
+
+    fun onUndoClick() {
+        coordinatesRepository.removeLast()
+
+        // The device's location only starts a path, so it goes with the last point the user placed
+        val userPointCount = coordinates.size - if (pathStartsAtLocation) 1 else 0
+        if (userPointCount <= 0) {
+            resetMap()
+            return
+        }
+
+        isUserSelectingPoints = true
+        val markers = coordinates.toMarkers()
+        _uiState.update {
+            it.copy(
+                mapState = it.mapState.copy(markers = markers, polylines = persistentListOf()),
+                // No distance, so no profile either
+                triggerElevationUpdate = emptyList()
+            )
+        }
     }
 
     fun onAddressSearch(query: String) {

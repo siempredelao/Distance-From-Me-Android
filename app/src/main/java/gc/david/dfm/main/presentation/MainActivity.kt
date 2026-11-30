@@ -105,6 +105,7 @@ class MainActivity : FragmentActivity() {
             DfmTheme {
                 val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
                 val hint by mainViewModel.hint.collectAsStateWithLifecycle()
+                val isUndoAvailable by mainViewModel.isUndoAvailable.collectAsStateWithLifecycle()
                 val elevationUiState by elevationViewModel.uiState.collectAsStateWithLifecycle()
                 val addressUiState by addressViewModel.uiState.collectAsStateWithLifecycle()
                 
@@ -230,6 +231,7 @@ class MainActivity : FragmentActivity() {
                     showChart = showChart && elevationUiState.elevation != null,
                     showChartFab = elevationUiState.elevation != null && !showChart,
                     showMyLocationFab = mainUiState.isMyLocationButtonVisible,
+                    showUndoFab = isUndoAvailable,
                     distancesToLoad = mainUiState.selectFromDistancesLoaded,
                     addressSuggestions = addressUiState.multipleAddressesFound,
                     isMyLocationEnabled = mainUiState.distanceMode == DistanceMode.FROM_CURRENT_POINT
@@ -278,6 +280,9 @@ class MainActivity : FragmentActivity() {
                     },
                     onMyLocationClick = {
                         mainViewModel.onMyLocationButtonClick()
+                    },
+                    onUndoClick = {
+                        mainViewModel.onUndoClick()
                     },
                     onShowChartClick = {
                         showChart = true

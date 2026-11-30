@@ -28,5 +28,7 @@ class BaseCoordinatesRepository(
 
     override fun append(coordinates: Coordinates) = memoryDataSource.append(coordinates)
 
+    override fun removeLast() = memoryDataSource.removeLast()
+
     override fun clear() = memoryDataSource.clear()
 }

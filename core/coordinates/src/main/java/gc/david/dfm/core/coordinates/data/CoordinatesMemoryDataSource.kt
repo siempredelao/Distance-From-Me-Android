@@ -32,6 +32,10 @@ class CoordinatesMemoryDataSource {
         _coordinates.update { it + coordinates }
     }
 
+    fun removeLast() {
+        _coordinates.update { it.dropLast(1) }
+    }
+
     fun clear() {
         _coordinates.update { emptyList() }
     }

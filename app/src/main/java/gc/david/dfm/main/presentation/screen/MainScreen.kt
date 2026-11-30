@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -108,6 +109,7 @@ fun MainScreen(
     showChart: Boolean,
     showChartFab: Boolean,
     showMyLocationFab: Boolean,
+    showUndoFab: Boolean,
     distancesToLoad: ImmutableList<DistanceSelectionUiModel>?,
     addressSuggestions: ImmutableList<AddressUiModel>?,
     isMyLocationEnabled: Boolean,
@@ -119,6 +121,7 @@ fun MainScreen(
     onMarkerClick: (MarkerData) -> Unit,
     onNavigationItemClick: (SideNavigationItemId) -> Unit,
     onMyLocationClick: () -> Unit,
+    onUndoClick: () -> Unit,
     onShowChartClick: () -> Unit,
     onElevationChartClose: () -> Unit,
     onDistanceSelected: (id: Long, name: String) -> Unit,
@@ -303,7 +306,17 @@ fun MainScreen(
                 // Between the buttons only, so that the lowest one keeps its place when the other is hidden
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Show Chart FAB
+                if (showUndoFab) {
+                    FloatingActionButton(
+                        onClick = onUndoClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Undo,
+                            contentDescription = stringResource(R.string.fab_undo_description)
+                        )
+                    }
+                }
+
                 if (showChartFab) {
                     FloatingActionButton(
                         onClick = onShowChartClick
@@ -315,7 +328,6 @@ fun MainScreen(
                     }
                 }
 
-                // My Location FAB
                 if (showMyLocationFab) {
                     FloatingActionButton(
                         onClick = onMyLocationClick

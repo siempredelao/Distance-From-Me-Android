@@ -25,5 +25,7 @@ interface CoordinatesRepository {
 
     fun append(coordinates: Coordinates)
 
+    fun removeLast()
+
     fun clear()
 }
