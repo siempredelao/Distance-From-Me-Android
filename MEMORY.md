@@ -509,6 +509,11 @@ metadata:
     - chosen (user): Play Store art; `app/src/main/res/drawable-nodpi/splash_icon.webp` (745 px, q90, 19.9 KB) + styles.xml comment; device check on API 37: same size and place, sharp at 1:1; 498 tests, lint same; survives resource shrinking in screenshots
     - plan B (user: "not a bad plan B"): NASA photo; NASA GIBS WMS `HLS_S30_Nadir_BRDF_Adjusted_Reflectance`, Gran Canaria 2024-04-04 bbox -15.85,27.70,-15.33,28.20, Fuerteventura 2024-10-23 bbox -14.55,28.00,-13.78,28.80; land mask by brightness + flood fill; credit "Contains modified Copernicus Sentinel data 2024"
   - 18 done (767c80cf)
+  - 19 (list max width): `ContentMaxWidth = 600.dp` in `:core:design-system`; FAQ, About, OpenSource `LazyColumn`s get `fillMaxSize().wrapContentWidth().widthIn(max = ContentMaxWidth)`, cards untouched
+    - user chose this (option 1) over per-item caps and over a shared BoxWithConstraints wrapper that turns the extra width into contentPadding; accepted cost: side margins on tablets don't scroll the list
+    - checked on API 37 at `wm size 1600x2560` + density 320, portrait and landscape: centred at 600 dp; phone portrait pixel-identical (only the gesture handle differs); 498 tests, Konsist, lint same
+    - device-check tips: SDK is /home/david/bin/android-sdk; `adb root` lets `am start` open the non-exported screens; right after boot `wm size` can raise "System UI isn't responding": wait ~20 s and check the shots
+  - 19 done (f618b167)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
