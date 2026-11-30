@@ -25,6 +25,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Replace the geocoding API](replace-geocoding-api.md) — future task: find a reliable replacement for Google Geocoding (search and reverse geocoding)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
+- [Toolbar shows app name](toolbar-shows-app-name.md) — future fix: Settings and Show info title their toolbar "Distance From Me" instead of the screen name
 ```
 
 ## commit-only-what-is-asked.md
@@ -527,6 +528,8 @@ metadata:
     - `localeFilters` strips a locale it does not list, so the device check adds it to `app/build.gradle.kts` for the build only and reverts it (the wiring is step 23)
     - generator `scratchpad/step22/write_locale.py <repo> <locale> <table.json>` writes the files with the licence header; `ui.sh tap "<text>"` taps by text or content-desc
     - menu shows "Debug section" / "Crash" in English on debug builds (debug-only, not translated)
+  - 22 el committed 58465810: `values-el` in 11 modules, 124 strings from English, polite form ("Πατήστε", "Επιλέξτε"), Greek question mark written as ";"; lint = baseline; emulator screens fit
+    - app data survives a reinstall, so hints retired in an earlier run stay hidden: `pm clear` (then set the app locale and grant location again) to see them
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
@@ -691,6 +694,29 @@ At the end of each change, show its diff in the reply itself, not only in a tool
 **Why:** on 2026-11-22, after move 1 of the organisation moves plan, the user asked "Can you show the diff at the end of each change?". Bash output doesn't reliably reach them, and they review from another device.
 
 **How to apply:** the diff goes after the summary and the reproduction steps, before asking whether to commit. Related: [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]], [[konsist-cleanup-series]].
+```
+
+## toolbar-shows-app-name.md
+
+```markdown
+---
+name: toolbar-shows-app-name
+description: "Future fix noted 2026-11-30: Settings and Show info show \"Distance From Me\" in the toolbar instead of the screen's name"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-11-30T22:51:47.140Z
+---
+
+- The user noticed it on 2026-11-30 in the step 22 translation screenshots and asked to fix it later (not part of the leftovers plan).
+- Screens whose toolbar shows the app name:
+  - Settings: `SettingsActivity` has no `android:label` in `features/settings/src/main/AndroidManifest.xml` and never sets a title, so the action bar falls back to the application label.
+  - Show info: `ShowInfoScreen.kt:118` uses `title = { Text(stringResource(R.string.app_name)) }`, and its manifest `android:label` is `@string/app_name` too.
+- FAQ ("Help & feedback"), About and Open source licences already show their own titles.
+- The fix needs new title strings in every supported locale (with pl/el/ro after the leftovers plan); show the English and Spanish for approval first ([[translate-latin-from-spanish]]).
+
+Related: [[leftovers-plan]].
 ```
 
 ## translate-latin-from-spanish.md
