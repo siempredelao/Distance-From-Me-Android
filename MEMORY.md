@@ -448,6 +448,9 @@ metadata:
     - `android sdk install` writes to ~/Android/Sdk (its own default), not sdk.dir: pass `--sdk=/home/david/bin/android-sdk`; the stray copy was moved/deleted
     - Elevation debug key answers OVER_QUERY_LIMIT on and off on 2026-11-29
     - disk: user OK to delete the API 35 image and the API 34 image + AVD after step 12 (reinstall with `--sdk` if Android 14 is needed again); API 37 AVD kept
+    - done: API 34 AVD and API 34/35 images deleted, 19 GB free; AVDs left: Pixel_4a_API_36, Pixel_4a_API_37
+  - 13 (ReleaseTree keeps the message) ready: `CrashReporter` seam + `FirebaseCrashReporter` in LoggingInitializer.kt; with a throwable it logs "<tag>: <message>" (Timber's appended stack trace removed) then recordException; throwable-only logs no breadcrumb
+    - no test existed: new ReleaseTreeTest (5 cases), red on the old behaviour (message case), then green; 484 tests; lint same; R8 inlines ReleaseTree/FirebaseCrashReporter as before, methods present in the mapping
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
