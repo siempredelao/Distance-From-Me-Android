@@ -44,8 +44,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -306,7 +306,7 @@ fun MainScreen(
                         modifier = Modifier.padding(bottom = 16.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ShowChart,
+                            imageVector = Icons.AutoMirrored.Filled.ShowChart,
                             contentDescription = stringResource(R.string.fab_show_chart_description)
                         )
                     }
