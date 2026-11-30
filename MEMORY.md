@@ -492,6 +492,12 @@ metadata:
   - 16 (ShowChart icon) ready: `Icons.AutoMirrored.Filled.ShowChart`; the compiler's only :app warning is gone; chart FAB pixel-identical before/after
     - the app has no `android:supportsRtl` (default false), so it is always LTR: force_rtl (setprop + settings + framework restart) and an `ar` app locale both stay LTR; an AutoMirrored icon never flips here
     - device-check tip: right after install, the first scripted search can be swallowed by the first location fix; launch once and wait first
+  - 16 done (c936bef7)
+  - 17 (predictive back) ready: `android:enableOnBackInvokedCallback="true"` + `tools:targetApi="33"` (lint UnusedAttribute, minSdk 24) on `<application>`; every Back path is AndroidX (2 BackHandlers, onBackPressedDispatcher), nothing overrides onBackPressed
+    - checked on a temporary API 34 AVD (gesture nav, `settings put global enable_back_animation 1`), deleted afterwards (user's choice): rail, search, Settings, licence detail/list, About, Show info, map all PASS in both builds, same Back counts; mid-swipe on the map only the after build shows the back-to-home preview
+    - search needs 2 Back swipes in both builds (the first goes to the focused field's input method); rail sometimes 2 (timing)
+    - found, not in the plan: after a search the camera can leave the destination marker and label under the status bar and search bar (API 34, Mountain View → Sacramento); the map's contentPadding only covers the navigation bar
+    - device-check tips: parse uiautomator dumps with an XML parser (licence texts break regexes); repeat empty dumps ("null root node"); the distance label is an info window drawn above the marker node, tap ~60 px above its top
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
