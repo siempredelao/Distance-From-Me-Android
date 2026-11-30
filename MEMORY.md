@@ -488,6 +488,10 @@ metadata:
     - no other change needed: both timeouts are IOExceptions (SocketTimeoutException, InterruptedIOException "timeout"), so logUnexpectedFailure logs a connectivity breadcrumb and the search shows the generic "Unable to get location" toast, as for a dropped network
     - checked on API 37 with netem 3000 ms, fresh process per search: before still loading at 33.8 s, result at 44.5 s; after: timeout at 15.3-16.0 s after onAddressSearch, then the toast
     - device-check tips: force-stop the app first (a reused connection needs fewer delayed packets); the Lottie loader is invisible to uiautomator; `screencap` takes ~4 s, so catch short toasts with `screenrecord` + ffmpeg frames
+  - 15 done (628ad90a)
+  - 16 (ShowChart icon) ready: `Icons.AutoMirrored.Filled.ShowChart`; the compiler's only :app warning is gone; chart FAB pixel-identical before/after
+    - the app has no `android:supportsRtl` (default false), so it is always LTR: force_rtl (setprop + settings + framework restart) and an `ar` app locale both stay LTR; an AutoMirrored icon never flips here
+    - device-check tip: right after install, the first scripted search can be swallowed by the first location fix; launch once and wait first
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
