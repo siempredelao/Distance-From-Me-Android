@@ -498,6 +498,17 @@ metadata:
     - search needs 2 Back swipes in both builds (the first goes to the focused field's input method); rail sometimes 2 (timing)
     - found, not in the plan: after a search the camera can leave the destination marker and label under the status bar and search bar (API 34, Mountain View → Sacramento); the map's contentPadding only covers the navigation bar
     - device-check tips: parse uiautomator dumps with an XML parser (licence texts break regexes); repeat empty dumps ("null root node"); the distance label is an info window drawn above the marker node, tap ~60 px above its top
+  - 17 done (88711d5e)
+  - 18 (splash icon) before: splash = launcher foreground bitmap (324 px xxhdpi) on fixed #4c9956, drawn ~790 px on the 440 dpi API 37 AVD; looks soft at 1:1 (lossless screencap, sent)
+    - debug and release foreground webps are byte-identical (orange/green is only the launcher background layer), so both splashes are the same
+    - the API 37 AVD had kept `debug.force_rtl` = 1 from step 16 (reset written just before `emu kill`, not saved); reset again with time to persist
+    - user: blurry, but an SVG of the photo art is too heavy; asked to recreate the art from scratch, preview both before touching the app
+    - insets tried on the splash: dp inset shrank the art ~6x, 25% inset = half size and crisp, a sized layer-list item is ignored
+    - previews made (scratchpad step18-art/scripts/render.py), same layout as today: flat VectorDrawable from Natural Earth 10m coastlines (public domain, 5.8 KB XML) and photo from NASA GIBS HLS S30 (Sentinel-2 derived: needs "Contains modified Copernicus Sentinel data 2024"; 1152 px webp 44 KB); Google Maps imagery can't be reused
+    - better source found (user's idea): `art/play-store/icon.png` has the same art on transparency at 1.72x (455 px wide vs 264); placed in a 745 px canvas with today's layout it draws ~1.06x at 440 dpi, ~1.35x at 560 dpi; q90 webp ~20 KB; no new art or credits
+    - chosen (user): Play Store art; `app/src/main/res/drawable-nodpi/splash_icon.webp` (745 px, q90, 19.9 KB) + styles.xml comment; device check on API 37: same size and place, sharp at 1:1; 498 tests, lint same; survives resource shrinking in screenshots
+    - plan B (user: "not a bad plan B"): NASA photo; NASA GIBS WMS `HLS_S30_Nadir_BRDF_Adjusted_Reflectance`, Gran Canaria 2024-04-04 bbox -15.85,27.70,-15.33,28.20, Fuerteventura 2024-10-23 bbox -14.55,28.00,-13.78,28.80; land mask by brightness + flood fill; credit "Contains modified Copernicus Sentinel data 2024"
+  - 18 done (767c80cf)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
