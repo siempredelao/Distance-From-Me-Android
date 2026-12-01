@@ -439,7 +439,6 @@ class MainViewModel(
                     markers = persistentListOf(),
                     polylines = persistentListOf()
                 ),
-                showChart = false,
                 // No distance, so no profile either
                 triggerElevationUpdate = emptyList()
             )
@@ -472,10 +471,6 @@ class MainViewModel(
 
     fun onMapClearHandled() {
         _uiState.update { it.copy(mapState = it.mapState.copy(clearMap = false)) }
-    }
-
-    fun onShowChartHandled() {
-        _uiState.update { it.copy(showChart = false) }
     }
 
     fun onHintClosed(hint: MapHint) {

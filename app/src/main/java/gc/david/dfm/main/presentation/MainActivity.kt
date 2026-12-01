@@ -119,15 +119,16 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                // Handle showChart from both ViewModels
-                LaunchedEffect(elevationUiState.showChart, mainUiState.showChart) {
+                // Chart visibility is still to be decided. Until then this keeps what the app does today: a new profile
+                // and every Activity creation close the chart, also right after the effect above has opened it, so only
+                // the chart button opens it.
+                LaunchedEffect(elevationUiState.showChart) {
                     if (elevationUiState.showChart) {
                         showChart = true
                         elevationViewModel.onShowChartHandled()
                     }
-                    if (!mainUiState.showChart && showChart) {
+                    if (showChart) {
                         showChart = false
-                        mainViewModel.onShowChartHandled()
                     }
                 }
 

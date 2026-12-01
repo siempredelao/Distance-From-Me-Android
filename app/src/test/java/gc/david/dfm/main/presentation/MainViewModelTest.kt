@@ -621,7 +621,8 @@ class MainViewModelTest {
         assertTrue(viewModel.uiState.value.mapState.clearMap)
         assertTrue(viewModel.uiState.value.mapState.markers.isEmpty())
         assertTrue(viewModel.uiState.value.mapState.polylines.isEmpty())
-        assertFalse(viewModel.uiState.value.showChart)
+        // An empty profile is what hides the chart
+        assertEquals(emptyList<Coordinates>(), viewModel.uiState.value.triggerElevationUpdate)
     }
 
     @Test
@@ -836,13 +837,6 @@ class MainViewModelTest {
         viewModel.onMapClearHandled()
 
         assertFalse(viewModel.uiState.value.mapState.clearMap)
-    }
-
-    @Test
-    fun `onShowChartHandled hides chart`() {
-        viewModel.onShowChartHandled()
-
-        assertFalse(viewModel.uiState.value.showChart)
     }
 
     @Test
