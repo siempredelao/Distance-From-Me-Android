@@ -5,7 +5,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 ## MEMORY.md (index)
 
 ```markdown
-- [Konsist cleanup series](konsist-cleanup-series.md) — skill-driven cleanup on develop: first 6-step plan done; second 15-step plan (iridescent-bouncing-squirrel) in progress; third plan (module reorganisation, eager-scribbling-ladybug) completed 2026-11-23; fourth plan (skill audit, mighty-dazzling-fog) completed 2026-11-25; toolchain upgrade for the maps-compose leak still to plan
+- [Konsist cleanup series](konsist-cleanup-series.md) — skill-driven cleanup on develop: first 6-step plan done; second 15-step plan (iridescent-bouncing-squirrel) in progress; third plan (module reorganisation, eager-scribbling-ladybug) completed 2026-11-23; fourth plan (skill audit, mighty-dazzling-fog) completed 2026-11-25; the toolchain upgrade for the maps-compose leak was done in the leftovers plan
 - [Commit only what is asked](commit-only-what-is-asked.md) — never commit work the user did not name; leave it for their review
 - [Reproduction steps for fixes](reproduction-steps-for-fixes.md) — every reported fix comes with before/after steps to reproduce it
 - [One plan step at a time](one-plan-step-at-a-time.md) — finish and commit the current step before starting the next
@@ -19,9 +19,9 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; showChart removal deferred
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
-- [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language, no Polish translation yet
-- [Translate to Polish, Greek and Romanian](translate-polish-greek-romanian.md) — future work: the uncovered languages above 1% of users; Arabic left out
-- [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28: build hygiene, toolchain + targetSdk 37, logging, polish, two FABs, pl/el/ro; progress per step
+- [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
+- [Next release notes](next-release-notes.md) — version 37 is the first with pl/el/ro: screenshots for all 10 languages, notes in 14 locales, new listings to upload
+- [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
 - [Replace the geocoding API](replace-geocoding-api.md) — future task: find a reliable replacement for Google Geocoding (search and reverse geocoding)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
@@ -385,7 +385,7 @@ Since Oct 2026 the user has been cleaning up the codebase with the Android/Compo
 ```markdown
 ---
 name: leftovers-plan
-description: "Fifth plan (approved 2026-11-28): build hygiene, toolchain (AGP 9, SDK 37, maps-compose 9), logging, polish, My location/Undo FABs, pl/el/ro translations; progress per step"
+description: "Fifth plan (approved 2026-11-28, steps done 2026-12-01): build hygiene, toolchain (AGP 9, SDK 37, maps-compose 9), logging, polish, My location/Undo FABs, pl/el/ro translations; end-of-plan verification pending"
 metadata:
   node_type: memory
   type: project
@@ -539,9 +539,13 @@ metadata:
     - old notes 35/36 not translated (user): `FIRST_NOTES_VERSION_CODE` in the test makes pl/el/ro notes start at version code 37
     - two mutations caught (empty map; pl removed from localeFilters); lint = baseline; APK has el/pl/ro configs
     - validate-only not run: the user said "Just commit" (still ask before any Play call; no pl/el/ro screenshots until step 25, and a run without --skip-images stops on them)
+  - 25 (screenshots) deferred to the next release (user, 2026-12-01): `take_store_screenshots.sh` only runs after a "Version … final" commit, and the release retakes every language anyway (see [[next-release-notes]]); the plan's "add pl/el/ro labels" was moot, the script reads `values-<language>`
+  - 26 (docs) committed d30558e0: CLAUDE.md already current (leak bullet went in step 11, Java 17 in a2aa54f0, locales in step 23; the mapping-upload Known issue stays, still true); JaCoCo 0.8.14 re-measured through a throwaway init script (`scratchpad/step26/jacoco.init.gradle` + `coverage.py` + `rewrite.py`): branches 261/292 (89%) -> 262/278 (94%), lines 97%; BRANCH_COVERAGE_REPORT.md and README updated
+    - init script: `--continue`, because modules without tests fail `createDebugUnitTestCoverageReport`; JVM modules keep old `test-results/testDebugUnitTest` from their Android days, which double-count tests
+- Still open after step 26: the plan's end-of-plan Verification (full test/Konsist/lint/assembleDebug vs the step-1 baseline, release build + Crashlytics-off smoke run on API 37 and 34, LeakCanary dark-mode case, full smoke run in en, es and a new language) and the user's long-press pass for 1a, 11 and 21
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
-**How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
+**How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Its steps 20-24 replaced the future notes on the My location FAB, the Undo FAB and the pl/el/ro translations, which are deleted. See [[next-release-notes]].
 ```
 
 ## map-behaviour-decisions.md
@@ -578,6 +582,28 @@ Keep memory files scannable: group progress under headings and use unordered lis
 
 **Why:** on 2026-11-22 the user said the memory file was "hard to follow on the plans paragraphs" and asked for unordered lists. The plan progress had grown into one paragraph of several hundred words.
 **How to apply:** when recording a step, update or add its list item (step, short description, commit) instead of appending a sentence. Related: [[konsist-cleanup-series]].
+```
+
+## next-release-notes.md
+
+```markdown
+---
+name: next-release-notes
+description: "What the next release (version code 37) needs beyond RELEASING.md: the first one with Polish, Greek and Romanian, and a changed map screen"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-12-01T07:44:16.998Z
+---
+
+- The first release with pl/el/ro (wired in c3b59c7c on 2026-12-01, not released yet).
+- Screenshots (RELEASING step 9): retake all 10 languages on all 3 devices. The map screen changed (Undo and My location buttons), and pl/el/ro have no pictures at all: leftovers step 25 was deferred to this release (user, 2026-12-01).
+- Release notes (RELEASING step 6): 14 locales; pl-PL, el-GR and ro start with 37.txt (`FIRST_NOTES_VERSION_CODE` in `StoreListingKonsistTest`).
+- Listing: the new pl-PL, el-GR and ro listings and the shorter "Available in 10 languages…" line are only in the repo. The user uploads them (`upload_store_listing.sh`); without pl/el/ro screenshots, only with `--skip-images`. `--validate-only` was never run for them.
+- `whats_new_message` exists in pl/el/ro too: rewrite it in all 10 languages.
+
+Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]].
 ```
 
 ## no-tests-for-logging.md
@@ -744,33 +770,10 @@ metadata:
 - Latin-root languages (ca, fr, it, pt, and es-419/pt-BR variants) are translated from the **Spanish** text, not the English one.
 - The user verifies the English and Spanish texts; show those two for approval first, then translate the rest from the approved Spanish.
 - German stays translated from English.
-- Planned languages (2026-11-28): Romanian from Spanish; Polish and Greek from English. See [[translate-polish-greek-romanian]].
+- Planned languages (2026-11-28): Romanian from Spanish; Polish and Greek from English. Done 2026-12-01 in the [[leftovers-plan]].
 
 **Why:** the user reads English and Spanish well, so Spanish is the checked source for the languages closest to it (said 2026-11-26, when they rewrote the es-ES release notes for 4.1.0).
 **How to apply:** app strings, store listing texts and release notes alike (see [[fastlane-play-store-plan]]). Never commit translations before the user has approved the English and Spanish they come from.
-```
-
-## translate-polish-greek-romanian.md
-
-```markdown
----
-name: translate-polish-greek-romanian
-description: "Future work decided 2026-11-28: translate the app and its Play listing into Polish, Greek and Romanian, the uncovered languages above 1% of users"
-metadata:
-  type: project
----
-
-- Decided 2026-11-28 from the Play Console numbers in [[user-base-countries-languages]]: Polish ~15%, Greek 1.4%, Romanian 1.2% of users, none translated yet.
-- Arabic (1.3%) is also above 1% but wasn't chosen; it would need right-to-left layout. Ask before adding it.
-- Not planned or started yet: offer it when the user picks the next work.
-
-What it touches (as of 2026-11-28):
-- ~136 strings in 11 `res/values/strings.xml` (app 36, settings 24, show-info 19, faq 18, about 17, opensource 8, core/address 6, feedback 3, elevation 2, support/android 2, address 1): new `values-pl`, `values-el`, `values-ro`.
-- `localeFilters` in `app/build.gradle.kts` (line ~52) and the supported locales line in `CLAUDE.md`.
-- Play listing: `fastlane/metadata/android/pl-PL`, `el-GR`, `ro` (check Play's exact codes) with title, short and full description; `StoreListingKonsistTest` locale list; release notes in every locale from then on (RELEASING step 6).
-- Screenshots: `take_store_screenshots.sh` builds its language list from the listing folders; `store_screenshots.py` finds controls by their translated text. 3 more languages x 3 devices.
-
-Source text (user, 2026-11-28): Romanian from the approved Spanish; Polish and Greek from the approved English. Same rule as [[translate-latin-from-spanish]]: the user verifies only English and Spanish.
 ```
 
 ## user-base-countries-languages.md
@@ -778,7 +781,7 @@ Source text (user, 2026-11-28): Romanian from the approved Spanish; Polish and G
 ```markdown
 ---
 name: user-base-countries-languages
-description: "Play Console users with the app installed (30-day average), Nov 2026: countries, and languages grouped; Polish is the 2nd language but the app has no Polish"
+description: "Play Console users with the app installed (30-day average), Nov 2026: countries, and languages grouped; Polish is the 2nd language (translated 2026-12-01)"
 metadata:
   type: project
 ---
@@ -789,7 +792,8 @@ From Play Console screenshots the user shared on 2026-11-28 ("Usuarios con la ap
 - Languages (13 Nov 2026): English (US) 763.8, Polish 423.3, English (UK) 389.4, French 248.7, Italian 201.5, Spanish (US) 77.4, German 76.5, Spanish (Spain) 75.9, English (Australia) 59.6, Portuguese (Brazil) 57.9.
 - More languages (26 Nov 2026), sent later: en-ZA 58.2, en-IN 45.9, Greek 39.5, pt-PT 37.2, Romanian 32.9, en-CA 27.1, French (no region) 24.8, Croatian 22.8, Arabic (no region) 22.9, es-419 16.0, Serbian 16.7, Dutch 18.9, Russian 18.7, ar-EG 14.9, Swedish 14.0, Indonesian 14.0, Norwegian 15.3, de-AT 13.1, Danish 10.0, en-IE 11.7.
 - Grouped by language (mixing both dates, shown entries only, total about 2,849): English 1,355.7 (48%), Polish 423.3 (15%), French 273.4, Italian 201.5, Spanish 169.3, Portuguese 95.1, German 89.7, Greek 39.5, Arabic 37.8, Romanian 32.9, then Croatian, Dutch, Russian, Serbian, Norwegian, Indonesian, Swedish, Danish (10-23 each). Supported languages are about 77%.
-- The app and its listing have no Polish (locales en, ca, de, es, fr, it, pt; listing ca, de-DE, en-GB, es-ES, fr-FR, it-IT, pt-PT), although Poland is the 1st country and Polish the 2nd language. Catalan isn't in the top 10.
+- In Nov 2026 the app and its listing had no Polish, although Poland was the 1st country and Polish the 2nd language. Polish, Greek and Romanian were added on 2026-12-01 (app and listing, released from version 37). Catalan isn't in the top 10.
+- Arabic (1.3%) is also above 1% but wasn't chosen: it needs right-to-left layout. Ask before adding it.
 
 **How to apply:** weigh these when choosing translations or listing locales (e.g. a Polish translation and a pl-PL listing). Ask for fresh numbers before relying on them later. See [[translate-latin-from-spanish]], [[fastlane-play-store-plan]].
 ```
