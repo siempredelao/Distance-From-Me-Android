@@ -36,6 +36,11 @@ class CoordinatesMemoryDataSource {
         _coordinates.update { it.dropLast(1) }
     }
 
+    fun replaceAll(coordinates: List<Coordinates>) {
+        // A copy, so a caller's mutable list can't change the points behind the flow's back
+        _coordinates.value = coordinates.toList()
+    }
+
     fun clear() {
         _coordinates.update { emptyList() }
     }

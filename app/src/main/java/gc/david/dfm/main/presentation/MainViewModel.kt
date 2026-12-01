@@ -215,7 +215,7 @@ class MainViewModel(
             when (val result = getPositionListUseCase(id)) {
                 is PositionListResult.Found -> {
                     val coordinates = result.positions.toCoordinates()
-                    coordinatesRepository.setList(coordinates)
+                    coordinatesRepository.replaceAll(coordinates)
                     // Every point of a saved distance is the user's, even one that was their location back then
                     pathStartsAtLocation = false
 
@@ -540,11 +540,6 @@ class MainViewModel(
     // Simple markers, with no distance info yet
     private fun List<Coordinates>.toMarkers() =
         map { MarkerData(position = it.toUiModel()) }.toImmutableList()
-
-    private fun CoordinatesRepository.setList(list: List<Coordinates>) {
-        clear()
-        list.forEach(coordinatesRepository::append)
-    }
 
     private fun plotDistances(
         coordinates: List<Coordinates>,

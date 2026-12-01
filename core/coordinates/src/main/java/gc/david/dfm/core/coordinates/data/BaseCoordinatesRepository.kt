@@ -30,5 +30,8 @@ class BaseCoordinatesRepository(
 
     override fun removeLast() = memoryDataSource.removeLast()
 
+    override fun replaceAll(coordinates: List<Coordinates>) =
+        memoryDataSource.replaceAll(coordinates)
+
     override fun clear() = memoryDataSource.clear()
 }

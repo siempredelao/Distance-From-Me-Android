@@ -42,9 +42,29 @@ class CoordinatesMemoryDataSourceTest {
         assertEquals(emptyList<Coordinates>(), dataSource.observe().value)
     }
 
+    @Test
+    fun `replaceAll puts the new points in place of the old ones`() {
+        dataSource.append(MADRID)
+
+        dataSource.replaceAll(listOf(LONDON, PARIS))
+
+        assertEquals(listOf(LONDON, PARIS), dataSource.observe().value)
+    }
+
+    @Test
+    fun `replaceAll keeps its own copy of the points`() {
+        val points = mutableListOf(MADRID)
+
+        dataSource.replaceAll(points)
+        points += LONDON
+
+        assertEquals(listOf(MADRID), dataSource.observe().value)
+    }
+
     private companion object {
 
         val MADRID = Coordinates(40.4168, -3.7038)
         val LONDON = Coordinates(51.5074, -0.1278)
+        val PARIS = Coordinates(48.8566, 2.3522)
     }
 }

@@ -27,5 +27,7 @@ interface CoordinatesRepository {
 
     fun removeLast()
 
+    fun replaceAll(coordinates: List<Coordinates>)
+
     fun clear()
 }
