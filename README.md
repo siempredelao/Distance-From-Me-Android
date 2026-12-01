@@ -67,7 +67,7 @@ Shared Gradle setup lives in the `build-logic/` convention plugins.
 ## Testing
 
 - **File coverage: 100%** - All ViewModels, Mappers, Repositories, Formatters, and UseCases have unit tests
-- **Branch coverage: 89%** - Measured with JaCoCo over those classes, `MapHintProcessor`, `UnitConverter` and `DistanceCalculator`
+- **Branch coverage: 94%** - Measured with JaCoCo over those classes, `MapHintProcessor`, `UnitConverter` and `DistanceCalculator`
 
 For detailed branch coverage analysis, see [BRANCH_COVERAGE_REPORT.md](BRANCH_COVERAGE_REPORT.md).
 

@@ -1,20 +1,20 @@
 # Branch Coverage Report
 **Project**: Distance From Me Android
 
-**Method**: JaCoCo 0.8.12 over `./gradlew testDebugUnitTest`, measured on 2026-11-25. The build doesn't run JaCoCo, so these numbers only change when someone measures again. "Tests" counts each case of a parameterized test.
+**Method**: JaCoCo 0.8.14 over `./gradlew testDebugUnitTest`, measured on 2026-12-01. The build doesn't run JaCoCo, so these numbers only change when someone measures again. "Tests" counts each case of a parameterized test.
 
 JaCoCo counts branches in the bytecode, so some belong to code the compiler adds, for example for coroutines, and a test may not be able to reach them. "none" means a class has no branches.
 
 ## Summary
 | Component | Classes | With tests | Tests | Branches | Lines |
 |---|---|---|---|---|---|
-| UseCases | 9 | 9 | 25 | 4/4 (100%) | 24/25 (96%) |
-| Repositories | 9 | 9 | 43 | 19/21 (90%) | 88/90 (97%) |
+| UseCases | 9 | 9 | 25 | 4/4 (100%) | 21/21 (100%) |
+| Repositories | 9 | 9 | 44 | 19/20 (95%) | 94/97 (96%) |
 | Mappers | 11 | 11 | 56 | 60/60 (100%) | 161/162 (99%) |
 | Formatters | 2 | 2 | 14 | 2/2 (100%) | 10/10 (100%) |
-| ViewModels | 7 | 7 | 122 | 126/149 (84%) | 522/540 (96%) |
-| Other domain classes | 3 | 3 | 75 | 50/56 (89%) | 61/63 (96%) |
-| **Total** | **41** | **41** | **335** | **261/292 (89%)** | **866/890 (97%)** |
+| ViewModels | 7 | 7 | 141 | 128/138 (92%) | 535/550 (97%) |
+| Other domain classes | 3 | 3 | 75 | 49/54 (90%) | 60/62 (96%) |
+| **Total** | **41** | **41** | **355** | **262/278 (94%)** | **881/902 (97%)** |
 
 ## UseCases
 | Class | Tests | Branches | Lines |
@@ -26,19 +26,19 @@ JaCoCo counts branches in the bytecode, so some belong to code the compiler adds
 | GetElevationByCoordinatesUseCase | 6 | 4/4 (100%) | 4/4 (100%) |
 | GetOpenSourceLibrariesUseCase | 2 | none | 2/2 (100%) |
 | GetPositionListUseCase | 3 | none | 2/2 (100%) |
-| GetStoredDistancesUseCase | 2 | none | 6/7 (85%) |
+| GetStoredDistancesUseCase | 2 | none | 3/3 (100%) |
 | SaveDistanceUseCase | 2 | none | 2/2 (100%) |
 
 ## Repositories
 | Class | Tests | Branches | Lines |
 |---|---|---|---|
-| BaseAddressRepository | 3 | none | 5/5 (100%) |
-| BaseCoordinatesRepository | 5 | none | 5/5 (100%) |
+| BaseAddressRepository | 3 | 2/2 (100%) | 9/9 (100%) |
+| BaseCoordinatesRepository | 6 | none | 6/6 (100%) |
 | BaseDistanceModeRepository | 2 | none | 5/5 (100%) |
 | BaseDistanceRepository | 5 | 2/2 (100%) | 10/10 (100%) |
-| BaseElevationRepository | 2 | none | 4/4 (100%) |
+| BaseElevationRepository | 2 | 1/2 (50%) | 6/7 (85%) |
 | BaseHintRepository | 5 | 2/2 (100%) | 9/9 (100%) |
-| BaseLocationRepository | 7 | 7/9 (77%) | 28/30 (93%) |
+| BaseLocationRepository | 7 | 4/4 (100%) | 27/29 (93%) |
 | BaseOpenSourceRepository | 1 | none | 5/5 (100%) |
 | BaseSettingsRepository | 13 | 8/8 (100%) | 17/17 (100%) |
 
@@ -67,21 +67,21 @@ JaCoCo counts branches in the bytecode, so some belong to code the compiler adds
 | Class | Tests | Branches | Lines |
 |---|---|---|---|
 | AddressViewModel | 9 | 12/12 (100%) | 46/54 (85%) |
-| ElevationViewModel | 16 | 12/12 (100%) | 33/33 (100%) |
-| MainViewModel | 63 | 55/75 (73%) | 265/273 (97%) |
+| ElevationViewModel | 16 | 12/12 (100%) | 32/32 (100%) |
+| MainViewModel | 82 | 63/72 (87%) | 283/288 (98%) |
 | OpenSourceViewModel | 5 | 8/8 (100%) | 18/18 (100%) |
 | SaveDistanceViewModel | 5 | 4/4 (100%) | 33/33 (100%) |
 | SettingsViewModel | 2 | none | 12/14 (85%) |
-| ShowInfoViewModel | 22 | 35/38 (92%) | 115/115 (100%) |
+| ShowInfoViewModel | 22 | 29/30 (96%) | 111/111 (100%) |
 
 ## Other domain classes
 | Class | Tests | Branches | Lines |
 |---|---|---|---|
-| MapHintProcessor | 27 | 32/36 (88%) | 27/29 (93%) |
+| MapHintProcessor | 27 | 31/34 (91%) | 26/28 (92%) |
 | UnitConverter | 25 | 14/16 (87%) | 12/12 (100%) |
 | DistanceCalculator | 23 | 4/4 (100%) | 22/22 (100%) |
 
 ## Missed branches
-- `MainViewModel` (20): among them the `catch` in `onLoadDistancesClick`, which no test runs, and one to three branches on each of 14 other lines.
-- `MapHintProcessor` (4), `ShowInfoViewModel` (3) and `UnitConverter` (2): each is one branch of a line whose others are covered.
-- `BaseLocationRepository` (2): on the line that opens its `callbackFlow`.
+- `MainViewModel` (9): one or two branches on each of 8 lines, mostly `when` guards and `&&` conditions whose other outcomes are covered.
+- `MapHintProcessor` (3), `UnitConverter` (2) and `ShowInfoViewModel` (1): each is one branch of a line whose others are covered.
+- `BaseElevationRepository` (1): a rejected answer, which is only logged; logging has no tests.
