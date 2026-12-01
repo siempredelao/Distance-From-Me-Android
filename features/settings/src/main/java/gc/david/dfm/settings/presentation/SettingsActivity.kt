@@ -18,8 +18,14 @@ package gc.david.dfm.settings.presentation
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import gc.david.dfm.settings.R
 import gc.david.dfm.settings.databinding.ActivitySettingsBinding
 
@@ -27,9 +33,29 @@ class SettingsActivity : AppCompatActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The same system bars as the other screens: the toolbar green runs under the status bar and the display
+        // cutout, so no strip of window background shows there, and the insets below keep the content clear of them
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         ActivitySettingsBinding.inflate(layoutInflater).apply {
             setContentView(root)
             setSupportActionBar(tbMain)
+            ViewCompat.setOnApplyWindowInsetsListener(root) { _, windowInsets ->
+                val insets = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+                )
+                // A navigation bar on the side (three buttons in landscape) keeps the whole screen beside it, as About
+                // does, so the toolbar doesn't run under the buttons while the status bar stops there
+                val sideBar = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+                root.updatePadding(left = sideBar.left, right = sideBar.right)
+                val left = insets.left - sideBar.left
+                val right = insets.right - sideBar.right
+                tbMain.updatePadding(left = left, top = insets.top, right = right)
+                settingsActivityContainerFramelayout.updatePadding(left = left, right = right, bottom = insets.bottom)
+                WindowInsetsCompat.CONSUMED
+            }
         }
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
