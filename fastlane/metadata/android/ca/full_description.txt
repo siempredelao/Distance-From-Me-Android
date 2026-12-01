@@ -9,7 +9,7 @@ Característiques:
 - Desi les distàncies amb un nom i torni a carregar-les més endavant
 - Comparteixi una distància amb els seus amics
 - Triï entre quilòmetres i metres, o milles, iardes i peus
-- Disponible en català, castellà, anglès, francès, alemany, italià i portuguès
+- Disponible en 10 idiomes, entre ells català i anglès
 
 La seva ubicació només es fa servir si vostè ho permet. Sense ella, pot continuar mesurant entre qualsevol punt del mapa.
 

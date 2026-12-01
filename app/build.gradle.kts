@@ -49,7 +49,7 @@ android {
 		applicationId = "gc.david.dfm"
 		versionName = libs.versions.appVersionName.get()
 		versionCode = libs.versions.appVersionCode.get().toInt()
-		androidResources.localeFilters.addAll(listOf("en", "ca", "de", "es", "fr", "it", "pt"))
+		androidResources.localeFilters.addAll(listOf("en", "ca", "de", "el", "es", "fr", "it", "pl", "pt", "ro"))
 	}
 
 	buildTypes {

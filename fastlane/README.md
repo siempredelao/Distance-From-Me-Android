@@ -34,12 +34,15 @@ The folder names are the codes Play Console uses, which differ from the app's ow
 | `en` | `en-GB` |
 | `ca` | `ca` |
 | `de` | `de-DE` |
+| `el` | `el-GR` |
 | `es` | `es-ES` |
 | `fr` | `fr-FR` |
 | `it` | `it-IT` |
+| `pl` | `pl-PL` |
 | `pt` | `pt-PT` |
+| `ro` | `ro` |
 
-The notes of 4.0.3 (version code 35) also exist in four locales that have no listing of their own: `en-US`, `es-419`, `es-US` and `pt-BR`. Their folders hold only `changelogs/`, and every release has notes in all 11. `en-US` copies `en-GB`, and `es-US` copies `es-419`.
+The notes of 4.0.3 (version code 35) also exist in four locales that have no listing of their own: `en-US`, `es-419`, `es-US` and `pt-BR`. Their folders hold only `changelogs/`, and every release has notes in all 14, except that Polish, Greek and Romanian, added after 4.1.0, start with version code 37. `en-US` copies `en-GB`, and `es-US` copies `es-419`.
 
 `StoreListingKonsistTest` in `:tools:konsist` checks the locales, the limits and that the notes are lists. A new language needs its entry there too.
 

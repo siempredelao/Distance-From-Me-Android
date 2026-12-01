@@ -9,7 +9,7 @@ Funzionalità:
 - Salva le tue distanze con un nome e caricale di nuovo in seguito
 - Condividi una distanza con i tuoi amici
 - Scegli tra chilometri e metri oppure miglia, iarde e piedi
-- Disponibile in italiano, inglese, spagnolo, francese, tedesco, portoghese e catalano
+- Disponibile in 10 lingue, tra cui italiano e inglese
 
 La tua posizione viene usata solo se lo permetti. Senza, puoi comunque misurare tra qualsiasi punto della mappa.
 

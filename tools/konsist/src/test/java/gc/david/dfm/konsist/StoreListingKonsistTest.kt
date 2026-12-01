@@ -60,11 +60,13 @@ class StoreListingKonsistTest {
 
     @Test
     fun `release notes exist in every locale, within the limit`() {
-        val versionCodes = notesFiles().map { it.name }.toSet()
+        val versionCodes = notesFiles().map { it.nameWithoutExtension.toInt() }.toSet()
         check(versionCodes.isNotEmpty()) { "No release notes found under ${metadata.path}" }
 
-        val violations = versionCodes.flatMap { name ->
-            NOTES_LOCALES.mapNotNull { locale -> violation(metadata.resolve("$locale/changelogs/$name"), NOTES_LIMIT) }
+        val violations = versionCodes.flatMap { versionCode ->
+            NOTES_LOCALES
+                .filter { locale -> versionCode >= FIRST_NOTES_VERSION_CODE.getOrDefault(locale, 0) }
+                .mapNotNull { locale -> violation(metadata.resolve("$locale/changelogs/$versionCode.txt"), NOTES_LIMIT) }
         }
 
         assertEquals(emptyList<String>(), violations)
@@ -103,14 +105,20 @@ class StoreListingKonsistTest {
             "en" to "en-GB",
             "ca" to "ca",
             "de" to "de-DE",
+            "el" to "el-GR",
             "es" to "es-ES",
             "fr" to "fr-FR",
             "it" to "it-IT",
+            "pl" to "pl-PL",
             "pt" to "pt-PT",
+            "ro" to "ro",
         )
 
         // These get release notes but have no listing of their own.
         val NOTES_LOCALES = PLAY_LOCALES.values.toSet() + setOf("en-US", "es-419", "es-US", "pt-BR")
+
+        // Languages added after a release have no notes for it, so their notes start at this version code.
+        val FIRST_NOTES_VERSION_CODE = mapOf("el-GR" to 37, "pl-PL" to 37, "ro" to 37)
 
         val LISTING_LIMITS = mapOf(
             "title.txt" to 30,

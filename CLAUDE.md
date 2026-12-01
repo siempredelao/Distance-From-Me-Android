@@ -107,4 +107,4 @@ Play Store work lives in `scripts/` (the fastlane uploads of a release and of th
 - Every source file starts with the Apache 2.0 license header, "Copyright (c) 2026 David Aguiar Gonzalez".
 - Code style follows `code-style/settings.jar` (Android Studio code style export).
 - Commit messages follow the style at https://chris.beams.io/posts/git-commit/ (imperative subject line). Work happens on `develop` and is merged into `master` for releases.
-- Supported locales are en, ca, de, es, fr, it, and pt (`localeFilters` in `app/build.gradle.kts`). New user-facing strings need translations for all of them.
+- Supported locales are en, ca, de, el, es, fr, it, pl, pt, and ro (`localeFilters` in `app/build.gradle.kts`). New user-facing strings need translations for all of them.

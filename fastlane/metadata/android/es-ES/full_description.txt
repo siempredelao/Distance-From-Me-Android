@@ -9,7 +9,7 @@ Características:
 - Guarde sus distancias con un nombre y cárguelas de nuevo más adelante
 - Comparta una distancia con sus amigos
 - Elija entre kilómetros y metros, o millas, yardas y pies
-- Disponible en español, inglés, francés, alemán, italiano, portugués y catalán
+- Disponible en 10 idiomas, entre ellos español e inglés
 
 Su ubicación solo se usa si usted lo permite. Sin ella, puede seguir midiendo entre cualquier punto del mapa.
 

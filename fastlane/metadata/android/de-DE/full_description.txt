@@ -9,7 +9,7 @@ Funktionen:
 - Speichern Sie Ihre Entfernungen mit einem Namen und laden Sie sie später wieder
 - Teilen Sie eine Entfernung mit Ihren Freunden
 - Wählen Sie zwischen Kilometern und Metern oder Meilen, Yards und Fuß
-- Verfügbar auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Portugiesisch und Katalanisch
+- Verfügbar in 10 Sprachen, darunter Deutsch und Englisch
 
 Ihr Standort wird nur verwendet, wenn Sie es erlauben. Ohne ihn können Sie weiterhin zwischen beliebigen Punkten auf der Karte messen.
 

@@ -9,7 +9,7 @@ Fonctionnalités :
 - Enregistrez vos distances avec un nom et rechargez-les plus tard
 - Partagez une distance avec vos amis
 - Choisissez entre kilomètres et mètres, ou miles, yards et pieds
-- Disponible en français, anglais, espagnol, allemand, italien, portugais et catalan
+- Disponible en 10 langues, dont le français et l'anglais
 
 Votre position n'est utilisée que si vous l'autorisez. Sans elle, vous pouvez toujours mesurer entre n'importe quels points de la carte.
 

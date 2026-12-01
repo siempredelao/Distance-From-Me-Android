@@ -9,7 +9,7 @@ Features:
 - Save your distances with a name, and load them again later
 - Share a distance with your friends
 - Choose between kilometres and metres, or miles, yards and feet
-- Available in English, Spanish, French, German, Italian, Portuguese and Catalan
+- Available in 10 languages, including English and Spanish
 
 Your location is only used if you allow it. Without it, you can still measure between any points on the map.
 
