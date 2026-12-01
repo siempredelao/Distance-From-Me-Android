@@ -188,6 +188,8 @@ class MainViewModel(
                     )
                 }
             }
+            // A database that can't be read leaves the item hidden instead of crashing the app
+            .catch { logUnexpectedFailure(TAG, it) }
             .launchIn(viewModelScope)
     }
 

@@ -58,6 +58,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -172,6 +173,15 @@ class MainViewModelTest {
         storedDistances.value = listOf(Distance(1L, "Home", "3.2 km", java.util.Date(0)))
 
         assertTrue(viewModel.uiState.value.sideNavigationState.showLoadMenuItem)
+    }
+
+    @Test
+    fun `onStart hides the load menu item when the stored distances can't be read`() = runTest {
+        whenever(getDistancesUseCase()).thenReturn(flow { throw IllegalStateException("Room cannot open the database") })
+
+        viewModel.onStart()
+
+        assertFalse(viewModel.uiState.value.sideNavigationState.showLoadMenuItem)
     }
 
     @Test
