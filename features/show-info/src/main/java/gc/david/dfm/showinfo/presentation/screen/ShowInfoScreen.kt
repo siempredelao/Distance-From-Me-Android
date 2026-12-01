@@ -115,7 +115,7 @@ internal fun ShowInfoScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                title = { Text(stringResource(R.string.showinfo_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackPress) {
                         Icon(

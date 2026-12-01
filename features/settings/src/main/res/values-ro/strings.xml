@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="settings_title">Preferințe</string>
     <string name="toast_distances_deleted">Distanțe șterse</string>
     <string name="category_centre_title">Calculul distanțelor</string>
     <string name="dialog_centre_map_title">Centrare hartă</string>

@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="settings_title">Preferències</string>
     <string name="toast_distances_deleted">Distàncies eliminades</string>
     <string name="category_centre_title">Càlcul de distàncies</string>
     <string name="dialog_centre_map_title">Centrar mapa</string>

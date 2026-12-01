@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="showinfo_title">Απόσταση</string>
     <string name="action_bar_item_social_share_title">Κοινοποίηση</string>
     <string name="action_bar_item_refresh_title">Ανανέωση δεδομένων</string>
     <string name="action_bar_item_save_title">Αποθήκευση</string>

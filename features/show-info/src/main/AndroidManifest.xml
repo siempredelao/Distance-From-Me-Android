@@ -19,7 +19,7 @@
     <application>
         <activity
             android:name=".presentation.ShowInfoActivity"
-            android:label="@string/app_name"
+            android:label="@string/showinfo_title"
             android:parentActivityName="gc.david.dfm.main.presentation.MainActivity" />
     </application>
 </manifest>

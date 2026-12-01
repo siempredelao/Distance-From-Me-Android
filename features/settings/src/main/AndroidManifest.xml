@@ -19,6 +19,7 @@
 
     <application>
         <activity
-            android:name=".presentation.SettingsActivity" />
+            android:name=".presentation.SettingsActivity"
+            android:label="@string/settings_title" />
     </application>
 </manifest>

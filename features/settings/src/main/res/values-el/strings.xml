@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="settings_title">Ρυθμίσεις</string>
     <string name="toast_distances_deleted">Οι αποστάσεις διαγράφηκαν</string>
     <string name="category_centre_title">Μέτρηση απόστασης</string>
     <string name="dialog_centre_map_title">Κεντράρισμα χάρτη</string>

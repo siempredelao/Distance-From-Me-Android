@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="showinfo_title">Odległość</string>
     <string name="action_bar_item_social_share_title">Udostępnij</string>
     <string name="action_bar_item_refresh_title">Odśwież dane</string>
     <string name="action_bar_item_save_title">Zapisz</string>

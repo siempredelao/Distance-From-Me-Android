@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="settings_title">Ustawienia</string>
     <string name="toast_distances_deleted">Odległości usunięte</string>
     <string name="category_centre_title">Pomiar odległości</string>
     <string name="dialog_centre_map_title">Wyśrodkuj mapę</string>

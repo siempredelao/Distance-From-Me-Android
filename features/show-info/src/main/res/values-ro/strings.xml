@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="showinfo_title">Distanță</string>
     <string name="action_bar_item_social_share_title">Partajați</string>
     <string name="info_current_position_title">Poziția actuală aproximativă:</string>
     <string name="info_destination_position_title">Destinația aproximativă:</string>

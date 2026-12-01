@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="showinfo_title">Distància</string>
     <string name="action_bar_item_social_share_title">Compartir</string>
     <string name="info_current_position_title">Posició actual aproximada:</string>
     <string name="info_destination_position_title">Destinació aproximada:</string>
