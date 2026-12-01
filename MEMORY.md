@@ -16,16 +16,16 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [JVM or Android module](jvm-or-android-module.md) — check a new module's imports first; plain Kotlin goes in a dfm.jvm.library module, not an Android library
 - [Sealed interface or class](sealed-interface-or-class.md) — sealed interface for domain models, sealed class for presentation models
 - [fastlane Play Store plan](fastlane-play-store-plan.md) — all steps done 2026-11-26 (screenshots for 4.1.0); uploads only by the user
-- [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; showChart removal deferred
+- [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; chart visibility is the user's decision
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
 - [Next release notes](next-release-notes.md) — version 37 is the first with pl/el/ro: screenshots for all 10 languages, notes in 14 locales, new listings to upload
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
-- [Replace the geocoding API](replace-geocoding-api.md) — future task: find a reliable replacement for Google Geocoding (search and reverse geocoding)
+- [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
-- [Toolbar shows app name](toolbar-shows-app-name.md) — future fix: Settings and Show info title their toolbar "Distance From Me" instead of the screen name
+- [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
 ```
 
 ## commit-only-what-is-asked.md
@@ -125,7 +125,7 @@ metadata:
 - 2026-11-28: `--draft` removed again from the listing script and docs (committed cab1e72c); listing uploads use `--track beta` once the version is on open testing.
 - 2026-11-28: the user uploaded the 4.1.0 listing with `--track beta` (no draft); it's in review. Confirmed on Play by a read-only check.
 - 2026-11-27: the testers are on open testing (API track `beta`); 4.1.0 (36) was promoted there by the user and is in review. `upload_release.sh` uses `--track beta` (committed 222a01df). The user retries the listing upload once 36 is published on open testing (use `--track beta`).
-- Google quota is ~100 requests/day on purpose: no address/elevation requests, only map tiles (the screenshots build has canned data).
+- Google quotas are kept low on purpose (2026-12-01: Elevation 150/day, Geocoding 250/day, see [[replace-geocoding-api]]): the screenshots build makes no address/elevation requests, only map tiles (canned data).
 - Emulator only, never the phone. The first run after a cold boot can stop on "System UI isn't responding": wait ~1 min after boot, then run again.
 - 10" tablet pictures are 1920x1080 @240 because 2560x1440 went past Play's 8 MB per picture. The user wants the 10" tablet kept at 1280x720 dp from now on (only the 10", not the 7"); the script checks it.
 - About links to the privacy policy on master (beea3e87), which 404s until the next release is merged there: do Phase 2 soon after the upload, then point the Play Console privacy policy field at the same URL; the old blog page can then go.
@@ -560,7 +560,7 @@ metadata:
 ```markdown
 ---
 name: map-behaviour-decisions
-description: "App behaviours the user confirmed as intended, and cleanups they deferred, so they aren't raised again as bugs"
+description: "App behaviours the user confirmed as intended or kept for their own decision, so they aren't raised again as bugs"
 metadata:
   node_type: memory
   type: project
@@ -569,10 +569,10 @@ metadata:
 ---
 
 - A search or long press after a drawn distance extends that distance instead of starting a new one: intended (user, 2026-11-26).
-- `MainUiState.showChart` is never read: removing it is deferred, "later" (user, 2026-11-26).
+- Chart visibility is the user's to decide (2026-12-01): today only the chart button opens the elevation chart, and a new profile or any Activity recreation closes it. `MainUiState.showChart` was removed in the sixth plan (3f0aa6f0) keeping exactly that; the comment on MainActivity's chart effect says so.
 
-**Why:** both came up as questions during the Play Store plan ([[fastlane-play-store-plan]]).
-**How to apply:** don't report the first as a bug; offer the second only when working near `MainUiState`.
+**Why:** the first came up during the Play Store plan ([[fastlane-play-store-plan]]), the second in the [[sixth-plan]].
+**How to apply:** don't report either as a bug; don't change when the chart opens or closes without the user's decision.
 ```
 
 ## memory-lists-over-paragraphs.md
@@ -658,7 +658,7 @@ Finish the current plan step (verified, and committed or explicitly parked by th
 ```markdown
 ---
 name: replace-geocoding-api
-description: "Future task (asked 2026-11-28): find a reliable replacement for the Google Geocoding API used for search and reverse geocoding"
+description: "Geocoding replacement: research done 2026-12-01 (Android Geocoder recommended, Google web service as fallback), user still to pick; quotas Elevation 150/day, Geocoding 250/day"
 metadata:
   node_type: memory
   type: project
@@ -670,10 +670,18 @@ metadata:
 - Today: `:core:address` calls the Google Geocoding web service through `:core:geocoding` (`GOOGLE_API_CLIENT`, key in `other.xml`), for search (`AddressViewModel`) and reverse geocoding (Show info).
 - Known pain points from memory, not stated by the user as the reason:
   - rate limits after scripted runs ("Demasiadas solicitudes", OVER_QUERY_LIMIT), see [[konsist-cleanup-series]]
-  - the key's quota is kept at ~100 requests/day on purpose, see [[fastlane-play-store-plan]]
+  - the quotas were kept low on purpose (Elevation 100/day, Geocoding 150/day until 2026-12-01), see [[fastlane-play-store-plan]]
 - Elevation also uses Google (the Elevation API); the note covers geocoding only unless the user widens it.
 
-**How to apply:** bring it up when planning the next task after the leftovers plan; start with a read-only comparison of options (reliability, quotas, cost, licensing, offline/on-device), not code.
+- Research done 2026-12-01 (sixth plan, step 10), reported to the user, provider not picked yet:
+  - Google Geocoding: Essentials SKU, 10,000 free requests/month since March 2025; the old 150/day cap (~4,650/month) is the likely cause of the OVER_QUERY_LIMIT errors (not verified in the console); terms allow caching lat/lng only 30 days, and search results end up in saved distances
+  - Android `Geocoder`: no key or billing, Google data, async from API 33 (minSdk 24 needs the blocking call on IO); the app already requires Play services (LauncherActivity); errors are opaque IOExceptions ("grpc failed"), no SLA
+  - ruled out: Mapbox (results must be shown on a Mapbox map, temporary results can't be stored), OpenCage free (testing only), Nominatim/Photon public servers (Nominatim: 1 req/s for the whole app, no autocomplete; Photon: demo only, languages default/de/en/fr only)
+  - possible OSM-based: Geoapify (3,000/day free incl. commercial, storing allowed, attribution link); LocationIQ (5,000/day, 48 h cache on free); HERE (1,000/day, 30-day storage limit)
+  - recommendation given: raise the Google cap now; then spike Android Geocoder behind AddressRepository with the web service as fallback
+- Quotas (user, 2026-12-01): were Elevation 100/day and Geocoding 150/day; raised to Elevation 150/day and Geocoding 250/day, watching for charges. Free per month: Geocoding 10,000 (Essentials), Elevation 5,000 (Pro), per SKU, per billing account. Both new caps stay free even in a 31-day month (4,650 and 7,750).
+
+**How to apply:** the comparison is done; don't redo it. Wait for the user to pick an option, then plan its implementation behind `AddressRepository`. Re-check prices and terms if months have passed.
 ```
 
 ## reproduction-steps-for-fixes.md
@@ -738,27 +746,62 @@ At the end of each change, show its diff in the reply itself, not only in a tool
 **How to apply:** the diff goes after the summary and the reproduction steps, before asking whether to commit. Related: [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]], [[konsist-cleanup-series]].
 ```
 
-## toolbar-shows-app-name.md
+## sixth-plan.md
 
 ```markdown
 ---
-name: toolbar-shows-app-name
-description: "Future fix noted 2026-11-30: Settings and Show info show \"Distance From Me\" in the toolbar instead of the screen's name"
+name: sixth-plan
+description: "Sixth plan (approved and completed 2026-12-01): Room crash, setList, Show info double load, Google 4xx bodies, offline toast, showChart removal, toolbar titles, Settings strip, geocoding research"
 metadata:
   node_type: memory
   type: project
-  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
-  modified: 2026-11-30T22:51:47.140Z
+  originSessionId: 3de59d3f-e0d9-4b19-b43b-e33af3f0aa3a
+  modified: 2026-12-01T12:28:34.769Z
 ---
 
-- The user noticed it on 2026-11-30 in the step 22 translation screenshots and asked to fix it later (not part of the leftovers plan).
-- Screens whose toolbar shows the app name:
-  - Settings: `SettingsActivity` has no `android:label` in `features/settings/src/main/AndroidManifest.xml` and never sets a title, so the action bar falls back to the application label.
-  - Show info: `ShowInfoScreen.kt:118` uses `title = { Text(stringResource(R.string.app_name)) }`, and its manifest `android:label` is `@string/app_name` too.
-- FAQ ("Help & feedback"), About and Open source licences already show their own titles.
-- The fix needs new title strings in every supported locale (with pl/el/ro after the leftovers plan); show the English and Spanish for approval first ([[translate-latin-from-spanish]]).
+- File: `.claude/plans/sequential-imagining-mochi-of-3de59d3f-e0d9-4b19-b43b-e33af3f0aa3a.md`, approved 2026-12-01.
+- Steps: 1 Room crash, 2 setList → replaceAll, 3 Show info double load, 4 Google 4xx JSON bodies, 5 offline toast, 6 remove MainUiState.showChart, 8 toolbar titles, 9 Settings strip on Android 17, 10 geocoding research (read-only).
+- The user removed step 7 (unit refresh on a drawn distance and chart) when editing the plan; numbering keeps the gap. The Verification section still mentions "a unit switch with a distance and its chart".
+- User decisions (2026-12-01):
+  - geocoding: research only, the user picks a provider, its implementation planned afterwards
+  - showChart: keep today's chart behaviour exactly; chart visibility stays the user's
+  - offline toast only; stash@{0} (MainActivity configChanges) untouched
+- Finding behind step 4 (curl, no key, 2026-12-01): Google answers INVALID_REQUEST with HTTP 400 + the JSON status body (Elevation and Geocoding); REQUEST_DENIED comes with 200.
+- Progress:
+  - baseline (2026-12-01, develop 556eb5e7): 504 tests (453 unit + 51 Konsist), 0 failures; lint 0 errors, app 39 warnings (AGP 4, GradleDependency 19, NewerVersionAvailable 15, UseOfNonLambdaOffsetOverload 1), coroutines 1, android 1, design-system 5; saved in scratchpad `baseline/lint.txt`, counter `count.py` skips the stale JVM testDebugUnitTest results
+  - plan committed fa34eea2
+  - 1 committed 93416440 (the user dropped the test's comment line before committing): `.catch { logUnexpectedFailure }` on observeStoredDistances + 1 MainViewModelTest case (red, then green; :app 159 tests); Konsist 51, :app lint = baseline
+  - 2 committed 25f223d4 (user dropped the interface KDoc and wrapped the Base line): `replaceAll` in CoordinatesRepository/Base/MemoryDataSource (copies the list), MainViewModel's setList extension removed; 3 new core/coordinates tests
+    - the plan's finding was wrong: a MainViewModelTest recording the repository's emissions passed on the old code (all on Main, StateFlow conflates), so no observer ever saw the partial lists; reported as a clean-up, the test dropped
+    - emulator: saved distance inserted with sqlite3 (DISTANCE + POSITION rows, no API call), loaded fine; it stays on the AVD as test data
+    - pitfall: `pm clear` right before `emu kill` was lost (DB kept user_version 99 and the step 1 catch hid the item); run `adb shell sync` and wait before `emu kill`
+  - 3 discarded (user, 2026-12-01): the change was `loadJob` in ShowInfoViewModel, onRefresh returns while it is active; 2 tests (red: 6 lookups instead of 2; and refresh after a finished load still reloads); show-info 36, Konsist 51, lint clean
+    - the double load is unreachable from the UI: ShowInfoScreen already swaps the Refresh button for a spinner while `isLoading`; the before build on the emulator (netem 3000 ms, two taps) made only 2 geocode calls; so the fix is ViewModel-level defence only
+    - device-check tips: open Show info directly with root: `am start -n gc.david.dfm/gc.david.dfm.showinfo.presentation.ShowInfoActivity` after loading a distance in the same process; netem on `wlan0`; with 3000 ms one lookup can time out ("Unable to get location")
+  - 4 dropped (user, 2026-12-01), nothing written: Google sends 400 + JSON only for malformed requests (empty address, latlng=91,0), which the app never sends (search blocks blank queries, coordinates come from the map); quota errors come with 200 and already map to Rejected; the DATA_NOT_AVAILABLE-as-4xx claim was never verified
+  - 5 committed 27375637: `isObservingStoredDistances` → `isStarted`, which now also guards the connection check; 1 MainViewModelTest case (red, then green; :app 160); Konsist 51, :app lint = baseline
+    - reproduced on HEAD before coding (lesson from steps 2-4): offline launch toast, then `cmd uimode night yes` → second toast; after: none
+    - recording tip: device `screenrecord` stops on a configuration change (uimode); use the host-side `adb emu screenrecord start --time-limit 30 <host path>.webm` / `stop`, then ffmpeg frames with a `drawtext` second counter
+    - lapse: one Gradle test run while the emulator was up (no harm); keep them apart
+  - 6 committed 3f0aa6f0: MainUiState.showChart, its reset and onShowChartHandled removed; MainActivity effect keyed on elevationUiState.showChart only, `if (showChart) showChart = false` with a comment (chart visibility still open); 1 test removed, 1 assertion → triggerElevationUpdate empty; :app 159, Konsist 51, lint = baseline
+    - today's chart behaviour (recorded, same after): a new profile never opens the chart (the second effect closes it right after the first opens it); only the chart button opens it; a new profile or any Activity creation (dark mode) closes it
+    - scripted runs differed on the second distance (extend vs new path): the tap at (250,900) sometimes hits the first marker depending on the camera; a settled check gave no onMapClick on both builds → noise, not the change
+    - scripts: `scratchpad/step6/run.sh` (UI-driven waits, `pm clear` first, host recording), `tap.sh`; `LC_NUMERIC=C` for printf in this Spanish locale
+    - device repro: `adb root`, `sqlite3 /data/data/gc.david.dfm/databases/DistanciasDB.db 'PRAGMA user_version = 99'` → before: "keeps stopping" ("A migration from 99 to 2 was required"); after: map opens, menu without Load distance; app data cleared afterwards
+  - 8 committed 4170f739: `settings_title` (rail wording) as SettingsActivity label; `showinfo_title` "Distance"/"Distancia" (user chose it 2026-12-01 over "Distance details", which would truncate beside 3 actions) as Show info label and TopAppBar title; show-info's untranslatable app_name removed; 10 locales each; settings 2, show-info 34, Konsist 51, lint = baseline
+    - evidence: `scratchpad/step8/shot.sh <apk> <label> <locales>` (pm clear, draw a distance, `cmd locale set-app-locales` per locale, am start Show info and Settings as root); 2 geocode calls per Show info opening
+    - before screenshots also show the step 9 strip: Settings status bar grey on API 37
+  - 9 committed e9fc4788: SettingsActivity enableEdgeToEdge (same styles as About), fitsSystemWindows dropped, insets listener: side nav bar → root padding (as About), status bar/cutout → toolbar padding, bottom/cutout → container (now match_parent); activity-ktx + core-ktx added to :features:settings; settings 2, Konsist 51, lint = baseline
+    - cause: theme has windowTranslucentStatus + forced edge-to-edge (targetSdk 35+); reproduced on API 36 and 37, not only 17: grey status bar, white strip on the cutout side in landscape
+    - first version padded the toolbar for the side nav bar too: on API 36 three-button landscape its green ran under the buttons while the status bar stopped (notch); fixed to match About
+    - scripts: `scratchpad/step9/shot.sh <apk> <label>` (portrait, unit dialog, landscape), `scroll.sh <label>` (rotate while Settings is open: rotating from the launcher didn't apply on API 36); `pgrep -f qemu…` matches its own shell, use a fixed sleep after `emu kill`
+  - 10 done 2026-12-01 (read-only, reported; waiting for the user's pick): see [[replace-geocoding-api]]
+  - closing done 2026-12-01: no doc changes (no convention changed, coverage moved by +4 tests only); memory: toolbar note deleted, map-behaviour-decisions and geocoding notes updated
+  - verification 2026-12-01: 508 tests (457 unit + 51 Konsist; baseline 504 + 4), 0 failures; lint identical to baseline in every module; assembleDebug, assembleRelease -x upload…, assembleScreenshots OK
+    - smoke API 37 debug: both modes, Show info + Refresh (4 geocode calls), save/load/Undo, Settings en/es/pl, offline toast once + no second after dark mode; screenshots build: same flow (canned data: no chart, "No address found" outside the Play Store places)
+    - seen: screenshots 3-4 s after Undo on a loaded distance still show the old path while the accessibility tree already doesn't (both builds); looks like the known "map's late redraw", not verified
 
-Related: [[leftovers-plan]].
+**How to apply:** same working rules as [[leftovers-plan]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]], [[visual-evidence-for-changes]], [[show-diff-after-each-change]]).
 ```
 
 ## translate-latin-from-spanish.md
