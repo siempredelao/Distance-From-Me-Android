@@ -533,6 +533,12 @@ metadata:
   - 22 ro committed 0e9c7ef6: `values-ro` in 11 modules, 124 strings from the Spanish, same register as the Spanish (dvs./polite where es uses usted, tu where es uses tú: FAQ, About, geocoding errors); comma-below ș ț only (checked); lint = baseline; emulator screens fit
     - tapping the distance label: take a screenshot after the map settles and tap the label from it; a tap that misses adds a point
   - 22 done (pl dbd21501, el 58465810, ro 0e9c7ef6)
+  - 23+24 merged (user, 2026-12-01), committed c3b59c7c: StoreListingKonsistTest ties localeFilters to the Play locales, so the wiring and the listings go in one commit
+    - localeFilters + CLAUDE.md + README.md + RELEASING.md (14 locales, ro from es, el/pl from en) + fastlane/README.md table
+    - listings pl-PL, el-GR, ro (title, video, short, full); the "Available in …" line became "Available in 10 languages, including English and Spanish" (user chose the shorter line) in all 10 listings, each naming its own language + English
+    - old notes 35/36 not translated (user): `FIRST_NOTES_VERSION_CODE` in the test makes pl/el/ro notes start at version code 37
+    - two mutations caught (empty map; pl removed from localeFilters); lint = baseline; APK has el/pl/ro configs
+    - validate-only not run: the user said "Just commit" (still ask before any Play call; no pl/el/ro screenshots until step 25, and a run without --skip-images stops on them)
 - Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
 
 **How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Supersedes the future notes [[my-location-fab-without-permission]], [[undo-point-fab]], [[translate-polish-greek-romanian]] once their steps are done.
