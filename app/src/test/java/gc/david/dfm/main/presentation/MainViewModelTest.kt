@@ -219,6 +219,17 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `onStart shows the connection issue only once when the screen is recreated`() {
+        whenever(connectionManager.isOnline()).thenReturn(false)
+        viewModel.onStart()
+        viewModel.onConnectionIssueShown()
+
+        viewModel.onStart()
+
+        assertFalse(viewModel.uiState.value.showConnectionIssue)
+    }
+
+    @Test
     fun `onStart does not show connection issue when online`() {
         whenever(connectionManager.isOnline()).thenReturn(true)
         whenever(buildConfigProvider.isReleaseBuild()).thenReturn(true)

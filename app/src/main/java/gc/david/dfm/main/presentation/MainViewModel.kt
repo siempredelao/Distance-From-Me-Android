@@ -126,8 +126,9 @@ class MainViewModel(
     // Ask for location at most once per screen, so a refusal can never turn into a prompt loop
     private var hasPromptedForLocationPermission = false
 
-    // onStart runs on every Activity creation, but one collection lasts the ViewModel's lifetime
-    private var isObservingStoredDistances = false
+    // onStart runs on every Activity creation, but the screen starts once per ViewModel: a recreation (dark mode,
+    // locale, resizing) must not collect the distances twice or tell the user again that they are offline
+    private var isStarted = false
 
     init {
         // The points outlive the screen, but its drawing doesn't: without this, a long press on a reopened map would
@@ -150,12 +151,12 @@ class MainViewModel(
     }
 
     fun onStart() {
-        if (!isObservingStoredDistances) {
-            isObservingStoredDistances = true
+        if (!isStarted) {
+            isStarted = true
             observeStoredDistances()
-        }
-        if (!connectionManager.isOnline()) {
-            _uiState.update { it.copy(showConnectionIssue = true) }
+            if (!connectionManager.isOnline()) {
+                _uiState.update { it.copy(showConnectionIssue = true) }
+            }
         }
         _uiState.update {
             it.copy(
