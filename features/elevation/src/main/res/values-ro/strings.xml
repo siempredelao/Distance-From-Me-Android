@@ -18,4 +18,5 @@
 <resources>
     <string name="elevation_chart_title">Profil de altitudine (%s)</string>
     <string name="elevation_chart_close">Închideți profilul de altitudine</string>
+    <string name="elevation_chart_description">Altitudine de la %1$s la %2$s %3$s</string>
 </resources>

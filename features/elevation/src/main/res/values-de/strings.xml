@@ -2,4 +2,5 @@
 <resources>
     <string name="elevation_chart_title">Höhenprofil (%s)</string>
     <string name="elevation_chart_close">Höhenprofil schließen</string>
+    <string name="elevation_chart_description">Höhe von %1$s bis %2$s %3$s</string>
 </resources>

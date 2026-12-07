@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -80,8 +82,7 @@ fun ElevationChart(
     ) {
         lastElevationData?.let { data ->
             ElevationProfile(
-                elevations = data.elevationList,
-                altitudeUnit = data.altitudeUnit,
+                elevation = data,
                 onClose = onClose,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -94,8 +95,7 @@ fun ElevationChart(
 
 @Composable
 private fun ElevationProfile(
-    elevations: ImmutableList<Double>,
-    altitudeUnit: String,
+    elevation: ElevationUiModel,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,20 +104,26 @@ private fun ElevationProfile(
             .background(ChartBackground)
             .padding(2.dp)
     ) {
-        ProfileLine(elevations = elevations, modifier = Modifier.fillMaxSize())
+        ProfileLine(elevation = elevation, modifier = Modifier.fillMaxSize())
         Text(
-            text = stringResource(R.string.elevation_chart_title, altitudeUnit),
+            text = stringResource(R.string.elevation_chart_title, elevation.altitudeUnit),
             style = TitleStyle,
             modifier = Modifier.align(Alignment.TopCenter)
         )
-        Image(
-            painter = painterResource(R.drawable.ic_crop_white_24dp),
-            contentDescription = stringResource(R.string.elevation_chart_close),
+        // The icon is 25dp, but the button has the 48dp that Material asks for, with the icon in its corner
+        Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .size(25.dp)
-                .clickable(role = Role.Button, onClick = onClose)
-        )
+                .size(48.dp)
+                .clickable(role = Role.Button, onClick = onClose),
+            contentAlignment = Alignment.TopEnd
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_crop_white_24dp),
+                contentDescription = stringResource(R.string.elevation_chart_close),
+                modifier = Modifier.size(25.dp)
+            )
+        }
     }
 }
 
@@ -126,12 +132,17 @@ private fun ElevationProfile(
  * it replaces, it has no labels for the distance: the samples are evenly spread along the path.
  */
 @Composable
-private fun ProfileLine(elevations: ImmutableList<Double>, modifier: Modifier = Modifier) {
+private fun ProfileLine(elevation: ElevationUiModel, modifier: Modifier = Modifier) {
+    val elevations = elevation.elevationList
     val locale = LocalConfiguration.current.locales[0]
     val textMeasurer = rememberTextMeasurer()
+    // The line is only a drawing, so a screen reader gets its lowest and highest point instead
+    val description = ElevationRange.of(elevation.lowest, elevation.highest, locale)?.let {
+        stringResource(R.string.elevation_chart_description, it.lowest, it.highest, elevation.altitudeUnit)
+    }
 
     Spacer(
-        modifier = modifier.drawWithCache {
+        modifier = modifier.semantics { description?.let { contentDescription = it } }.drawWithCache {
             val titleHeight = textMeasurer.measure("0", TitleStyle).size.height
             val labelHeight = textMeasurer.measure("0", LabelStyle).size.height
             val top = titleHeight.toFloat()
