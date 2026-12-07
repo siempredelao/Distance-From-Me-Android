@@ -32,6 +32,7 @@
     <string name="snackbar_location_permission_needed">Αυτή η λειτουργία χρειάζεται άδειες τοποθεσίας.</string>
     <string name="snackbar_location_permission_action">Άνοιγμα ρυθμίσεων</string>
     <string name="toast_loading_position">Αναζήτηση της θέσης σας. Περιμένετε</string>
+    <string name="address_search_loading">Αναζήτηση διεύθυνσης…</string>
     <string name="dialog_select_address_title">Επιλέξτε διεύθυνση</string>
     <string name="dialog_load_distances_title">Επιλέξτε απόσταση</string>
     <string name="navigation_drawer_starting_point_current_position_item">Τρέχουσα θέση</string>

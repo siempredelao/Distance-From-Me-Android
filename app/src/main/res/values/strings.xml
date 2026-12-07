@@ -36,6 +36,7 @@
     <string name="snackbar_location_permission_action">Open settings</string>
 
     <string name="toast_loading_position">Searching your position. Please, wait</string>
+    <string name="address_search_loading">Searching address…</string>
     <string name="dialog_select_address_title">Select an address</string>
     <string name="dialog_load_distances_title">Choose a distance</string>
 

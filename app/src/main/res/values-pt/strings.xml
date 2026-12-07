@@ -23,6 +23,7 @@
     <string name="navigation_rail_close">Fechar menu</string>
     <string name="search_bar_clear">Limpar</string>
     <string name="toast_loading_position">Procurando a sua posição. Por favor, aguarde</string>
+    <string name="address_search_loading">Procurando endereço…</string>
     <string name="menu_load_title">Carregar distância</string>
     <string name="dialog_select_address_title">Escolha uma direção</string>
     <string name="dialog_load_distances_title">Escolha uma distância</string>

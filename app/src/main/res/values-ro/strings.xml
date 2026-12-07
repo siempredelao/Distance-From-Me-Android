@@ -23,6 +23,7 @@
     <string name="navigation_rail_close">Închideți meniul</string>
     <string name="search_bar_clear">Ștergeți</string>
     <string name="toast_loading_position">Se caută poziția dvs. Vă rugăm să așteptați câteva momente</string>
+    <string name="address_search_loading">Se caută adresa…</string>
     <string name="menu_load_title">Încărcați o distanță</string>
     <string name="dialog_select_address_title">Alegeți o adresă</string>
     <string name="dialog_load_distances_title">Alegeți o distanță</string>

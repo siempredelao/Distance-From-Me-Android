@@ -32,6 +32,7 @@
     <string name="snackbar_location_permission_needed">Ta funkcja wymaga uprawnień do lokalizacji.</string>
     <string name="snackbar_location_permission_action">Otwórz ustawienia</string>
     <string name="toast_loading_position">Szukanie Twojej pozycji. Proszę czekać</string>
+    <string name="address_search_loading">Wyszukiwanie adresu…</string>
     <string name="dialog_select_address_title">Wybierz adres</string>
     <string name="dialog_load_distances_title">Wybierz odległość</string>
     <string name="navigation_drawer_starting_point_current_position_item">Bieżąca pozycja</string>

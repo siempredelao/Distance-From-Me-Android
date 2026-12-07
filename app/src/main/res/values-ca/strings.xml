@@ -23,6 +23,7 @@
     <string name="navigation_rail_close">Tancar el menú</string>
     <string name="search_bar_clear">Esborrar</string>
     <string name="toast_loading_position">Cercant la seva posició. Per favor, espere uns instants</string>
+    <string name="address_search_loading">Cercant l\'adreça…</string>
     <string name="menu_load_title">Carregar distància</string>
     <string name="dialog_select_address_title">Triï una adreça</string>
     <string name="dialog_load_distances_title">Triï una distància</string>
