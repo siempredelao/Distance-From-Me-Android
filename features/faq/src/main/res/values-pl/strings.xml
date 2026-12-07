@@ -18,6 +18,8 @@
 <resources>
     <string name="faq_title">Pomoc i opinie</string>
     <string name="faq_navigate_back">Wróć</string>
+    <string name="faq_state_expanded">Rozwinięte</string>
+    <string name="faq_state_collapsed">Zwinięte</string>
     <string name="faq_question_distance">Jak zmierzyć odległość?</string>
     <string name="faq_answer_distance">Od Twojej bieżącej pozycji wystarczy przytrzymać miejsce na mapie. Od dowolnej innej pozycji najpierw dotknij punktu początkowego :)</string>
     <string name="faq_question_distance_current_position">Jak zmierzyć odległość od mojej bieżącej pozycji do dowolnego miejsca na mapie?</string>

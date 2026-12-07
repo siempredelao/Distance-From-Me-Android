@@ -18,6 +18,8 @@
 <resources>
     <string name="faq_title">Ajutor și feedback</string>
     <string name="faq_navigate_back">Înapoi</string>
+    <string name="faq_state_expanded">Extins</string>
+    <string name="faq_state_collapsed">Restrâns</string>
     <string name="faq_question_distance">Cum pot obține o distanță?</string>
     <string name="faq_answer_distance">Din poziția ta actuală, trebuie doar să ții apăsat pe hartă! Din orice altă poziție, atinge mai întâi punctul de pornire :)</string>
     <string name="faq_question_distance_current_position">Cum pot obține distanța de la poziția mea actuală până la orice punct de pe hartă?</string>

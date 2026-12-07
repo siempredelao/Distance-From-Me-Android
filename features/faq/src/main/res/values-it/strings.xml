@@ -18,6 +18,8 @@
 <resources>
     <string name="faq_title">Aiuto e feedback</string>
     <string name="faq_navigate_back">Indietro</string>
+    <string name="faq_state_expanded">Espanso</string>
+    <string name="faq_state_collapsed">Compresso</string>
     <string name="faq_question_distance">Come posso ottenere una distanza?</string>
     <string name="faq_answer_distance">Dalla tua posizione attuale, basta tenere premuta la mappa. Da qualsiasi altra posizione, tocca prima il punto di partenza :)</string>
     <string name="faq_question_distance_current_position">Come posso ottenere la distanza dalla mia posizione attuale a qualsiasi punto della mappa?</string>

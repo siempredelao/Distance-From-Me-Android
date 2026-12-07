@@ -19,6 +19,8 @@
 
     <string name="faq_title">Help &amp; feedback</string>
     <string name="faq_navigate_back">Navigate back</string>
+    <string name="faq_state_expanded">Expanded</string>
+    <string name="faq_state_collapsed">Collapsed</string>
 
     <string name="faq_question_distance">How can I get a distance?</string>
     <string name="faq_answer_distance">From your current position, just do a long press in the map. From any other position, tap the starting point first :)</string>

@@ -18,6 +18,8 @@
 <resources>
     <string name="faq_title">Βοήθεια και σχόλια</string>
     <string name="faq_navigate_back">Επιστροφή</string>
+    <string name="faq_state_expanded">Ανεπτυγμένο</string>
+    <string name="faq_state_collapsed">Συμπτυγμένο</string>
     <string name="faq_question_distance">Πώς μπορώ να μετρήσω μια απόσταση;</string>
     <string name="faq_answer_distance">Από την τρέχουσα θέση σας, απλώς πατήστε παρατεταμένα στον χάρτη. Από οποιαδήποτε άλλη θέση, πατήστε πρώτα το σημείο εκκίνησης :)</string>
     <string name="faq_question_distance_current_position">Πώς μπορώ να μετρήσω την απόσταση από την τρέχουσα θέση μου έως οποιαδήποτε θέση στον χάρτη;</string>

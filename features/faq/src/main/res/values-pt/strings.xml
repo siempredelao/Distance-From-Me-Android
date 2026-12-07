@@ -18,6 +18,8 @@
 <resources>
     <string name="faq_title">Ajuda e feedback</string>
     <string name="faq_navigate_back">Voltar</string>
+    <string name="faq_state_expanded">Expandido</string>
+    <string name="faq_state_collapsed">Recolhido</string>
     <string name="faq_question_distance">Como posso obter uma distância?</string>
     <string name="faq_answer_distance">A partir da sua posição atual, basta manter premido o mapa. A partir de qualquer outra posição, toque primeiro no ponto de partida :)</string>
     <string name="faq_question_distance_current_position">Como posso obter a distância da minha posição atual para qualquer ponto do mapa?</string>

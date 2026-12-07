@@ -18,6 +18,8 @@
 <resources>
     <string name="faq_title">Hilfe &amp; Feedback</string>
     <string name="faq_navigate_back">Zurück</string>
+    <string name="faq_state_expanded">Erweitert</string>
+    <string name="faq_state_collapsed">Minimiert</string>
     <string name="faq_question_distance">Wie kann ich eine Entfernung ermitteln?</string>
     <string name="faq_answer_distance">Von Ihrer aktuellen Position aus drücken Sie einfach lange auf die Karte. Von jeder anderen Position aus tippen Sie zuerst auf den Startpunkt :)</string>
     <string name="faq_question_distance_current_position">Wie kann ich eine Entfernung von meiner aktuellen Position zu einem beliebigen Punkt auf der Karte ermitteln?</string>
