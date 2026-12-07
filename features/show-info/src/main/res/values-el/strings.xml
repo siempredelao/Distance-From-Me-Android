@@ -31,6 +31,7 @@
     <string name="alias_dialog_title">Ψευδώνυμο</string>
     <string name="alias_dialog_message">Δώστε ένα ψευδώνυμο σε αυτήν την απόσταση:</string>
     <string name="alias_dialog_accept">Αποδοχή</string>
+    <string name="alias_dialog_cancel">Ακύρωση</string>
     <string name="alias_dialog_with_name_toast">Η απόσταση \"%s\" αποθηκεύτηκε</string>
     <string name="alias_dialog_no_name_toast">Η απόσταση αποθηκεύτηκε</string>
     <string name="save_distance_error">Δεν ήταν δυνατή η αποθήκευση της απόστασης. Δοκιμάστε ξανά αργότερα.</string>

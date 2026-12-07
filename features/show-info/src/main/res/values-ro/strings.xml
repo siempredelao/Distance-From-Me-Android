@@ -31,6 +31,7 @@
     <string name="alias_dialog_title">Alias</string>
     <string name="alias_dialog_message">Asociați un alias distanței:</string>
     <string name="alias_dialog_accept">Acceptați</string>
+    <string name="alias_dialog_cancel">Anulați</string>
     <string name="alias_dialog_with_name_toast">Distanța \"%s\" a fost salvată corect</string>
     <string name="alias_dialog_no_name_toast">Distanța a fost salvată corect</string>
     <string name="save_distance_error">Distanța nu a putut fi salvată. Încercați din nou mai târziu.</string>

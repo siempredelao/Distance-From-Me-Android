@@ -31,6 +31,7 @@
     <string name="alias_dialog_title">Alias</string>
     <string name="alias_dialog_message">Nadaj alias tej odległości:</string>
     <string name="alias_dialog_accept">Akceptuj</string>
+    <string name="alias_dialog_cancel">Anuluj</string>
     <string name="alias_dialog_with_name_toast">Odległość \"%s\" została zapisana</string>
     <string name="alias_dialog_no_name_toast">Odległość została zapisana</string>
     <string name="save_distance_error">Nie udało się zapisać odległości. Spróbuj ponownie później.</string>
