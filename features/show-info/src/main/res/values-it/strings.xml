@@ -14,7 +14,7 @@
     <string name="toast_network_problems">Connessione a Internet non è attiva. Attivare la connessione e riprovare</string>
     <string name="alias_dialog_title">Alias</string>
     <string name="alias_dialog_message">Associare un alias alla distanza:</string>
-    <string name="alias_dialog_accept">Acettare</string>
+    <string name="alias_dialog_accept">Accettare</string>
     <string name="alias_dialog_cancel">Annulla</string>
     <string name="alias_dialog_with_name_toast">Distanza \"%s\" salvata correttamente</string>
     <string name="alias_dialog_no_name_toast">Distanza salvata correttamente</string>
