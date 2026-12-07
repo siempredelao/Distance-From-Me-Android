@@ -38,6 +38,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
@@ -94,10 +96,12 @@ fun SharedTransitionScope.OpenSourceDetailScreen(
             Text(
                 text = library.name,
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.sharedElement(
-                    rememberSharedContentState(key = "name_$index"),
-                    animatedVisibilityScope = animatedVisibilityScope,
-                ),
+                modifier = Modifier
+                    .sharedElement(
+                        rememberSharedContentState(key = "name_$index"),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    )
+                    .semantics { heading() },
             )
             Text(
                 text = library.licenseDescription,

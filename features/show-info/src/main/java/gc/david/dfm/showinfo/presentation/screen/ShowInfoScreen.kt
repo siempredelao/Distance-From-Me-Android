@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -180,6 +182,7 @@ internal fun ShowInfoScreen(
             Text(
                 text = stringResource(R.string.info_current_position_title),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Spacing.xxs))
             Text(
@@ -192,6 +195,7 @@ internal fun ShowInfoScreen(
             Text(
                 text = stringResource(R.string.info_destination_position_title),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Spacing.xxs))
             Text(
