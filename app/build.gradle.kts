@@ -52,6 +52,11 @@ android {
 		androidResources.localeFilters.addAll(listOf("en", "ca", "de", "el", "es", "fr", "it", "pl", "pt", "ro"))
 	}
 
+	// Lists the app under Settings › Apps › Language on Android 13+, so a user can pick its language there
+	androidResources {
+		generateLocaleConfig = true
+	}
+
 	buildTypes {
 		debug {
 			versionNameSuffix = "-dev"
