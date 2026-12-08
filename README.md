@@ -13,7 +13,8 @@ Code is organised by features in a multi-module Gradle project, following MVVM +
 * Shares distances with friends.
 * Shortcut to Play Store to rate app.
 * Some FAQ.
-* Languages: English, Spanish, French, German, Italian, Portuguese, Catalan, Polish, Greek and Romanian.
+* Follows the phone's dark theme.
+* Languages: English, Spanish, French, German, Italian, Portuguese, Catalan, Polish, Greek and Romanian, and on Android 13+ the app's language can be picked apart from the phone's.
 
 ## Modules
 Modules are grouped by role, and each group only depends inwards: features on core and support, core on core and support, support on support. Features never depend on each other. Konsist guards enforce this.

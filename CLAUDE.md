@@ -48,7 +48,7 @@ Modules are grouped by role, and each group may only depend inwards. `ModuleGrou
 - Features: `:features:about`, `:features:address` (only the search `AddressViewModel`), `:features:elevation`, `:features:faq`, `:features:feedback`, `:features:opensource`, `:features:settings`, `:features:show-info`.
 - `:core:address`: geocoding and reverse geocoding (remote data source, repository, use cases, `GeocodingResult`) and `GeocodingErrorMessageMapper` with its strings. Used by `:features:address`, `:features:show-info` and `:app`.
 - `:core:coordinates` (JVM): `Coordinates`, `DistanceCalculator`, and the `CoordinatesRepository` backed by one in-memory list of points, which the map writes and Show info reads.
-- `:core:design-system`: the Compose theme, shared UI pieces and the launcher icon (orange in `src/main`, overridden by the green one in `src/release`).
+- `:core:design-system`: the Compose theme (light and dark, both on the brand green, without dynamic colour), shared UI pieces and the launcher icon (orange in `src/main`, overridden by the green one in `src/release`).
 - `:core:distances`: the Room database (`DFMDatabase`) plus the distance and position use cases. Room schemas are exported to `core/distances/schemas/`. Commit the new schema JSON when you change entities.
 - `:core:geocoding`: the client for the Google Maps web services (Geocoding and Elevation): the `GOOGLE_API_CLIENT` `OkHttpClient`, whose interceptor adds the API key, plus `getGoogleApiJson`, `googleApiJson`, `HttpException` and `toPlainString` for query values. Its key provider, `GeocodeApiKeyProvider`, is internal.
 - `:core:settings`: the settings repository (`SettingsRepository`, backed by the default `SharedPreferences`) that the map, elevation and Show info screens read. `:features:settings` is only the screen that edits those preferences, through `res/xml/settings.xml`, so keys changed on one side must change on the other.
@@ -57,12 +57,12 @@ Modules are grouped by role, and each group may only depend inwards. `ModuleGrou
 - `:support:coroutines`: `launchCatching`, `suspendRunCatching`, `logUnexpectedFailure` and the IO `CoroutineDispatcher` binding.
 - `:support:navigation`: `Navigator` and `Route` (see Navigation).
 - `:support:test`: `CoroutineExtension`, the JUnit 5 extension that swaps `Dispatchers.Main`.
-- `:tools:konsist`: a plain Kotlin JVM module whose tests use Konsist to parse every module's sources and enforce the conventions in this file: module groups, build conventions, layer dependencies, UI models (no domain models, immutable collections, no `var`), use case and ViewModel shape, repository naming, Koin registration and navigator scope, Activity `open` functions, accessibility labels, license headers, and test presence. When you add a convention, add a guard there too.
+- `:tools:konsist`: a plain Kotlin JVM module whose tests use Konsist to parse every module's sources and enforce the conventions in this file: module groups, build conventions, layer dependencies, UI models (no domain models, immutable collections, no `var`), use case and ViewModel shape, repository naming, Koin registration and navigator scope, Activity `open` functions, no light system bars in dark mode, previews of themed screens in light and dark, accessibility labels, license headers, and test presence. When you add a convention, add a guard there too.
 
 A new module that only needs Kotlin, the JDK, coroutines or Koin core is a JVM module (`dfm.jvm.library`, with `libs.coroutines.core` rather than the Android `libs.coroutines`). Anything that touches the Android framework, resources, ViewModels or Compose is an Android library (`dfm.android.library`). A JVM module can't depend on an Android library.
 
 ### Navigation
-Each screen is its own Activity, launched through a `companion object { fun open(activity) }`. There is no Navigation component.
+Each screen is its own Activity, launched through a `companion object { fun open(activity) }`. Only the open source licences Activity uses Navigation Compose, inside itself: a `NavHost` from its list to a licence's detail, with `@Serializable` routes.
 
 Screens in another module are opened through `:support:navigation`, so features never import each other:
 - `Route` is a sealed interface of destinations (`About`, `Faq`, `OpenSourceLicenses`, `Settings`, `ShowInfo`); a destination that needs arguments becomes a data class.
@@ -108,3 +108,4 @@ Play Store work lives in `scripts/` (the fastlane uploads of a release and of th
 - Code style follows `code-style/settings.jar` (Android Studio code style export).
 - Commit messages follow the style at https://chris.beams.io/posts/git-commit/ (imperative subject line). Work happens on `develop` and is merged into `master` for releases.
 - Supported locales are en, ca, de, el, es, fr, it, pl, pt, and ro (`localeFilters` in `app/build.gradle.kts`). New user-facing strings need translations for all of them.
+- Android 13+ users can pick the app's language apart from the phone's. AGP builds the list from `localeFilters` (`generateLocaleConfig`, with the default locale in `app/src/main/res/resources.properties`), so a new locale only needs adding to `localeFilters`.

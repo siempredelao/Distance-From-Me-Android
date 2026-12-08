@@ -1,7 +1,7 @@
 # Branch Coverage Report
 **Project**: Distance From Me Android
 
-**Method**: JaCoCo 0.8.14 over `./gradlew testDebugUnitTest`, measured on 2026-12-01. The build doesn't run JaCoCo, so these numbers only change when someone measures again. "Tests" counts each case of a parameterized test.
+**Method**: JaCoCo 0.8.14 over `./gradlew testDebugUnitTest`, measured on 2026-12-08. The build doesn't run JaCoCo, so these numbers only change when someone measures again. "Tests" counts each case of a parameterized test.
 
 JaCoCo counts branches in the bytecode, so some belong to code the compiler adds, for example for coroutines, and a test may not be able to reach them. "none" means a class has no branches.
 
@@ -9,12 +9,12 @@ JaCoCo counts branches in the bytecode, so some belong to code the compiler adds
 | Component | Classes | With tests | Tests | Branches | Lines |
 |---|---|---|---|---|---|
 | UseCases | 9 | 9 | 25 | 4/4 (100%) | 21/21 (100%) |
-| Repositories | 9 | 9 | 44 | 19/20 (95%) | 94/97 (96%) |
+| Repositories | 9 | 9 | 50 | 19/20 (95%) | 95/98 (96%) |
 | Mappers | 11 | 11 | 56 | 60/60 (100%) | 161/162 (99%) |
-| Formatters | 2 | 2 | 14 | 2/2 (100%) | 10/10 (100%) |
-| ViewModels | 7 | 7 | 141 | 128/138 (92%) | 535/550 (97%) |
+| Formatters | 3 | 3 | 19 | 6/6 (100%) | 17/17 (100%) |
+| ViewModels | 7 | 7 | 144 | 126/136 (92%) | 528/543 (97%) |
 | Other domain classes | 3 | 3 | 75 | 49/54 (90%) | 60/62 (96%) |
-| **Total** | **41** | **41** | **355** | **262/278 (94%)** | **881/902 (97%)** |
+| **Total** | **42** | **42** | **369** | **264/280 (94%)** | **882/903 (97%)** |
 
 ## UseCases
 | Class | Tests | Branches | Lines |
@@ -33,7 +33,7 @@ JaCoCo counts branches in the bytecode, so some belong to code the compiler adds
 | Class | Tests | Branches | Lines |
 |---|---|---|---|
 | BaseAddressRepository | 3 | 2/2 (100%) | 9/9 (100%) |
-| BaseCoordinatesRepository | 6 | none | 6/6 (100%) |
+| BaseCoordinatesRepository | 12 | none | 7/7 (100%) |
 | BaseDistanceModeRepository | 2 | none | 5/5 (100%) |
 | BaseDistanceRepository | 5 | 2/2 (100%) | 10/10 (100%) |
 | BaseElevationRepository | 2 | 1/2 (50%) | 6/7 (85%) |
@@ -61,14 +61,15 @@ JaCoCo counts branches in the bytecode, so some belong to code the compiler adds
 | Class | Tests | Branches | Lines |
 |---|---|---|---|
 | AddressFormatter | 4 | 2/2 (100%) | 3/3 (100%) |
+| ElevationRange | 5 | 4/4 (100%) | 7/7 (100%) |
 | UnitFormatter | 10 | none | 7/7 (100%) |
 
 ## ViewModels
 | Class | Tests | Branches | Lines |
 |---|---|---|---|
-| AddressViewModel | 9 | 12/12 (100%) | 46/54 (85%) |
+| AddressViewModel | 11 | 10/10 (100%) | 43/51 (84%) |
 | ElevationViewModel | 16 | 12/12 (100%) | 32/32 (100%) |
-| MainViewModel | 82 | 63/72 (87%) | 283/288 (98%) |
+| MainViewModel | 83 | 63/72 (87%) | 279/284 (98%) |
 | OpenSourceViewModel | 5 | 8/8 (100%) | 18/18 (100%) |
 | SaveDistanceViewModel | 5 | 4/4 (100%) | 33/33 (100%) |
 | SettingsViewModel | 2 | none | 12/14 (85%) |
