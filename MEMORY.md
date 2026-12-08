@@ -26,6 +26,28 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
 - [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
+- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 docs next
+- [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
+- [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
+```
+
+## check-long-device-runs.md
+
+```markdown
+---
+name: check-long-device-runs
+description: Bound device/emulator waits with timeout and check a slow background run's log instead of waiting silently for its notification
+metadata:
+  type: feedback
+---
+
+- Wrap every wait on a device (`adb wait-for-device`, the boot_completed loop, capture scripts) in `timeout`, so a failed boot ends the command instead of hanging it.
+- Right after starting an emulator, read its log for `FATAL` (for example "not enough disk space") before waiting on it.
+- When a background run passes its expected time, read its output file and the device state at once, and tell the user what is happening.
+
+**Why:** on 2026-12-08 the emulator exited at launch (disk 99% full) and step 15's capture waited on `adb wait-for-device` for well over 10 minutes. I only answered "still running", and the user had to ask why it was taking so long.
+
+**How to apply:** for every on-device check, together with [[emulator-and-build-not-together]] (which also covers checking free disk space).
 ```
 
 ## commit-only-what-is-asked.md
@@ -46,6 +68,24 @@ Only create the commits the user explicitly asks for. Leave all other work in th
 **Why:** in Nov 2026 the user asked me to commit a transaction fix "as a separate commit before the use cases changes". I committed the use-case changes too. The user said they never asked for that, and had me soft-reset it so they could examine it first.
 
 **How to apply:** when a request names one commit, make that one only, then ask before committing anything else. The same goes for squashes and rebases: rewrite only what was named. Related: [[konsist-cleanup-series]].
+```
+
+## commit-plan-first.md
+
+```markdown
+---
+name: commit-plan-first
+description: An approved plan file is committed on its own, as the first commit, before any of its steps starts
+metadata:
+  type: feedback
+---
+
+- Once the user approves a plan, commit its `.claude/plans/*.md` file alone ("Add the <nth> plan") before the first edit of step 1.
+- Still name the file and message in the question, as with every commit ([[commit-only-what-is-asked]]).
+
+**Why:** on 2026-12-08, at step 15 of the [[seventh-plan]], the plan file was still untracked, because no step's commit question named it. The user said "the plan should be the first commit always, before starting any step".
+
+**How to apply:** right after a plan is approved, ask to commit the plan file before explaining step 1 ([[explain-step-before-changing]]).
 ```
 
 ## develop-recreated-after-release.md
@@ -81,6 +121,7 @@ metadata:
 
 - Don't run a Gradle build (above all R8 / assemble*) while the emulator runs: build first, `./gradlew --stop`, then boot the emulator (`-memory 2048`), and stop it before the next build.
 - Check `free -h` first: with swap near full, ask the user to free it (`sudo swapoff -a && sudo swapon -a`) before heavy work.
+- Check `df -h /` too: below ~2 GB free the emulator exits at once ("not enough disk space") and `adb wait-for-device` then hangs forever; wait for the boot with `timeout`. On 2026-12-08 the disk had 1.9 GB free; deleting old scratchpad burst frames gave 3.5 GB, enough to boot.
 - Never `pkill -f` with a pattern that also appears in the same shell command: it kills that shell (exit 144).
 
 **Why:** on 2026-11-30 the API 37 emulator booting during `assembleScreenshots` froze the laptop and the user had to kill it. Swap was 85% full (Android Studio held 4.7 GB for days), and systemd-oomd (swap limit 90%) killed the Gradle daemon twice ("daemon disappeared unexpectedly").
@@ -722,6 +763,82 @@ metadata:
 **How to apply:** choose by the package, `domain/` or `presentation/`, when adding a sealed type.
 ```
 
+## seventh-plan.md
+
+```markdown
+---
+name: seventh-plan
+description: "Seventh plan (approved 2026-12-01): accessibility, per-app language, dark theme (brand green, no dynamic colour), Compose hygiene"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: dbd3e189-baa7-4e0b-8ce1-4d9eed331229
+  modified: 2026-12-01T20:20:21.805Z
+---
+
+- File: `.claude/plans/lovely-sleeping-falcon-of-dbd3e189-baa7-4e0b-8ce1-4d9eed331229.md`, approved 2026-12-01, from a skills audit of develop at e9fc4788.
+- Steps: 0 baseline; group 1 accessibility (1 rail labels, 2 chart close size + description, 3 FAQ expanded state, 4 loading announced, 5 save dialog label/Cancel/IME, 6 headings); group 2 (7 per-app language via generateLocaleConfig); group 3 dark theme (8 dark scheme, 9 DayNight XML + system bars, 10 hard-coded colours, 11 previews + guard); group 4 Compose hygiene (12 MapProperties/polyline lists [long-press], 13 address list keys + distinct, 14 lastHint/lastElevationData → AnimatedContent, 15 OpenSource type-safe routes); 16 docs.
+- User decisions (2026-12-01):
+  - groups chosen: accessibility, per-app language, dark theme; Compose hygiene added after the first draft
+  - dark theme keeps the brand green, no dynamic colour
+  - not chosen: Settings summaries and Settings → Compose, screenshot tests, Compose UI tests, baseline profile, tooltips / Show info max width
+- Progress:
+  - 0 baseline done 2026-12-01 at b7e515d6 (nothing committed): 457 unit tests + 51 Konsist, 0 failures; lint app 39 (AGP 4, GradleDependency 19, NewerVersionAvailable 15, UseOfNonLambdaOffsetOverload 1), design-system 5 IconDuplicates, android 1 Typos, coroutines 1 ThrowableNotAtBeginning
+    - files in scratchpad `baseline/` (counts.txt, before.apk, lint-results-debug.xml) and `step0/` (`tour.sh <label> <day|night>`, 14 screenshots per mode + contact sheets)
+    - result: dark mode looks identical to light on every screen today
+    - gaps in the tour (take them in the step that needs them): expanded rail, Load dialog (the save didn't go through, "Accept" in the alias dialog), Settings unit dialog; the TalkBack baseline is left to steps 1-6
+    - the API 37 AVD had a 4.1.0 release-signed build (user's, installed 2026-12-01 19:44); I ran `pm clear` on it before noticing, then the user chose to uninstall it and use the debug build
+    - the emulator binary is `/home/david/bin/android-sdk/emulator/emulator` (not ~/Android/Sdk); the AVDs are Pixel_4a_API_36 and _37
+    - ui.sh helper copied to the scratchpad root; the emulator is still running, stop it before any Gradle build
+  - 1 dropped 2026-12-01, nothing written: the finding was wrong; material3 1.4.0 `NavigationRailItem` clears the icon semantics when a label is shown (`NavigationRail.kt:223`), and the expanded rail's `uiautomator dump` shows the label once and the icon without a description; lesson: check a library item's real semantics before assuming a double read
+  - emulator tip: the location rationale dialog covers the map after `pm clear` or force-stop; tap Cancel before any Menu/Search tap (it broke the step 0 tour's rail and Load shots)
+  - 2 chart close + description committed 2026-12-07 (2bbedd21), strings approved: new `ElevationRange` (+6 tests), `elevation_chart_description` in 10 locales, close button in a 48dp clickable Box; at the user's request (2026-12-01) lowest/highest are `val`s of `ElevationUiModel` (+4 tests) and `ElevationRange.of(lowest, highest, locale)` only formats, because the ViewModel has no locale and outlives a language change; Konsist 51 green, debug and screenshots builds fine
+    - the Elevation API hit OVER_QUERY_LIMIT today (150/day used up): the after check used the `screenshots` build (canned profile, only for a path ending at "Santa Maria de Guia": search "Las Palmas de Gran Canaria" then "Santa Maria de Guia"); no more live chart runs today
+    - Compose already extended the close button's touch bounds to 48dp tall (112px wide, cut at the screen edge) before the change; after it is 132x132px; TalkBack itself not run, evidence is the uiautomator dump
+    - emulator tips: `adb root` is needed for `am start` of MainActivity; a Search tap needs a pause before typing; scripts in scratchpad `step2/run.sh`
+  - 3 FAQ chevron + state committed 2026-12-07 (e377a9df), strings approved: `FaqScreen.kt` (KeyboardArrowDown rotated 180 by animateFloatAsState, `stateDescription`), `faq_state_expanded`/`faq_state_collapsed` in 10 locales (en/es to approve: Expanded/Collapsed, Expandido/Contraído); Konsist 51 green; first card 4dp taller (chevron is taller than the text line)
+    - TalkBack on the emulator: prefs file is `/data/user_de/0/com.google.android.marvin.talkback/shared_prefs/com.google.android.marvin.talkback_preferences.xml` (add `pref_tts_overlay` true, `pref_log_level` 2 with the service off); the log shows nodes with `state="Collapsed"`; `input tap` clicks the card, speech words are logged as `speak word = ...`; its notification-permission dialog needs `input mouse tap` on "Don't allow"; I never caught "Expanded" in the log
+  - 4 search announced committed 2026-12-07 (3af8413f): `LottieProgress` keeps an always-composed 300dp node with `liveRegion = Polite` whose description is set only while loading; `address_search_loading` in 10 locales (approved: "Searching address…", "Buscando dirección…"); Konsist 51, app 159 green
+    - a live region speaks on a content change, not on appearing: on the animation inside AnimatedVisibility it was never announced; on the full-screen box it spoke (from the enter-animation size change) but hid Menu/Search/hint from TalkBack (Compose drops nodes a later node covers whole)
+    - evidence: before 0 spoken, after 1 spoken (4 events queued, TalkBack skips duplicates); screenshots identical; scripts and files in scratchpad `step4/` (`run.sh before|after`)
+    - TalkBack emulator lessons: every `uiautomator dump` suspends TalkBack ("TalkBack off", back ~15 s later with TTS recreated), which is also why a tap after a dump gets through touch exploration; ENTER submits the search with TalkBack on; set `tts_default_synth com.google.android.tts` or nothing is really spoken ("TTS is not ready"); real speech is logged as `Speaking fragment text=`; grant TalkBack POST_NOTIFICATIONS and the app location after each boot (the AVD boots from its snapshot)
+  - 5 save dialog committed 2026-12-07 (254d29c2): label reuses `alias_dialog_title` (user's choice), new `alias_dialog_cancel` in 10 locales copied from app's `permission_rationale_cancel`, `ImeAction.Done` confirms, FocusRequester on open; Konsist 51, show-info 34 green
+    - evidence in scratchpad `step5/`: TalkBack before "Dialog" only, after "Editing. Edit box. Alias"; Done saved "After Done", Cancel saved nothing (Load list)
+    - Italian `alias_dialog_accept` typo "Acettare" fixed in its own commit (893d9b74) at the user's request
+    - TalkBack lessons: injected taps reach the app as clicks (no touch exploration); injected swipes and Alt+arrow are not TalkBack gestures; to hear a field, give it input focus (open the dialog or tap it) with TalkBack already on for 25 s
+  - 6 headings committed 2026-12-08 (e603deb8): `semantics { heading() }` on About's InfoCard and Links titles, Show info's two position titles, and (user's addition) the licence detail's library name; no strings; Konsist 51, show-info 34, opensource 21 green
+    - evidence: TalkBack log flags, before none, after `heading` on every title; it spoke "Current estimated position:. Heading" once; screenshots identical (About bottom differs only by scroll offset); scratchpad `step6/screens.sh before|after`
+    - how to see node flags: open the screen with TalkBack off, then turn TalkBack on there; while placing its first focus it logs every node as `AccessibilityNodeInfoCompat ... enabled screenReaderFocusable heading visible`
+    - dead ends: with TalkBack on, injected taps are sometimes swallowed or go to the map; `adb emu event send` keys never reach Android; uiautomator dump has no heading attribute; `tapt.sh "<text>"` in the scratchpad root taps a node by text (retries while the rail animates)
+  - 7 per-app language committed 2026-12-08 (bd448e4f): `androidResources { generateLocaleConfig = true }` in app/build.gradle.kts + `app/src/main/res/resources.properties` (`unqualifiedResLocale=en-US`); AGP 9.3.3 generated exactly the 10 locales (libraries add none, thanks to localeFilters), so no hand-written file and no Konsist rule
+    - before: no Language entry in App info and the app missing from System › Languages › App languages (API 37 still builds a picker from the APK's resources when opened directly by intent)
+    - after: both list it, picker has 10 languages incl. English; Polski switched map, menu, Settings and About; `cmd locale get-app-locales` [pl-PL]; reset with `cmd locale set-app-locales gc.david.dfm --user 0 --locales ""`
+    - lint app 43 vs baseline 39: only NewerVersionAvailable 18 vs 15 (new library releases), nothing locale-related; Konsist 51, app 159 green; scratchpad `step7/`
+  - 8 dark scheme committed 2026-12-08 (d8541eba): `DfmTheme(darkTheme = isSystemInDarkTheme())`, `DfmDarkColorScheme` (primary green + white unchanged, primaryContainer DfmGreenDark / onPrimaryContainer DfmGreenLight, background/surface #121212, on* #E6E1E5, rest M3 dark defaults), 4 new colours in Color.kt, TODO removed; all unit tests + Konsist green
+    - evidence: light mode pixel-identical on About, licences, FAQ, Show info (save dialog differs only by cursor blink); dark tour of rail, About, licence detail, FAQ, Show info, save and load dialogs now dark; scratchpad `step8/tour.sh <label> <day|night> [save]`, `taplabel.sh` in the scratchpad root taps the distance label
+    - notes for step 10: Show info's green gradient, hint banner and load dialog look fine in dark at a glance; check them closely there
+  - 9 DayNight + nav bars committed 2026-12-08 (50b09cc6), pale 3-button scrim kept (user OK): `CustomActionBarTheme` parent `Theme.AppCompat.DayNight.NoActionBar`; About, FAQ, licences, Show info, Settings `navigationBarStyle = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT)`, comments updated; tests 0 failures, Konsist green, lint app 43 (same as step 7)
+    - evidence: light portrait pixel-identical below the clock; dark Settings list + unit dialog now dark (AppCompat #303030, Compose screens #121212); burst on opening Settings in dark: before white, after dark, no white frame; 3-button landscape dark: buttons were grey on dark, now white; `auto` turns on the system's 3-button contrast scrim, so in light landscape a pale scrim now covers the green bar's corner under the buttons
+    - scratchpad `step9/`: `tour.sh <label> <day|night>`, `land.sh` (relocks rotation, waits until wide), `burst.sh <label>` (20 raw screencaps on the phone after the tap; screenrecord and `adb emu screenrecord` both freeze on activity changes); `sheet.py` in the scratchpad root makes contact sheets (no ImageMagick)
+    - emulator: TalkBack came back on after the cold boot; turn it off with `settings put secure enabled_accessibility_services '""'`; `wm user-rotation lock 1` instead of user_rotation settings
+  - 10 hard-coded colours committed 2026-12-08 (e3e50e62): survey found only Settings' dark background (#303030) off; Show info gradient, rate row, hint banner, rail header fine; search bar and chart kept; change: `window_background` colour (values #FAFAFA, values-night #121212) as `android:windowBackground` + `android:colorBackground` in `CustomActionBarTheme`; tests, Konsist, lint 43 green
+    - evidence scratchpad `step10/`: light Settings, unit dialog and landscape pixel-identical; dark background #303030 → #121212, matching About/FAQ; dialog keeps AppCompat's dark grey
+  - 11 previews + guards committed 2026-12-08 (575d3f75), group 3 complete: the 11 previews that use DfmTheme (About, FAQ, Show info x2, licence list x2 and detail, save dialog, rate fallback dialog, hint banner x2) → `@PreviewLightDark`; the 6 untheme'd :app map previews left alone; guards `ActivityKonsistTest` "no screen keeps a light system bar in dark mode" (no `SystemBarStyle.light(` in production) and new `PreviewKonsistTest` (no `@Preview` function containing DfmTheme); Konsist 53 green, debug build fine
+    - evidence: deliberate breaks (AboutActivity back to light, FaqScreen back to @Preview) fail with `[AboutActivity]` and `[FaqScreenPreview]`, pass after restore; previews not rendered here (user can check in Android Studio); CLAUDE.md's Konsist topic list left for step 16
+  - 12 dropped 2026-12-08 (user): no code change; findings written to `docs/map-recomposition-investigation.md` (committed 5fb30e8e); no long-press pass needed
+  - 13 committed 2026-12-08 (0db7accf): AddressViewModel maps then `distinct()`s Found results (1 left → addressFound); dialog `items(key = "formattedAddress|lat|lng")` (String: keys must fit a Bundle, AddressUiModel isn't Parcelable); 2 new tests red then green, old 'several results' test now uses 2 different addresses; 535 tests (unit + Konsist) green; Springfield list unchanged, picking MA draws the distance (`step13/sheet.png`)
+  - 14 committed 2026-12-08 (d80e9ae4): MapHint and ElevationChart use AnimatedContent (contentKey = { it != null }, transitions `using null`) instead of AnimatedVisibility + lastX state; `using` is a ContentTransform member (no import); 535 tests green
+    - evidence `step14/run.sh` (animator 10x, burst screencaps; before/after rows in `step14/step14-sheet.png`): hint change swaps at once, a new search closes the chart and it shrinks with the old profile, hint and chart closing identical
+    - app behaviour seen: a second search replaces the distance and closes the chart (no 'new profile while open' case); first search after boot failed once again
+    - temporary SideEffect counters (tag RECOMP) on MapContent, Polylines and a `CountedPolyline` wrapper (same parameter types as Polyline); scenario `step12/run.sh` (search Las Palmas, search Telde to extend, open/close rail)
+    - result: extending re-ran Polylines once but only the new segment's polyline; the old segment skipped despite a fresh `listOf`; opening and closing the rail recomposed MapContent 0 times
+    - why: Kotlin 2.4's compiler compares a runtime-stability parameter (`List<LatLng>`, MapProperties, MapUiSettings) with `Composer.changed` (equals) unless the caller flags it unstable (bytecode in `step12/mapcontent.javap`); equal new instances skip
+    - compiler reports: use `--rerun -Pkotlin.incremental=false` (incremental compiles only report recompiled files); the fresh file is `app/build/compose_audit/app-composables.txt`, `app_release-*` there is stale; current classes are in `app/build/intermediates/built_in_kotlinc/`, not `build/tmp/kotlin-classes`
+  - 15 type-safe routes committed 2026-12-08 (9c734a90): `@Serializable` private `LicenseList`/`LicenseDetail(index)` in OpenSourceLicensesActivity, kotlin.serialization plugin in the module; debug before/after identical (shared elements, rotation, recreation), release R8 run opens the detail and back with 0 FATAL; scratchpad `step15/`
+
+**How to apply:** same working rules as [[sixth-plan]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]], [[visual-evidence-for-changes]], [[show-diff-after-each-change]], [[emulator-and-build-not-together]], [[translate-latin-from-spanish]]).
+```
+
 ## show-diff-after-each-change.md
 
 ```markdown
@@ -742,6 +859,8 @@ At the end of each change, show its diff in the reply itself, not only in a tool
 - List the repo's `MEMORY.md` separately: it's the memory copy, not code.
 
 **Why:** on 2026-11-22, after move 1 of the organisation moves plan, the user asked "Can you show the diff at the end of each change?". Bash output doesn't reliably reach them, and they review from another device.
+
+**Reminded again on 2026-12-08** (seventh plan, step 14): I wrote "the diff is in the output above" instead of pasting it, and the user said "Remember to show me the diff within your message once the code is complete". A pointer to tool output never counts.
 
 **How to apply:** the diff goes after the summary and the reproduction steps, before asking whether to commit. Related: [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]], [[konsist-cleanup-series]].
 ```
