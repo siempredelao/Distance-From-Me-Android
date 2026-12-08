@@ -37,7 +37,7 @@ class SettingsActivity : AppCompatActivity() {
         // cutout, so no strip of window background shows there, and the insets below keep the content clear of them
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         ActivitySettingsBinding.inflate(layoutInflater).apply {
             setContentView(root)
