@@ -31,6 +31,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
@@ -109,7 +110,7 @@ class AddressViewModelTest {
     fun `shows address selection dialog when position by name use case returns several results`() =
         runTest {
             whenever(connectionManager.isOnline()).thenReturn(true)
-            val addresses = listOf(ADDRESS, ADDRESS)
+            val addresses = listOf(ADDRESS, LATER_ADDRESS)
             givenCoordinatesByNameReturns(GeocodingResult.Found(addresses))
 
             viewModel.onAddressSearch(LOCATION_NAME)
@@ -117,6 +118,30 @@ class AddressViewModelTest {
             assertFalse(viewModel.uiState.value.isLoading)
             assertEquals(addresses.map(Address::toUiModel), viewModel.uiState.value.multipleAddressesFound)
         }
+
+    @Test
+    fun `shows position by name when use case returns the same result twice`() = runTest {
+        whenever(connectionManager.isOnline()).thenReturn(true)
+        givenCoordinatesByNameReturns(GeocodingResult.Found(listOf(ADDRESS, ADDRESS)))
+
+        viewModel.onAddressSearch(LOCATION_NAME)
+
+        assertEquals(ADDRESS.toUiModel(), viewModel.uiState.value.addressFound)
+        assertNull(viewModel.uiState.value.multipleAddressesFound)
+    }
+
+    @Test
+    fun `address selection dialog lists each result once`() = runTest {
+        whenever(connectionManager.isOnline()).thenReturn(true)
+        givenCoordinatesByNameReturns(GeocodingResult.Found(listOf(ADDRESS, LATER_ADDRESS, ADDRESS)))
+
+        viewModel.onAddressSearch(LOCATION_NAME)
+
+        assertEquals(
+            listOf(ADDRESS.toUiModel(), LATER_ADDRESS.toUiModel()),
+            viewModel.uiState.value.multipleAddressesFound
+        )
+    }
 
     @Test
     fun `shows rejection message when position by name request is rejected`() = runTest {
