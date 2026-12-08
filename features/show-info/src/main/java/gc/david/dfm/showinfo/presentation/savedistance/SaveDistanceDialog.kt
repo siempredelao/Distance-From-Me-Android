@@ -38,7 +38,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
 import gc.david.dfm.showinfo.R
@@ -87,7 +87,7 @@ internal fun SaveDistanceDialog(
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun SaveDistanceDialogPreview() {
     DfmTheme {

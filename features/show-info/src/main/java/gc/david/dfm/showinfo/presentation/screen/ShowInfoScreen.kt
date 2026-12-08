@@ -59,7 +59,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
@@ -215,7 +215,7 @@ internal fun ShowInfoScreen(
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ShowInfoScreenPreview() {
     DfmTheme {
@@ -238,7 +238,7 @@ private fun ShowInfoScreenPreview() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ShowInfoScreenLoadingPreview() {
     DfmTheme {
