@@ -1,0 +1,7 @@
+- Jetzt auf Polnisch, Griechisch und Rumänisch
+- Ein dunkles Design, das dem deines Smartphones folgt
+- Ab Android 13 wählst du die Sprache der App in den Einstellungen deines Smartphones
+- Eine Rückgängig-Schaltfläche entfernt den letzten Punkt einer Entfernung
+- Ein übersichtlicheres Höhenprofil
+- Funktioniert besser mit TalkBack
+- Viele Korrekturen für eine zuverlässigere App

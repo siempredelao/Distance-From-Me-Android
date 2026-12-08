@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">Zobacz licencje open source</string>
     <string name="link_privacy_policy">Polityka prywatności</string>
     <string name="whats_new_title">Co nowego</string>
-    <string name="whats_new_message">Wskazówki na mapie pokazują teraz, jak mierzyć, a aplikacja działa z przybliżoną lokalizacją lub całkiem bez niej. Na tabletach i szerokich ekranach menu pozostaje obok mapy. Szczegóły odległości działają offline, zapisane odległości pokazują swoją długość, a wiele drobnych poprawek zwiększa niezawodność aplikacji.</string>
+    <string name="whats_new_message">Aplikacja jest teraz dostępna po polsku, grecku i rumuńsku i dopasowuje się do ciemnego motywu telefonu. Na Androidzie 13 i nowszym możesz wybrać jej język w ustawieniach telefonu. Przycisk Cofnij usuwa ostatni punkt, profil wysokości jest czytelniejszy, aplikacja lepiej współpracuje z TalkBack, a wiele drobnych poprawek zwiększa jej niezawodność.</string>
     <string name="translations_title">Tłumaczenia</string>
     <string name="translations_message">Ta aplikacja jest dostępna w wielu językach. Jeśli znajdziesz błąd lub chcesz zaproponować lepsze tłumaczenie, dotknij tutaj, aby napisać do mnie e-mail.</string>
     <string name="translations_email_subject">Uwagi do tłumaczenia Distance From Me</string>

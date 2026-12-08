@@ -1,0 +1,7 @@
+- Now in Polish, Greek and Romanian
+- A dark theme that follows your phone's
+- On Android 13 and later, choose the app's language in your phone's settings
+- An Undo button removes the last point of a distance
+- A clearer elevation profile
+- Works better with TalkBack
+- Many fixes that make the app more reliable
