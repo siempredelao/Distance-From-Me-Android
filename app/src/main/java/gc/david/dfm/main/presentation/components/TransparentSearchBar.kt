@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import gc.david.dfm.R
+import gc.david.dfm.designsystem.DfmOnSurface
 
 /**
  * Transparent search bar with gradient background for readability.
@@ -124,7 +125,15 @@ fun TransparentSearchBar(
                                 }
                             }
                         ),
+                        // The field stays white over the map in dark mode too, so its text, hint and icon keep the
+                        // light theme's dark colours instead of the dark theme's light ones
                         colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = DfmOnSurface,
+                            unfocusedTextColor = DfmOnSurface,
+                            focusedPlaceholderColor = SearchFieldHintColor,
+                            unfocusedPlaceholderColor = SearchFieldHintColor,
+                            focusedTrailingIconColor = SearchFieldHintColor,
+                            unfocusedTrailingIconColor = SearchFieldHintColor,
                             focusedContainerColor = Color.White.copy(alpha = 0.9f),
                             unfocusedContainerColor = Color.White.copy(alpha = 0.8f)
                         ),
@@ -172,6 +181,9 @@ fun TransparentSearchBar(
         )
     }
 }
+
+// Material's onSurfaceVariant in a light scheme, which light mode already uses for the hint and the clear icon
+private val SearchFieldHintColor = Color(0xFF49454F)
 
 @Preview(showBackground = true)
 @Composable
