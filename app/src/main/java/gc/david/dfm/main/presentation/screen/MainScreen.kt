@@ -17,6 +17,7 @@
 package gc.david.dfm.main.presentation.screen
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateDp
@@ -27,6 +28,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -370,18 +372,19 @@ private fun MapHint(
     onClose: (MapHint) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Keeps the last hint's text while the banner goes away
-    var lastHint by remember { mutableStateOf(hint) }
-    if (hint != null) {
-        lastHint = hint
-    }
-    AnimatedVisibility(
-        visible = hint != null,
-        enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
-        modifier = modifier
-    ) {
-        lastHint?.let {
+    // The banner that goes away keeps showing its hint until it is gone
+    AnimatedContent(
+        targetState = hint,
+        // Only appearing and going away animate: a hint that turns into another one swaps at once
+        contentKey = { it != null },
+        transitionSpec = {
+            (fadeIn() + expandVertically(expandFrom = Alignment.Top)) togetherWith
+                (fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)) using null
+        },
+        modifier = modifier,
+        label = "MapHint"
+    ) { shownHint ->
+        shownHint?.let {
             MapHintBanner(
                 text = stringResource(it.textRes),
                 onDismiss = if (it.isShownOnce) ({ onClose(it) }) else null,

@@ -16,9 +16,10 @@
 
 package gc.david.dfm.elevation.presentation.components
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,10 +35,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -70,17 +67,19 @@ fun ElevationChart(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // The data goes away together with the chart, so the exit animation shows the last profile instead of an empty one
-    var lastElevationData by remember { mutableStateOf(elevationData) }
-    if (elevationData != null) lastElevationData = elevationData
-
-    AnimatedVisibility(
-        visible = isVisible,
-        enter = expandVertically(expandFrom = Alignment.Top),
-        exit = shrinkVertically(shrinkTowards = Alignment.Top),
-        modifier = modifier
-    ) {
-        lastElevationData?.let { data ->
+    // The data goes away together with the chart, and the chart that goes away keeps showing its last profile
+    AnimatedContent(
+        targetState = elevationData.takeIf { isVisible },
+        // Only opening and closing animate: a new profile while the chart is open replaces the old one at once
+        contentKey = { it != null },
+        transitionSpec = {
+            expandVertically(expandFrom = Alignment.Top) togetherWith
+                shrinkVertically(shrinkTowards = Alignment.Top) using null
+        },
+        modifier = modifier,
+        label = "ElevationChart"
+    ) { shownData ->
+        shownData?.let { data ->
             ElevationProfile(
                 elevation = data,
                 onClose = onClose,
