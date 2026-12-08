@@ -26,9 +26,10 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
 - [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
-- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 docs next
+- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 committed (24beb3ae); final verification done, dark search field fixed (7ee98aa2); plan complete
 - [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
 - [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
+- [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
 ```
 
 ## check-long-device-runs.md
@@ -44,6 +45,11 @@ metadata:
 - Wrap every wait on a device (`adb wait-for-device`, the boot_completed loop, capture scripts) in `timeout`, so a failed boot ends the command instead of hanging it.
 - Right after starting an emulator, read its log for `FATAL` (for example "not enough disk space") before waiting on it.
 - When a background run passes its expected time, read its output file and the device state at once, and tell the user what is happening.
+- Emulator script lessons (2026-12-08):
+  - the Bash tool runs zsh: `set -- $var` doesn't split words, so put loops with word splitting in a `bash` script
+  - Google Maps marker nodes keep stale bounds after the camera moves: tap the label ~60 px above the red pin found in a screenshot (`final/pin.sh`)
+  - Gboard autocorrects injected text when the app locale adds a language (EN·PL): turn off Gboard's Auto-correction before searching canned queries
+  - `cmd locale set-app-locales gc.david.dfm --locales pl-PL` sets the per-app language; `pm clear` may reset it, so set it after clearing
 
 **Why:** on 2026-12-08 the emulator exited at launch (disk 99% full) and step 15's capture waited on `adb wait-for-device` for well over 10 minutes. I only answered "still running", and the user had to ask why it was taking so long.
 
@@ -86,6 +92,33 @@ metadata:
 **Why:** on 2026-12-08, at step 15 of the [[seventh-plan]], the plan file was still untracked, because no step's commit question named it. The user said "the plan should be the first commit always, before starting any step".
 
 **How to apply:** right after a plan is approved, ask to commit the plan file before explaining step 1 ([[explain-step-before-changing]]).
+```
+
+## coverage-measurement.md
+
+```markdown
+---
+name: coverage-measurement
+description: How BRANCH_COVERAGE_REPORT.md is measured without changing the build (JaCoCo init script, counting rules)
+metadata:
+  type: project
+---
+
+- Init script only (no build change):
+  - Android modules: `android.buildTypes.debug.enableUnitTestCoverage = true` and `android.testCoverage.jacocoVersion = '0.8.14'`.
+  - JVM modules: apply `jacoco` (toolVersion 0.8.14), and make `jacocoTestReport` depend on `test` with XML on.
+- Run `./gradlew --init-script <it> --no-configuration-cache --continue testDebugUnitTest createDebugUnitTestCoverageReport jacocoTestReport -x :tools:konsist:jacocoTestReport`.
+  - The report task fails on the 6 modules without tests ("no tests were run"); that is expected.
+- XML files: `build/reports/coverage/test/debug/report.xml` (Android) and `build/reports/jacoco/test/jacocoTestReport.xml` (JVM).
+- Counting that matches the report:
+  - a class includes its nested `Name$...` classes (lambdas, coroutines);
+  - percentages are rounded down;
+  - "Tests" counts JUnit result testcases of `<Class>Test`.
+- The report covers UseCases, Repositories, Mappers, Formatters (incl. `ElevationRange` since 2026-12-08), ViewModels, plus MapHintProcessor, UnitConverter and DistanceCalculator; not chart helpers like `ElevationAxis`.
+
+**Why:** the build doesn't run JaCoCo; the 2026-12-08 run (seventh plan step 16, [[seventh-plan]]) had to rediscover how the 2026-12-01 numbers were counted.
+
+**How to apply:** when CLAUDE.md's "update them when coverage changes significantly" applies, measure this way and keep the same class selection.
 ```
 
 ## develop-recreated-after-release.md
@@ -835,6 +868,16 @@ metadata:
     - why: Kotlin 2.4's compiler compares a runtime-stability parameter (`List<LatLng>`, MapProperties, MapUiSettings) with `Composer.changed` (equals) unless the caller flags it unstable (bytecode in `step12/mapcontent.javap`); equal new instances skip
     - compiler reports: use `--rerun -Pkotlin.incremental=false` (incremental compiles only report recompiled files); the fresh file is `app/build/compose_audit/app-composables.txt`, `app_release-*` there is stale; current classes are in `app/build/intermediates/built_in_kotlinc/`, not `build/tmp/kotlin-classes`
   - 15 type-safe routes committed 2026-12-08 (9c734a90): `@Serializable` private `LicenseList`/`LicenseDetail(index)` in OpenSourceLicensesActivity, kotlin.serialization plugin in the module; debug before/after identical (shared elements, rotation, recreation), release R8 run opens the detail and back with 0 FATAL; scratchpad `step15/`
+  - 16 docs committed 2026-12-08 (24beb3ae): CLAUDE.md (design system light/dark, Konsist list + 2 guards, licences NavHost replaces "no Navigation component", per-app language line), README features (dark theme, per-app language), BRANCH_COVERAGE_REPORT remeasured (42 classes, 369 tests, 264/280 = 94%, 882/903 = 97%; README 94% unchanged); see [[coverage-measurement]]
+
+- Final verification 2026-12-08 (no code change):
+  - 482 unit + 53 Konsist green; lint app 42 = baseline 39 + NewerVersionAvailable 18 vs 15; debug, release and screenshots builds fine
+  - smoke run light/en and dark/pl (Polish picked in Android's App language page), debug build: all 14 screens, 0 FATAL; chart only on the screenshots build (Elevation quota spent)
+  - TalkBack: step 4 "Searching address…" spoken; step 3 open card Expanded, others Collapsed; step 6 every title `heading`; step 5 "Editing. Edit box. Alias" (field must get focus with TalkBack already on); step 2 by dump ("Elevation from 9 to 377 m", close label)
+  - found: dark-mode search field unreadable (TransparentSearchBar: container hard-coded `Color.White` 0.8/0.9, text from theme = light in dark); step 10 kept the bar without typing in it
+  - fixed 2026-12-08 with option A (user), committed (7ee98aa2): fixed text `DfmOnSurface`, hint and clear icon #49454F; light unchanged, dark now matches; scratchpad `searchfix/`
+  - found, older than the plan: geocoding sends no `language`, so addresses are always English
+  - scratchpad `final/` (smoke.sh, chart.sh, pin.sh, tb/)
 
 **How to apply:** same working rules as [[sixth-plan]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]], [[visual-evidence-for-changes]], [[show-diff-after-each-change]], [[emulator-and-build-not-together]], [[translate-latin-from-spanish]]).
 ```
