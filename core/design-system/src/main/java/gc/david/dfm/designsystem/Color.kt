@@ -27,3 +27,9 @@ val DfmBackground = Color(0xFFFAFAFA)
 val DfmOnBackground = Color(0xFF1C1B1F)
 val DfmSurface = Color.White
 val DfmOnSurface = Color(0xFF1C1B1F)
+
+// Dark scheme: the same green bars, on dark neutral backgrounds
+val DfmBackgroundDark = Color(0xFF121212)
+val DfmOnBackgroundDark = Color(0xFFE6E1E5)
+val DfmSurfaceDark = Color(0xFF121212)
+val DfmOnSurfaceDark = Color(0xFFE6E1E5)

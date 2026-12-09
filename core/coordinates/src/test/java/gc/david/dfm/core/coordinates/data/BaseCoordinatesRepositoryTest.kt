@@ -66,6 +66,22 @@ class BaseCoordinatesRepositoryTest {
     }
 
     @Test
+    fun `removeLast delegates to memory data source`() {
+        repository.removeLast()
+
+        verify(memoryDataSource).removeLast()
+    }
+
+    @Test
+    fun `replaceAll delegates to memory data source`() {
+        val coordinates = listOf(Coordinates(40.7128, -74.0060), Coordinates(51.5074, -0.1278))
+
+        repository.replaceAll(coordinates)
+
+        verify(memoryDataSource).replaceAll(coordinates)
+    }
+
+    @Test
     fun `clear delegates to memory data source`() {
         repository.clear()
 

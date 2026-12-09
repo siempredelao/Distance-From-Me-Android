@@ -1,0 +1,7 @@
+- Acum în poloneză, greacă și română
+- O temă întunecată care o urmează pe cea a telefonului tău
+- Pe Android 13 și versiunile ulterioare, alege limba aplicației din setările telefonului
+- Un buton de anulare elimină ultimul punct al unei distanțe
+- Un profil de altitudine mai clar
+- Funcționează mai bine cu TalkBack
+- Multe corecturi care fac aplicația mai fiabilă

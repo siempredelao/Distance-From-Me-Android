@@ -17,6 +17,7 @@
 package gc.david.dfm.main.presentation.screen
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateDp
@@ -27,9 +28,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -44,8 +47,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -106,6 +110,8 @@ fun MainScreen(
     elevationData: ElevationUiModel?,
     showChart: Boolean,
     showChartFab: Boolean,
+    showMyLocationFab: Boolean,
+    showUndoFab: Boolean,
     distancesToLoad: ImmutableList<DistanceSelectionUiModel>?,
     addressSuggestions: ImmutableList<AddressUiModel>?,
     isMyLocationEnabled: Boolean,
@@ -117,6 +123,7 @@ fun MainScreen(
     onMarkerClick: (MarkerData) -> Unit,
     onNavigationItemClick: (SideNavigationItemId) -> Unit,
     onMyLocationClick: () -> Unit,
+    onUndoClick: () -> Unit,
     onShowChartClick: () -> Unit,
     onElevationChartClose: () -> Unit,
     onDistanceSelected: (id: Long, name: String) -> Unit,
@@ -297,29 +304,41 @@ fun MainScreen(
                     .offset(x = -fabOffsetX)
                     // Clear of the navigation bar and, in landscape, of the display cutout
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.End))
-                    .padding(16.dp)
+                    .padding(16.dp),
+                // Between the buttons only, so that the lowest one keeps its place when the other is hidden
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Show Chart FAB
-                if (showChartFab) {
+                if (showUndoFab) {
                     FloatingActionButton(
-                        onClick = onShowChartClick,
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        onClick = onUndoClick
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ShowChart,
+                            imageVector = Icons.AutoMirrored.Filled.Undo,
+                            contentDescription = stringResource(R.string.fab_undo_description)
+                        )
+                    }
+                }
+
+                if (showChartFab) {
+                    FloatingActionButton(
+                        onClick = onShowChartClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ShowChart,
                             contentDescription = stringResource(R.string.fab_show_chart_description)
                         )
                     }
                 }
 
-                // My Location FAB
-                FloatingActionButton(
-                    onClick = onMyLocationClick
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = stringResource(R.string.fab_my_location_description)
-                    )
+                if (showMyLocationFab) {
+                    FloatingActionButton(
+                        onClick = onMyLocationClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MyLocation,
+                            contentDescription = stringResource(R.string.fab_my_location_description)
+                        )
+                    }
                 }
             }
         }
@@ -353,18 +372,19 @@ private fun MapHint(
     onClose: (MapHint) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Keeps the last hint's text while the banner goes away
-    var lastHint by remember { mutableStateOf(hint) }
-    if (hint != null) {
-        lastHint = hint
-    }
-    AnimatedVisibility(
-        visible = hint != null,
-        enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-        exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
-        modifier = modifier
-    ) {
-        lastHint?.let {
+    // The banner that goes away keeps showing its hint until it is gone
+    AnimatedContent(
+        targetState = hint,
+        // Only appearing and going away animate: a hint that turns into another one swaps at once
+        contentKey = { it != null },
+        transitionSpec = {
+            (fadeIn() + expandVertically(expandFrom = Alignment.Top)) togetherWith
+                (fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)) using null
+        },
+        modifier = modifier,
+        label = "MapHint"
+    ) { shownHint ->
+        shownHint?.let {
             MapHintBanner(
                 text = stringResource(it.textRes),
                 onDismiss = if (it.isShownOnce) ({ onClose(it) }) else null,

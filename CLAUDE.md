@@ -19,14 +19,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./gradlew lint                               # Android lint (app/lint.xml is empty, so defaults apply)
 ```
 
-Build types are `debug`, `release` and `screenshots` (only for the Play Store screenshots, see below). `release` needs `keystore.properties` at the repo root. It is gitignored and holds `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. The `release` signing config reads it unconditionally.
+Build types are `debug`, `release` and `screenshots` (only for the Play Store screenshots, see below). `release` and `screenshots` are signed with the key in `keystore.properties` at the repo root. It is gitignored and holds `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. Without it, debug builds, tests and lint still work, and a build that packages `release` or `screenshots` stops at once with a message.
 
 API keys live in gitignored `other.xml` string resources: `maps_api_key` in `app/src/main/res/values/other.xml`, and `maps_geocode_api_key` in `core/geocoding/src/{main,debug,release}/res/values/other.xml`. A fresh clone won't build until these exist.
 
 SDK levels, app `versionCode`/`versionName`, and all dependency versions are in `gradle/libs.versions.toml`. A release bump means editing `appVersionCode` and `appVersionName` there.
 
 Shared build setup lives in the `build-logic/` included build. Every module applies these convention plugins instead of configuring them itself; `BuildConventionsKonsistTest` keeps it that way:
-- `dfm.android.application`, `dfm.android.library`: AGP + Kotlin, SDK levels, Java 11 and the JVM target.
+- `dfm.android.application`, `dfm.android.library`: AGP with its built-in Kotlin, SDK levels and Java 17, which also sets the Kotlin JVM target.
 - `dfm.android.compose`: the Compose compiler, `buildFeatures.compose`, the Compose BOM and preview tooling.
 - `dfm.jvm.library`: a plain Kotlin JVM module with the same targets and JUnit 5, plus a `testDebugUnitTest` task that runs `test`.
 - `dfm.unit-test`: JUnit 5, Mockito, `kotlinx-coroutines-test`, and `:support:test` in Android modules.
@@ -48,7 +48,7 @@ Modules are grouped by role, and each group may only depend inwards. `ModuleGrou
 - Features: `:features:about`, `:features:address` (only the search `AddressViewModel`), `:features:elevation`, `:features:faq`, `:features:feedback`, `:features:opensource`, `:features:settings`, `:features:show-info`.
 - `:core:address`: geocoding and reverse geocoding (remote data source, repository, use cases, `GeocodingResult`) and `GeocodingErrorMessageMapper` with its strings. Used by `:features:address`, `:features:show-info` and `:app`.
 - `:core:coordinates` (JVM): `Coordinates`, `DistanceCalculator`, and the `CoordinatesRepository` backed by one in-memory list of points, which the map writes and Show info reads.
-- `:core:design-system`: the Compose theme, shared UI pieces and the launcher icon (orange in `src/main`, overridden by the green one in `src/release`).
+- `:core:design-system`: the Compose theme (light and dark, both on the brand green, without dynamic colour), shared UI pieces and the launcher icon (orange in `src/main`, overridden by the green one in `src/release`).
 - `:core:distances`: the Room database (`DFMDatabase`) plus the distance and position use cases. Room schemas are exported to `core/distances/schemas/`. Commit the new schema JSON when you change entities.
 - `:core:geocoding`: the client for the Google Maps web services (Geocoding and Elevation): the `GOOGLE_API_CLIENT` `OkHttpClient`, whose interceptor adds the API key, plus `getGoogleApiJson`, `googleApiJson`, `HttpException` and `toPlainString` for query values. Its key provider, `GeocodeApiKeyProvider`, is internal.
 - `:core:settings`: the settings repository (`SettingsRepository`, backed by the default `SharedPreferences`) that the map, elevation and Show info screens read. `:features:settings` is only the screen that edits those preferences, through `res/xml/settings.xml`, so keys changed on one side must change on the other.
@@ -57,12 +57,12 @@ Modules are grouped by role, and each group may only depend inwards. `ModuleGrou
 - `:support:coroutines`: `launchCatching`, `suspendRunCatching`, `logUnexpectedFailure` and the IO `CoroutineDispatcher` binding.
 - `:support:navigation`: `Navigator` and `Route` (see Navigation).
 - `:support:test`: `CoroutineExtension`, the JUnit 5 extension that swaps `Dispatchers.Main`.
-- `:tools:konsist`: a plain Kotlin JVM module whose tests use Konsist to parse every module's sources and enforce the conventions in this file: module groups, build conventions, layer dependencies, UI models (no domain models, immutable collections, no `var`), use case and ViewModel shape, repository naming, Koin registration and navigator scope, Activity `open` functions, accessibility labels, license headers, and test presence. When you add a convention, add a guard there too.
+- `:tools:konsist`: a plain Kotlin JVM module whose tests use Konsist to parse every module's sources and enforce the conventions in this file: module groups, build conventions, layer dependencies, UI models (no domain models, immutable collections, no `var`), use case and ViewModel shape, repository naming, Koin registration and navigator scope, Activity `open` functions, no light system bars in dark mode, previews of themed screens in light and dark, accessibility labels, license headers, and test presence. When you add a convention, add a guard there too.
 
 A new module that only needs Kotlin, the JDK, coroutines or Koin core is a JVM module (`dfm.jvm.library`, with `libs.coroutines.core` rather than the Android `libs.coroutines`). Anything that touches the Android framework, resources, ViewModels or Compose is an Android library (`dfm.android.library`). A JVM module can't depend on an Android library.
 
 ### Navigation
-Each screen is its own Activity, launched through a `companion object { fun open(activity) }`. There is no Navigation component.
+Each screen is its own Activity, launched through a `companion object { fun open(activity) }`. Only the open source licences Activity uses Navigation Compose, inside itself: a `NavHost` from its list to a licence's detail, with `@Serializable` routes.
 
 Screens in another module are opened through `:support:navigation`, so features never import each other:
 - `Route` is a sealed interface of destinations (`About`, `Faq`, `OpenSourceLicenses`, `Settings`, `ShowInfo`); a destination that needs arguments becomes a data class.
@@ -81,7 +81,7 @@ The hints on the map live in `:app`'s `onboarding` package:
 Packages are `data/` → `domain/` → `presentation/` → `di/`:
 - `data/`: `*RemoteDataSource` (OkHttp calls to Google Geocoding/Elevation APIs, parsed with kotlinx.serialization using the shared `googleApiJson` from `:core:geocoding`, on the injected IO `CoroutineDispatcher`) or `*DiskDataSource`. `Base*Repository` implements the domain `*Repository` interface. `data/mapper/*EntityDataMapper` turns entities into domain models.
 - `domain/`: repository interface, domain models, and `*UseCase` classes with a single `operator fun invoke(...)`, either `suspend` and returning a value or non-suspending and returning a `Flow`. Model outcomes the caller is expected to handle as a domain sealed type (for example `GeocodingResult` in `:core:address`) rather than `kotlin.Result`. Let unexpected failures (network, parsing, bugs) propagate: ViewModels launch with `launchCatching` from `:support:coroutines`, and `suspendRunCatching` is only for turning a failure into a value where it must not cancel sibling calls. Never swallow `CancellationException`: rethrow it from any broad catch.
-- `presentation/`: a `ViewModel` that exposes `StateFlow<*UiState>`, UI mappers, and Compose `screen/`. `:features:settings` still uses a preference `Fragment`, and `:features:elevation` uses a GraphView-based `ElevationChartView`, which its `ElevationChart` composable wraps and `:app` shows on the map.
+- `presentation/`: a `ViewModel` that exposes `StateFlow<*UiState>`, UI mappers, and Compose `screen/`. `:features:settings` still uses a preference `Fragment`. `:features:elevation` has no screen: its `ElevationChart` composable draws the profile on a `Canvas`, and `:app` shows it on the map.
   - UI models (`presentation/model`) hold no domain models: map them to a UI model first (`CoordinatesUiModel`, `AddressUiModel`). Domain modules don't run the Compose compiler, so Compose treats their classes as unstable. `ArchitectureKonsistTest` lists the few exceptions.
   - UI models and composable parameters use `ImmutableList`, `ImmutableSet` or `ImmutableMap` (`kotlinx-collections-immutable`) instead of `List`, `Set` or `Map`, and UI models have no `var` (`ComposeStabilityKonsistTest`).
   - A sealed type is a sealed class in `presentation/model`, so that Compose infers it as stable, and a sealed interface in `domain/model`.
@@ -101,11 +101,11 @@ When the user asks to prepare a release, or to tag and merge one after its Play 
 Play Store work lives in `scripts/` (the fastlane uploads of a release and of the listing, and the screenshots), `fastlane/metadata/` (the listing texts and release notes, see `fastlane/README.md`) and `art/` (the pictures, git-ignored, see `art/README.md`). The screenshots use the `screenshots` build type (`app/src/screenshots`): release with canned addresses and elevation, never uploaded.
 
 ## Known issues
-- `MainActivity` leaks when it's destroyed before its map loads, for example a size, density or dark-mode change within about a second of launch. maps-compose 6.x waits for the map with a non-cancellable `awaitMap()`, so the window recomposer never shuts down (comment at the `GoogleMap` call in `MapContent.kt`). maps-compose 9 fixes it, but needs compileSdk 37 and AGP 9.1; that upgrade is planned separately.
 - A release build uploads its mapping file to Firebase. Exclude `uploadCrashlyticsMappingFileRelease` for local builds that aren't a release, and remember that running such a build reports to the production Crashlytics project.
 
 ## Conventions
 - Every source file starts with the Apache 2.0 license header, "Copyright (c) 2026 David Aguiar Gonzalez".
 - Code style follows `code-style/settings.jar` (Android Studio code style export).
 - Commit messages follow the style at https://chris.beams.io/posts/git-commit/ (imperative subject line). Work happens on `develop` and is merged into `master` for releases.
-- Supported locales are en, ca, de, es, fr, it, and pt (`localeFilters` in `app/build.gradle.kts`). New user-facing strings need translations for all of them.
+- Supported locales are en, ca, de, el, es, fr, it, pl, pt, and ro (`localeFilters` in `app/build.gradle.kts`). New user-facing strings need translations for all of them.
+- Android 13+ users can pick the app's language apart from the phone's. AGP builds the list from `localeFilters` (`generateLocaleConfig`, with the default locale in `app/src/main/res/resources.properties`), so a new locale only needs adding to `localeFilters`.

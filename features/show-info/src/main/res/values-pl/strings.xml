@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="showinfo_title">Odległość</string>
+    <string name="action_bar_item_social_share_title">Udostępnij</string>
+    <string name="action_bar_item_refresh_title">Odśwież dane</string>
+    <string name="action_bar_item_save_title">Zapisz</string>
+    <string name="info_current_position_title">Szacowana bieżąca pozycja:</string>
+    <string name="info_destination_position_title">Szacowany cel:</string>
+    <string name="info_distance_title">Odległość: %s</string>
+    <string name="error_no_address_found_message">Nie znaleziono adresu dla tej lokalizacji</string>
+    <string name="share_distance_from_message">Od</string>
+    <string name="share_distance_to_message">Do</string>
+    <string name="share_distance_there_are_message">Odległość</string>
+    <string name="toast_network_problems">Błąd połączenia bezprzewodowego. Włącz połączenie bezprzewodowe i spróbuj odświeżyć ponownie</string>
+    <string name="alias_dialog_title">Alias</string>
+    <string name="alias_dialog_message">Nadaj alias tej odległości:</string>
+    <string name="alias_dialog_accept">Akceptuj</string>
+    <string name="alias_dialog_cancel">Anuluj</string>
+    <string name="alias_dialog_with_name_toast">Odległość \"%s\" została zapisana</string>
+    <string name="alias_dialog_no_name_toast">Odległość została zapisana</string>
+    <string name="save_distance_error">Nie udało się zapisać odległości. Spróbuj ponownie później.</string>
+    <string name="showinfo_navigate_back">Wróć</string>
+</resources>

@@ -16,7 +16,7 @@
   -->
 
 <resources>
-    <string name="app_name" translatable="false">Distance From Me</string>
+    <string name="showinfo_title">Distance</string>
     <string name="action_bar_item_social_share_title">Share</string>
     <string name="action_bar_item_refresh_title">Refresh data</string>
     <string name="action_bar_item_save_title">Save</string>
@@ -31,6 +31,7 @@
     <string name="alias_dialog_title">Alias</string>
     <string name="alias_dialog_message">Assign an alias to this distance:</string>
     <string name="alias_dialog_accept">Accept</string>
+    <string name="alias_dialog_cancel">Cancel</string>
     <string name="alias_dialog_with_name_toast">Distance \"%s\" correctly saved</string>
     <string name="alias_dialog_no_name_toast">Distance correctly saved</string>
     <string name="save_distance_error">Unable to save distance. Try again later.</string>

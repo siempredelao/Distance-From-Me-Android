@@ -18,6 +18,8 @@
 <resources>
     <string name="faq_title">Ajuda i comentaris</string>
     <string name="faq_navigate_back">Tornar enrere</string>
+    <string name="faq_state_expanded">Expandit</string>
+    <string name="faq_state_collapsed">Contret</string>
     <string name="faq_question_distance">Com puc obtenir una distància?</string>
     <string name="faq_answer_distance">Des de la seva posició actual, només cal fer una pressió llarga al mapa. Des de qualsevol altra posició, toqui abans el punt inicial :)</string>
     <string name="faq_question_distance_current_position">Com puc obtenir una distància entre la meva posició actual i qualsevol punt del mapa?</string>

@@ -13,7 +13,8 @@ Code is organised by features in a multi-module Gradle project, following MVVM +
 * Shares distances with friends.
 * Shortcut to Play Store to rate app.
 * Some FAQ.
-* Languages: English, Spanish, French, German, Italian, Portuguese and Catalan.
+* Follows the phone's dark theme.
+* Languages: English, Spanish, French, German, Italian, Portuguese, Catalan, Polish, Greek and Romanian, and on Android 13+ the app's language can be picked apart from the phone's.
 
 ## Modules
 Modules are grouped by role, and each group only depends inwards: features on core and support, core on core and support, support on support. Features never depend on each other. Konsist guards enforce this.
@@ -59,7 +60,6 @@ Shared Gradle setup lives in the `build-logic/` convention plugins.
 * [Material Components](https://github.com/material-components/material-components-android)
 * [Lottie](https://github.com/airbnb/lottie-android)
 * [Timber](https://github.com/JakeWharton/timber)
-* [GraphView](https://github.com/jjoe64/GraphView)
 * [LeakCanary](https://github.com/square/leakcanary)
 * [Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)
 * [Mockito](https://site.mockito.org/)
@@ -68,7 +68,7 @@ Shared Gradle setup lives in the `build-logic/` convention plugins.
 ## Testing
 
 - **File coverage: 100%** - All ViewModels, Mappers, Repositories, Formatters, and UseCases have unit tests
-- **Branch coverage: 89%** - Measured with JaCoCo over those classes, `MapHintProcessor`, `UnitConverter` and `DistanceCalculator`
+- **Branch coverage: 94%** - Measured with JaCoCo over those classes, `MapHintProcessor`, `UnitConverter` and `DistanceCalculator`
 
 For detailed branch coverage analysis, see [BRANCH_COVERAGE_REPORT.md](BRANCH_COVERAGE_REPORT.md).
 

@@ -107,17 +107,28 @@ class MainViewModel(
             .observeHint(combine(_uiState, currentLocation) { state, location -> state.toMapSituation(location) })
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
 
+    /** Whether there is a point to undo. The map draws exactly the stored points, so the two can't disagree. */
+    val isUndoAvailable: StateFlow<Boolean> =
+        coordinatesRepository
+            .observeDistance()
+            .map { it.isNotEmpty() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+
     // The situation that the user is acting on
     private val currentSituation get() = _uiState.value.toMapSituation(currentLocation.value)
 
     // Determines whether a multi-point distance is being marked on the map
     private var isUserSelectingPoints: Boolean = false
 
+    // Whether the path's first point is the device's location, which the app adds and the user never placed
+    private var pathStartsAtLocation = false
+
     // Ask for location at most once per screen, so a refusal can never turn into a prompt loop
     private var hasPromptedForLocationPermission = false
 
-    // onStart runs on every Activity creation, but one collection lasts the ViewModel's lifetime
-    private var isObservingStoredDistances = false
+    // onStart runs on every Activity creation, but the screen starts once per ViewModel: a recreation (dark mode,
+    // locale, resizing) must not collect the distances twice or tell the user again that they are offline
+    private var isStarted = false
 
     init {
         // The points outlive the screen, but its drawing doesn't: without this, a long press on a reopened map would
@@ -140,12 +151,12 @@ class MainViewModel(
     }
 
     fun onStart() {
-        if (!isObservingStoredDistances) {
-            isObservingStoredDistances = true
+        if (!isStarted) {
+            isStarted = true
             observeStoredDistances()
-        }
-        if (!connectionManager.isOnline()) {
-            _uiState.update { it.copy(showConnectionIssue = true) }
+            if (!connectionManager.isOnline()) {
+                _uiState.update { it.copy(showConnectionIssue = true) }
+            }
         }
         _uiState.update {
             it.copy(
@@ -178,6 +189,8 @@ class MainViewModel(
                     )
                 }
             }
+            // A database that can't be read leaves the item hidden instead of crashing the app
+            .catch { logUnexpectedFailure(TAG, it) }
             .launchIn(viewModelScope)
     }
 
@@ -203,7 +216,9 @@ class MainViewModel(
             when (val result = getPositionListUseCase(id)) {
                 is PositionListResult.Found -> {
                     val coordinates = result.positions.toCoordinates()
-                    coordinatesRepository.setList(coordinates)
+                    coordinatesRepository.replaceAll(coordinates)
+                    // Every point of a saved distance is the user's, even one that was their location back then
+                    pathStartsAtLocation = false
 
                     plotDistances(coordinates, name, DrawDistanceUiModel.Source.DATABASE)
                 }
@@ -267,6 +282,7 @@ class MainViewModel(
 
     private fun onLocationChanged(coordinates: Coordinates) {
         currentLocation.value = coordinates
+        _uiState.update { it.copy(isMyLocationButtonVisible = it.isLocationPermissionGranted) }
 
         if (appHasJustStarted) {
             Timber.tag(TAG).d("onLocationChanged appHasJustStarted")
@@ -308,8 +324,9 @@ class MainViewModel(
 
         // To calculate the distance from the current position,
         // we effectively need the current position ;)
-        if (origin != null && this@MainViewModel.coordinates.isEmpty()) {
-            coordinatesRepository.append(origin)
+        if (this@MainViewModel.coordinates.isEmpty()) {
+            pathStartsAtLocation = origin != null
+            origin?.let(coordinatesRepository::append)
         }
         coordinatesRepository.append(coordinates)
 
@@ -324,6 +341,7 @@ class MainViewModel(
             DistanceMode.FROM_ANY_POINT if this@MainViewModel.coordinates.isEmpty() -> {
                 // The place starts a path, so the next tap adds to it instead of clearing it
                 isUserSelectingPoints = true
+                pathStartsAtLocation = false
                 coordinatesRepository.append(coordinates)
                 val markers = this@MainViewModel.coordinates.toMarkers()
                 _uiState.update {
@@ -371,6 +389,7 @@ class MainViewModel(
                 // To calculate the distance from the current position,
                 // we effectively need the current position ;)
                 if (this@MainViewModel.coordinates.isEmpty()) {
+                    pathStartsAtLocation = true
                     coordinatesRepository.append(origin)
                 }
             }
@@ -381,6 +400,27 @@ class MainViewModel(
         plotDistances(this@MainViewModel.coordinates, "", DrawDistanceUiModel.Source.MANUAL)
 
         isUserSelectingPoints = false
+    }
+
+    fun onUndoClick() {
+        coordinatesRepository.removeLast()
+
+        // The device's location only starts a path, so it goes with the last point the user placed
+        val userPointCount = coordinates.size - if (pathStartsAtLocation) 1 else 0
+        if (userPointCount <= 0) {
+            resetMap()
+            return
+        }
+
+        isUserSelectingPoints = true
+        val markers = coordinates.toMarkers()
+        _uiState.update {
+            it.copy(
+                mapState = it.mapState.copy(markers = markers, polylines = persistentListOf()),
+                // No distance, so no profile either
+                triggerElevationUpdate = emptyList()
+            )
+        }
     }
 
     fun onAddressSearch(query: String) {
@@ -399,7 +439,6 @@ class MainViewModel(
                     markers = persistentListOf(),
                     polylines = persistentListOf()
                 ),
-                showChart = false,
                 // No distance, so no profile either
                 triggerElevationUpdate = emptyList()
             )
@@ -432,10 +471,6 @@ class MainViewModel(
 
     fun onMapClearHandled() {
         _uiState.update { it.copy(mapState = it.mapState.copy(clearMap = false)) }
-    }
-
-    fun onShowChartHandled() {
-        _uiState.update { it.copy(showChart = false) }
     }
 
     fun onHintClosed(hint: MapHint) {
@@ -476,7 +511,13 @@ class MainViewModel(
      * covers a grant made in the system settings.
      */
     fun onLocationPermissionChanged() {
-        _uiState.update { it.copy(isLocationPermissionGranted = permissionChecker.isLocationPermissionGranted()) }
+        val isGranted = permissionChecker.isLocationPermissionGranted()
+        _uiState.update {
+            it.copy(
+                isLocationPermissionGranted = isGranted,
+                isMyLocationButtonVisible = isGranted && currentLocation.value != null
+            )
+        }
     }
 
     fun onLocationPermissionRequestHandled() {
@@ -495,11 +536,6 @@ class MainViewModel(
     // Simple markers, with no distance info yet
     private fun List<Coordinates>.toMarkers() =
         map { MarkerData(position = it.toUiModel()) }.toImmutableList()
-
-    private fun CoordinatesRepository.setList(list: List<Coordinates>) {
-        clear()
-        list.forEach(coordinatesRepository::append)
-    }
 
     private fun plotDistances(
         coordinates: List<Coordinates>,

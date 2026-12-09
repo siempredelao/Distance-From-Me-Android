@@ -1,0 +1,18 @@
+Distance From Me măsoară distanța în linie dreaptă dintre locuri pe o hartă din satelit. Începeți de la poziția dvs. actuală sau din orice alt loc și țineți apăsat pe punctul în care doriți să terminați.
+
+Caracteristici:
+- Măsurați de la poziția dvs. actuală sau din orice loc de pe hartă
+- Adăugați câte puncte aveți nevoie pentru a măsura un traseu format din linii drepte
+- Căutați un loc după nume sau adresă
+- Consultați profilul de altitudine al distanței
+- Vedeți adresele și coordonatele primului și ultimului punct
+- Salvați distanțele cu un nume și încărcați-le din nou mai târziu
+- Partajați o distanță cu prietenii dvs.
+- Alegeți între kilometri și metri sau mile, iarzi și picioare
+- Disponibilă în 10 limbi, printre care română și engleză
+
+Locația dvs. este folosită doar dacă o permiteți. Fără ea, puteți măsura în continuare între orice puncte de pe hartă.
+
+Aplicația are codul sursă deschis și nu are reclame sau conturi de utilizator.
+
+Are nevoie de Serviciile Google Play și de o conexiune la internet.

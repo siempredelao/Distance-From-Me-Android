@@ -1,0 +1,1 @@
+Mierz odległości w linii prostej na mapie, od swojej pozycji lub innego miejsca.

@@ -25,23 +25,23 @@ plugins {
 	alias(libs.plugins.crashlytics)
 }
 
+val keystorePropertiesFile: File = rootProject.file("keystore.properties")
+
 android {
 
 	namespace = "gc.david.dfm"
 
-	// Load signing properties from keystore.properties (keep this file out of VCS)
-	val keystoreProperties = Properties()
-	val keystorePropertiesFile = rootProject.file("keystore.properties")
-	if (keystorePropertiesFile.exists()) {
-		keystoreProperties.load(FileInputStream(keystorePropertiesFile))
-	}
+	// The release key, from the gitignored keystore.properties. A clone without it still builds debug, tests and lint
+	val releaseSigning = keystorePropertiesFile.takeIf { it.exists() }?.let { propertiesFile ->
+		val keystoreProperties = Properties().apply { FileInputStream(propertiesFile).use(::load) }
+		fun property(name: String): String =
+			keystoreProperties.getProperty(name) ?: throw GradleException("keystore.properties has no $name")
 
-	signingConfigs {
-		create("release") {
-			keyAlias = keystoreProperties["keyAlias"] as String
-			keyPassword = keystoreProperties["keyPassword"] as String
-			storeFile = file(keystoreProperties["storeFile"] as String)
-			storePassword = keystoreProperties["storePassword"] as String
+		signingConfigs.create("release") {
+			keyAlias = property("keyAlias")
+			keyPassword = property("keyPassword")
+			storeFile = file(property("storeFile"))
+			storePassword = property("storePassword")
 		}
 	}
 
@@ -49,7 +49,12 @@ android {
 		applicationId = "gc.david.dfm"
 		versionName = libs.versions.appVersionName.get()
 		versionCode = libs.versions.appVersionCode.get().toInt()
-		androidResources.localeFilters.addAll(listOf("en", "ca", "de", "es", "fr", "it", "pt"))
+		androidResources.localeFilters.addAll(listOf("en", "ca", "de", "el", "es", "fr", "it", "pl", "pt", "ro"))
+	}
+
+	// Lists the app under Settings › Apps › Language on Android 13+, so a user can pick its language there
+	androidResources {
+		generateLocaleConfig = true
 	}
 
 	buildTypes {
@@ -64,8 +69,7 @@ android {
 		release {
 			isMinifyEnabled = true
 			isShrinkResources = true
-			// Use the signing config loaded from keystore.properties
-			signingConfig = signingConfigs.getByName("release")
+			signingConfig = releaseSigning
 			val proguards = fileTree("proguard") {
 				include("*.pro")
 			}
@@ -85,11 +89,28 @@ android {
 
 	sourceSets {
 		// The release Maps key
-		getByName("screenshots").res.srcDir("src/release/res")
+		getByName("screenshots").res.directories += "src/release/res"
 	}
 
 	buildFeatures {
 		buildConfig = true
+	}
+}
+
+// Without the key, a build that signs the release stops before it starts instead of leaving an unsigned APK or bundle
+if (!keystorePropertiesFile.exists()) {
+	val signingTasks = listOf("Release", "Screenshots").flatMap { variant ->
+		listOf("package$variant", "package${variant}Bundle")
+	}
+	gradle.taskGraph.whenReady {
+		val blocked = allTasks.filter { it.project == project && it.name in signingTasks }
+		if (blocked.isNotEmpty()) {
+			throw GradleException(
+				"keystore.properties is missing from the repository root, so ${blocked.joinToString { it.path }} " +
+					"can't sign the app. Add it with storeFile, storePassword, keyAlias and keyPassword, " +
+					"or build the debug variant."
+			)
+		}
 	}
 }
 

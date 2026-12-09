@@ -9,7 +9,7 @@ Funcionalidades:
 - Guarde as suas distâncias com um nome e volte a carregá-las mais tarde
 - Partilhe uma distância com os seus amigos
 - Escolha entre quilómetros e metros, ou milhas, jardas e pés
-- Disponível em português, inglês, espanhol, francês, alemão, italiano e catalão
+- Disponível em 10 idiomas, incluindo português e inglês
 
 A sua localização só é utilizada se o permitir. Sem ela, pode continuar a medir entre quaisquer pontos do mapa.
 

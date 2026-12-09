@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import timber.log.Timber
 
 class ElevationViewModel(
     private val getElevationByCoordinatesUseCase: GetElevationByCoordinatesUseCase,
@@ -65,8 +64,7 @@ class ElevationViewModel(
         elevationJob = launchCatching(onError = { logUnexpectedFailure(TAG, it) }) {
             when (val result = getElevationByCoordinatesUseCase(coordinates)) {
                 is ElevationResult.Found -> showChart(result.samples)
-                ElevationResult.NoData -> Unit
-                is ElevationResult.Rejected -> Timber.tag(TAG).e("Elevation rejected: %s", result.error)
+                ElevationResult.NoData, is ElevationResult.Rejected -> Unit
             }
         }
     }

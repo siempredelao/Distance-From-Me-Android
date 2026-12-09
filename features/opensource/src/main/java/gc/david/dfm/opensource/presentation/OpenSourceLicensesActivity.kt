@@ -31,12 +31,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.opensource.presentation.model.OpenSourceUiState
 import gc.david.dfm.opensource.presentation.screen.OpenSourceDetailScreen
 import gc.david.dfm.opensource.presentation.screen.OpenSourceListScreen
 import gc.david.dfm.support.android.UiUtils
 import gc.david.dfm.support.android.tryStartActivity
+import kotlinx.serialization.Serializable
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import gc.david.dfm.support.android.R as SupportAndroidR
 
@@ -46,10 +48,10 @@ class OpenSourceLicensesActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The top bar is always green and the content always light, whatever the system theme
+        // The top bar is always green, so the status bar keeps light icons; the navigation bar follows the system theme
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,20 +59,17 @@ class OpenSourceLicensesActivity : ComponentActivity() {
 
             DfmTheme {
                 SharedTransitionLayout {
-                    NavHost(navController = navController, startDestination = "list") {
-                        composable("list") {
+                    NavHost(navController = navController, startDestination = LicenseList) {
+                        composable<LicenseList> {
                             OpenSourceListScreen(
                                 uiState = uiState,
                                 animatedVisibilityScope = this@composable,
-                                onLibraryClick = { index -> navController.navigate("detail/$index") },
+                                onLibraryClick = { index -> navController.navigate(LicenseDetail(index)) },
                                 onBack = { onBackPressedDispatcher.onBackPressed() },
                             )
                         }
-                        composable("detail/{index}") { backStackEntry ->
-                            val index = backStackEntry.arguments
-                                ?.getString("index")
-                                ?.toIntOrNull()
-                                ?: return@composable
+                        composable<LicenseDetail> { backStackEntry ->
+                            val index = backStackEntry.toRoute<LicenseDetail>().index
                             val library = (uiState as? OpenSourceUiState.Content)
                                 ?.libraries
                                 ?.getOrNull(index)
@@ -103,6 +102,13 @@ class OpenSourceLicensesActivity : ComponentActivity() {
         }
         viewModel.onStart()
     }
+
+    // The two screens of the NavHost
+    @Serializable
+    private data object LicenseList
+
+    @Serializable
+    private data class LicenseDetail(val index: Int)
 
     companion object {
 

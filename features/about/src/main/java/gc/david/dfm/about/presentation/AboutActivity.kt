@@ -43,10 +43,10 @@ class AboutActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The top bar is always green and the content always light, whatever the system theme
+        // The top bar is always green, so the status bar keeps light icons; the navigation bar follows the system theme
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
 
         val versionName = packageManager.getPackageInfo(packageName, 0).versionName

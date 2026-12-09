@@ -5,7 +5,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 ## MEMORY.md (index)
 
 ```markdown
-- [Konsist cleanup series](konsist-cleanup-series.md) — skill-driven cleanup on develop: first 6-step plan done; second 15-step plan (iridescent-bouncing-squirrel) in progress; third plan (module reorganisation, eager-scribbling-ladybug) completed 2026-11-23; fourth plan (skill audit, mighty-dazzling-fog) completed 2026-11-25; toolchain upgrade for the maps-compose leak still to plan
+- [Konsist cleanup series](konsist-cleanup-series.md) — skill-driven cleanup on develop: first 6-step plan done; second 15-step plan (iridescent-bouncing-squirrel) in progress; third plan (module reorganisation, eager-scribbling-ladybug) completed 2026-11-23; fourth plan (skill audit, mighty-dazzling-fog) completed 2026-11-25; the toolchain upgrade for the maps-compose leak was done in the leftovers plan
 - [Commit only what is asked](commit-only-what-is-asked.md) — never commit work the user did not name; leave it for their review
 - [Reproduction steps for fixes](reproduction-steps-for-fixes.md) — every reported fix comes with before/after steps to reproduce it
 - [One plan step at a time](one-plan-step-at-a-time.md) — finish and commit the current step before starting the next
@@ -15,8 +15,45 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Show diff after each change](show-diff-after-each-change.md) — end every change report with its diff in the reply
 - [JVM or Android module](jvm-or-android-module.md) — check a new module's imports first; plain Kotlin goes in a dfm.jvm.library module, not an Android library
 - [Sealed interface or class](sealed-interface-or-class.md) — sealed interface for domain models, sealed class for presentation models
-- [fastlane Play Store plan](fastlane-play-store-plan.md) — steps 0-5 and 7 committed 2026-11-26; step 6 waits for the version commit; uploads only by the user
-- [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; showChart removal deferred
+- [fastlane Play Store plan](fastlane-play-store-plan.md) — all steps done 2026-11-26 (screenshots for 4.1.0); uploads only by the user
+- [Map behaviour decisions](map-behaviour-decisions.md) — extending a drawn distance by search or long press is intended; chart visibility is the user's decision
+- [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
+- [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
+- [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
+- [Next release notes](next-release-notes.md) — version 37 is the first with pl/el/ro: screenshots for all 10 languages, notes in 14 locales, new listings to upload
+- [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
+- [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
+- [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
+- [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
+- [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
+- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 committed (24beb3ae); final verification done, dark search field fixed (7ee98aa2); plan complete
+- [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
+- [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
+- [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
+```
+
+## check-long-device-runs.md
+
+```markdown
+---
+name: check-long-device-runs
+description: Bound device/emulator waits with timeout and check a slow background run's log instead of waiting silently for its notification
+metadata:
+  type: feedback
+---
+
+- Wrap every wait on a device (`adb wait-for-device`, the boot_completed loop, capture scripts) in `timeout`, so a failed boot ends the command instead of hanging it.
+- Right after starting an emulator, read its log for `FATAL` (for example "not enough disk space") before waiting on it.
+- When a background run passes its expected time, read its output file and the device state at once, and tell the user what is happening.
+- Emulator script lessons (2026-12-08):
+  - the Bash tool runs zsh: `set -- $var` doesn't split words, so put loops with word splitting in a `bash` script
+  - Google Maps marker nodes keep stale bounds after the camera moves: tap the label ~60 px above the red pin found in a screenshot (`final/pin.sh`)
+  - Gboard autocorrects injected text when the app locale adds a language (EN·PL): turn off Gboard's Auto-correction before searching canned queries
+  - `cmd locale set-app-locales gc.david.dfm --locales pl-PL` sets the per-app language; `pm clear` may reset it, so set it after clearing
+
+**Why:** on 2026-12-08 the emulator exited at launch (disk 99% full) and step 15's capture waited on `adb wait-for-device` for well over 10 minutes. I only answered "still running", and the user had to ask why it was taking so long.
+
+**How to apply:** for every on-device check, together with [[emulator-and-build-not-together]] (which also covers checking free disk space).
 ```
 
 ## commit-only-what-is-asked.md
@@ -37,6 +74,92 @@ Only create the commits the user explicitly asks for. Leave all other work in th
 **Why:** in Nov 2026 the user asked me to commit a transaction fix "as a separate commit before the use cases changes". I committed the use-case changes too. The user said they never asked for that, and had me soft-reset it so they could examine it first.
 
 **How to apply:** when a request names one commit, make that one only, then ask before committing anything else. The same goes for squashes and rebases: rewrite only what was named. Related: [[konsist-cleanup-series]].
+```
+
+## commit-plan-first.md
+
+```markdown
+---
+name: commit-plan-first
+description: An approved plan file is committed on its own, as the first commit, before any of its steps starts
+metadata:
+  type: feedback
+---
+
+- Once the user approves a plan, commit its `.claude/plans/*.md` file alone ("Add the <nth> plan") before the first edit of step 1.
+- Still name the file and message in the question, as with every commit ([[commit-only-what-is-asked]]).
+
+**Why:** on 2026-12-08, at step 15 of the [[seventh-plan]], the plan file was still untracked, because no step's commit question named it. The user said "the plan should be the first commit always, before starting any step".
+
+**How to apply:** right after a plan is approved, ask to commit the plan file before explaining step 1 ([[explain-step-before-changing]]).
+```
+
+## coverage-measurement.md
+
+```markdown
+---
+name: coverage-measurement
+description: How BRANCH_COVERAGE_REPORT.md is measured without changing the build (JaCoCo init script, counting rules)
+metadata:
+  type: project
+---
+
+- Init script only (no build change):
+  - Android modules: `android.buildTypes.debug.enableUnitTestCoverage = true` and `android.testCoverage.jacocoVersion = '0.8.14'`.
+  - JVM modules: apply `jacoco` (toolVersion 0.8.14), and make `jacocoTestReport` depend on `test` with XML on.
+- Run `./gradlew --init-script <it> --no-configuration-cache --continue testDebugUnitTest createDebugUnitTestCoverageReport jacocoTestReport -x :tools:konsist:jacocoTestReport`.
+  - The report task fails on the 6 modules without tests ("no tests were run"); that is expected.
+- XML files: `build/reports/coverage/test/debug/report.xml` (Android) and `build/reports/jacoco/test/jacocoTestReport.xml` (JVM).
+- Counting that matches the report:
+  - a class includes its nested `Name$...` classes (lambdas, coroutines);
+  - percentages are rounded down;
+  - "Tests" counts JUnit result testcases of `<Class>Test`.
+- The report covers UseCases, Repositories, Mappers, Formatters (incl. `ElevationRange` since 2026-12-08), ViewModels, plus MapHintProcessor, UnitConverter and DistanceCalculator; not chart helpers like `ElevationAxis`.
+
+**Why:** the build doesn't run JaCoCo; the 2026-12-08 run (seventh plan step 16, [[seventh-plan]]) had to rediscover how the 2026-12-01 numbers were counted.
+
+**How to apply:** when CLAUDE.md's "update them when coverage changes significantly" applies, measure this way and keep the same class selection.
+```
+
+## develop-recreated-after-release.md
+
+```markdown
+---
+name: develop-recreated-after-release
+description: "After a release is merged into master, the user deletes develop on origin and creates it again locally from master; that's intended, not a problem to report"
+metadata:
+  type: project
+---
+
+- 2026-11-27, after 4.1.0 was merged: the user deleted `develop` on origin and checked it out again from `master` locally ("I did it myself").
+- So right after a release, `origin/develop` may not exist and local `develop` starts at the merge commit. Don't flag it.
+- `upload_release.sh` fetches `origin develop`, and RELEASING Phase 1 step 10 pushes it: the next release recreates it with that push.
+
+**Why:** the user's own branch routine; I flagged it as unexpected once.
+**How to apply:** continue work on local `develop`; push it only when asked or when a release step says so. Related: [[commit-only-what-is-asked]].
+```
+
+## emulator-and-build-not-together.md
+
+```markdown
+---
+name: emulator-and-build-not-together
+description: Never run the emulator and a Gradle build at the same time on this laptop; it froze it on 2026-11-30
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-11-30T08:46:11.425Z
+---
+
+- Don't run a Gradle build (above all R8 / assemble*) while the emulator runs: build first, `./gradlew --stop`, then boot the emulator (`-memory 2048`), and stop it before the next build.
+- Check `free -h` first: with swap near full, ask the user to free it (`sudo swapoff -a && sudo swapon -a`) before heavy work.
+- Check `df -h /` too: below ~2 GB free the emulator exits at once ("not enough disk space") and `adb wait-for-device` then hangs forever; wait for the boot with `timeout`. On 2026-12-08 the disk had 1.9 GB free; deleting old scratchpad burst frames gave 3.5 GB, enough to boot.
+- Never `pkill -f` with a pattern that also appears in the same shell command: it kills that shell (exit 144).
+
+**Why:** on 2026-11-30 the API 37 emulator booting during `assembleScreenshots` froze the laptop and the user had to kill it. Swap was 85% full (Android Studio held 4.7 GB for days), and systemd-oomd (swap limit 90%) killed the Gradle daemon twice ("daemon disappeared unexpectedly").
+
+**How to apply:** for every on-device check, order the work as builds → stop daemons → emulator → stop emulator. Related: [[leftovers-plan]].
 ```
 
 ## explain-step-before-changing.md
@@ -69,9 +192,14 @@ metadata:
 ---
 
 - Steps 0-5 and 7 done and committed on develop by 2026-11-26 (step 5 = f4a25c48 build, 5789576c scripts; step 7 = a0164797).
-- Only step 6 left: all 21 screenshot sets once, after the next release's version commit, run in the background; report only unfinished sets, the user looks at the pictures (saves tokens).
+- Step 6 done 2026-11-26: all 21 sets taken for 4.1.0 (version 36), 7 pictures each, in art/play-store/. Next: the Upload section of RELEASING.md.
+- Screenshot runs go in the background; report only unfinished sets, the user looks at the pictures (saves tokens).
 - The user runs every real upload; Claude may only run `--validate-only`, and asks first.
-- Google quota is ~100 requests/day on purpose: no address/elevation requests, only map tiles (the screenshots build has canned data).
+- 2026-11-27: `--draft` refused by Play for this app ("Changes are sent for review automatically… must not be set"); nothing committed. Drafts only via Play Console by hand, or Managed publishing (user declined it).
+- 2026-11-28: `--draft` removed again from the listing script and docs (committed cab1e72c); listing uploads use `--track beta` once the version is on open testing.
+- 2026-11-28: the user uploaded the 4.1.0 listing with `--track beta` (no draft); it's in review. Confirmed on Play by a read-only check.
+- 2026-11-27: the testers are on open testing (API track `beta`); 4.1.0 (36) was promoted there by the user and is in review. `upload_release.sh` uses `--track beta` (committed 222a01df). The user retries the listing upload once 36 is published on open testing (use `--track beta`).
+- Google quotas are kept low on purpose (2026-12-01: Elevation 150/day, Geocoding 250/day, see [[replace-geocoding-api]]): the screenshots build makes no address/elevation requests, only map tiles (canned data).
 - Emulator only, never the phone. The first run after a cold boot can stop on "System UI isn't responding": wait ~1 min after boot, then run again.
 - 10" tablet pictures are 1920x1080 @240 because 2560x1440 went past Play's 8 MB per picture. The user wants the 10" tablet kept at 1280x720 dp from now on (only the 10", not the 7"); the script checks it.
 - About links to the privacy policy on master (beea3e87), which 404s until the next release is merged there: do Phase 2 soon after the upload, then point the Play Console privacy policy field at the same URL; the old blog page can then go.
@@ -326,12 +454,187 @@ Since Oct 2026 the user has been cleaning up the codebase with the Android/Compo
 **How to apply:** when resuming, check `ls -t .claude/plans/` (in the repo) for a plan newer than the one named here, then follow the latest approved plan in order and check `git status` first. Don't pick up deferred items unless the user brings them up. Related: [[commit-only-what-is-asked]], [[one-plan-step-at-a-time]], [[explain-step-before-changing]].
 ```
 
+## leftovers-plan.md
+
+```markdown
+---
+name: leftovers-plan
+description: "Fifth plan (approved 2026-11-28, steps done 2026-12-01): build hygiene, toolchain (AGP 9, SDK 37, maps-compose 9), logging, polish, My location/Undo FABs, pl/el/ro translations; end-of-plan verification pending"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f
+  modified: 2026-11-30T09:20:46.817Z
+---
+
+- File: `.claude/plans/elaborate-a-plan-for-elegant-crystal-of-ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f.md`, approved 2026-11-28, steps 1-26.
+- Groups: 1 build hygiene (1-6), 2 toolchain (7-12), 3 logging (13-15), 4 platform polish (16-19), 5 FABs (20-21), 6 translations (22-25), 26 docs.
+- User decisions (2026-11-28):
+  - map bugs, missing tests, CI and Kover not in this plan; chart visibility, Back with chart and MainActivity relays stay the user's
+  - targetSdk goes to 37 (step 12); no backup rules, as decided before
+  - splash icon: screenshot first, vector only if the user finds it blurry
+  - Undo after a finished distance reopens the path (markers only); works on loaded distances, map only
+  - My location FAB only with permission and a first fix
+  - step 1 split: GraphView (only Jetifier user) replaced by a Compose chart (1a), then Jetifier off (1b); Y pinch-zoom dropped
+- Progress:
+  - plan committed c145c881; step 1 checkJetifier done
+  - 1a (Compose chart, `ElevationAxis` + 30 tests, previews) committed ea2f9dfe; the user does its long-press check at the end of the plan, with 11 and 21
+    - evidence on the `screenshots` build with a throwaway `CannedElevation` patch (flat/constant profiles), reverted
+    - five `@Preview`s added to `ElevationChart.kt` (user asked 2026-11-28), rendered through `PreviewActivity` (force-stop between previews, or it keeps the first one)
+    - emulator: the screenshots build was uninstalled with the user's OK; the debug build is installed, with fresh data
+  - 1b (Jetifier line removed) committed 5ddc17d5: checkJetifier 18/18 clean, release dex classes (5,690) and mapping identical
+  - 2 (catalog: firebase-crashlytics instead of -ktx) committed 5cf0b5a4: no code change needed; firebase-common-ktx stays (crashlytics 19.4.4 needs it)
+    - smoke run on the `screenshots` build (collection off): Crashlytics 19.4.4 starts, no crash; emulator back on debug, fresh data
+  - 3 (R8 files: support, okhttp, playservices deleted; exception keep stays, with a comment) committed b9a2f359
+    - without the exception keep R8 merges HttpException into Play Review's zzu: the mapping can't undo it
+    - release dex, classes and mapping identical to step 2; screenshots dex CRC identical to step 2's smoke-tested APK
+  - 4 (optional release signing; a signing build stops with a message without keystore.properties) committed 1622e6e2
+    - checked by renaming the file aside (always restored); release cert and dex unchanged
+  - 5 dropped (user's call 2026-11-29): `exported="false"` is the default without intent filters, and targetSdk 31+ builds fail if a filtered activity omits it
+    - instead removed the redundant `exported="false"` from Launcher, Main and Settings (committed 84f18e79); the launcher alias keeps `exported="true"`
+    - merged manifest differs only by those attributes; `am start` from the shell refused as on HEAD; the app opens from its launcher entry
+  - 6 (junit-platform-launcher, versionless in the catalog, in dfm.unit-test and dfm.jvm.library) committed becf05eb
+    - the Gradle 9 deprecation is gone; launcher resolves to 1.11.4 through junit-bom 5.11.4
+    - 479 tests before and after (428 unit + 51 Konsist); stale 2026-11-23 results in `core/{coordinates,units}/build/test-results/testDebugUnitTest` (14 tests) inflate a naive count to 493
+  - 7 (read-only compatibility check) done 2026-11-29, reported; findings:
+    - latest: AGP 9.5.3, Gradle 9.9.3, KGP 2.4.21, KSP 2.3.14, Room 2.8.5, maps-compose 9.0.1, Crashlytics plugin 3.0.8, google-services 4.6.0
+    - AGP min Gradle: 9.3 → 9.5.0, 9.5 → 9.6.0; API 37 from AGP 9.1; KGP table: 2.3.10 tested only to AGP 9.0.0 / Gradle 9.0.0, 2.4.20-2.4.21 to AGP 9.3.1 / Gradle 9.7.0
+    - maps-compose 9.0.1 AAR has minCompileSdk 37 and pulls core 1.19.1 (minCompileSdk 37, min AGP 9.1.0), Compose BOM 2026.09.00, stdlib 2.4.20, coroutines 1.11.0, play-services-maps 20.0.0 (via maps-utils-core 6.0.0)
+    - leak fix confirmed in source: maps-utils 6.0.0 `MapView.awaitMap()` uses `suspendCancellableCoroutine` (maps-ktx didn't); since 8.6.0 `mapColorScheme` defaults to FOLLOW_SYSTEM (normal map type goes dark in dark mode)
+    - Crashlytics on AGP 9: #8564 was the KTX SDK (gone since step 2); #8545 only with the new `optimization {}` DSL, fixed in AGP 9.3.3/9.4.1/9.5.0
+    - AGP 9 code changes: `CommonExtension` loses its type parameters (`ProjectExtensions.kt`), `org.jetbrains.kotlin.android` removed (root build, catalog, two convention plugins)
+    - SDK: platform 37.0 installed; build-tools 37.0.0, API 37.0 and API 34 `google_apis` x86_64 images available, not installed
+  - 8 folded into 9 (user's OK 2026-11-29): AGP 8.13.2 fails on Gradle 9.7.0 (`AndroidProblemReporterProvider`); Kotlin 2.4 needs R8 9.1.29+ (AGP 9.1+), AGP 8.13's R8 gave 38 Kotlin metadata warnings
+    - a parallel R8 + packageDebug run hit the daemon's 2 GB heap (2.5 GB `java_pid*.hprof` in the repo root, deleted); raise `org.gradle.jvmargs` if it recurs
+  - 9 as four commits: (1) toolchain + assistant's opt-out flags, (2) built-in Kotlin, (3) new DSL, (4) adopt the remaining AGP 9 defaults where release dex, resources and resolved deps don't change
+    - Upgrade Assistant run by the user (no computer-use tools here): AGP 9.3.3, Gradle 9.5.0 and ten opt-out flags in `gradle.properties`, as planned; its sync failed until `CommonExtension` lost its type parameters (build-logic compiles against the AGP 9 API whatever `android.newDsl` says)
+    - commit 1 ready: wrapper regenerated at 9.7.0 (license header kept in the properties); 479 tests, lint as before (plus AGP 9.5.3 available), release R8 without metadata warnings, mapping_file_id present, debug smoke run OK; reference release APK in scratchpad `step9/c1`
+    - commit 1 committed df3b8349
+    - commit 2 (built-in Kotlin) committed: kotlin.android plugin gone (convention plugins, root build, catalog, Konsist list), Android jvmTarget block dropped (built-in Kotlin takes it from targetCompatibility, bytecode still 55)
+      - release dex identical to commit 1 except R8's map id; mapping differs only in Compose lambda getters' module suffix (`$Distance_From_Me_Android_app_release` → `$app`); `kotlin-tooling-metadata.json` no longer in the APK
+      - monkey can open LeakCanary's launcher in debug: launch with `am start -n gc.david.dfm/.onboarding.presentation.OnboardActivity`
+      - new warnings for commits 3/4: `android {}` accessor in app/build.gradle.kts deprecated (newDsl); `excludeLibraryComponentsFromConstraints` x69 (useConstraints)
+    - commit 3 (new DSL) committed: only `android.newDsl=false` removed and `res.srcDir` → `res.directories +=` for the screenshots source set; module scripts already compatible
+      - release dex and mapping byte-identical to commit 2, same signer; debug APK not even rebuilt; merged debug/screenshots resources and all manifests identical
+      - Crashlytics `mapping_file_id` is random per release build and `000…0` for debug/screenshots (upload off) — expect it in every release diff
+    - commit 4 (AGP 9 defaults) committed; user chose to replace debug for the release smoke run and to drop useConstraints:
+      - resvalues, defaultTargetSdkToCompileSdk, enableAppCompileTimeRClass, usesSdkInManifest, uniquePackageNames: no output change (release dex, debug APK, merged res, lint identical)
+      - useConstraints off: only the compile classpaths change (they no longer get runtime versions, e.g. serialization 1.7.3 vs 1.11.0); runtime and unit-test classpaths, release dex and tests identical
+      - strictFullModeForKeepRules KEPT (=false, with a comment): strict mode drops the no-arg constructors of Firebase's registrars (Crashlytics 19.4.4 keeps them only implicitly), and R8 then removes CrashlyticsCore and 123 report model classes; revisit after a Firebase update
+      - optimizedResourceShrinking adopted: APK 3.77 → 3.26 MB, 4112 → 1890 resources, all library ones; Maps key, google-services values, mapping_file_id kept (only the unused google_crash_reporting_api_key goes); registrars kept; PlayStorePageKt/PermissionRationaleDialogKt inlined
+      - classpaths dumped with a scratchpad init script (`step9/dump-classpaths.init.gradle.kts`, task `dumpClasspaths`, `-DcpOut=`)
+      - smoke run on the `screenshots` build (fresh install): map + release Maps key, permission flow, distance, Show info, Settings + unit dialog, About, licences, FAQ; Crashlytics 19.4.4 initialised, no crash; debug reinstalled, fresh data
+      - the screenshots build shows no chart button except near Santa María de Guía (`CannedElevation` returns NoData elsewhere)
+  - 9 done (commits df3b8349, b95df09c, 45505f88, 332f2baf)
+  - 10 (compileSdk 37) committed: release dex and mapping byte-identical to commit 4, manifest only records compileSdkVersion 37; lint loses the "newer compileSdk" warning; 479 tests; debug smoke run OK
+  - 11 (maps-compose 9.0.1) committed after a release smoke run the user asked for (Java 17 committed a2aa54f0 first):
+    - LeakCanary BEFORE reproduced on the debug build: switch `cmd uimode night yes` ~0.5 s after MainActivity is top-resumed (at ~0.2 s nothing leaks yet), then HOME; grant POST_NOTIFICATIONS or LeakCanary keeps its permission prompt "visible" and never dumps; trace saved in scratchpad `step9/leak-before.txt` (MainActivity mDestroyed=true held by WindowRecomposer → Recomposer.runnerJob → SnapshotKt.applyObservers)
+    - LeakCanary tabs sit under the nav bar: tap y≈2170 for Heap Dumps / Leaks
+    - maps-compose 9.0.1 is built for JVM 17: `rememberCameraPositionState` (inline) fails on JVM target 11 → user chose Java 17 everywhere as its own commit
+    - Java 17 committed: JAVA_VERSION/JVM_TARGET 17 in ProjectExtensions.kt, CLAUDE.md line; 479 tests, lint same, bytecode 61, release dex + mapping byte-identical to step 10; debug smoke OK
+    - maps-compose 9 pulls Compose 1.10.4 → 1.12.1 (BOM 2026.09.00), core 1.19.1, appcompat 1.8.0, material3-adaptive 1.3.0, coroutines 1.11.0, maps-ktx → maps-utils-core; transition 1.6.0 → 1.5.0 because Compose UI 1.12 no longer requests it (material asks 1.5.0); app uses only MapType.HYBRID
+    - AFTER: LeakCanary at 0.3/0.5/0.8 s finds no retained object (before: "Found 2 objects retained" at +5 s, then the leak); `rememberMarkerState` → `rememberUpdatedMarkerState` (new deprecation); hybrid map identical in dark/light; "setMapColorScheme is not supported with the legacy renderer" warning is harmless
+    - debug Elevation API key hit OVER_QUERY_LIMIT on 2026-11-29 (daily); chart checked through PreviewActivity instead
+    - release: 3.26 → 3.31 MB, registrars and CrashlyticsCore kept, runtime resources present; lint −1 NewerVersionAvailable
+    - release smoke run (screenshots build, fresh install): search "Santa Maria de Guia" gives the canned chart; Show info, Settings + unit dialog, About OK; Crashlytics initialised, no crash; debug reinstalled, fresh data
+    - long-press check for 11 still deferred to the end of the plan, with 1a and 21
+  - 11 committed c96cce0c
+  - 12 (targetSdk 37) committed: none of the Android 17 targeting changes applies (no widgets, MessageQueue reflection, LAN, PendingIntent, audio, BT, SMS, contacts, native loading, orientation opt-out); 479 tests, lint −OldTargetApi, release dex + mapping identical to step 11 (manifest targetSdkVersion only)
+    - smoke runs: new AVDs Pixel_4a_API_37 (google_apis 37.0) and Pixel_4a_API_34 (google_apis 34), both 2G data, no sdcard; emulator 37.3.10
+    - Settings on Android 17 shows an empty strip between the status bar and toolbar, identical with targetSdk 36 → existing fitsSystemWindows layout, not a targetSdk 37 change (candidate for the Settings screen later)
+    - `android sdk install` writes to ~/Android/Sdk (its own default), not sdk.dir: pass `--sdk=/home/david/bin/android-sdk`; the stray copy was moved/deleted
+    - Elevation debug key answers OVER_QUERY_LIMIT on and off on 2026-11-29
+    - disk: user OK to delete the API 35 image and the API 34 image + AVD after step 12 (reinstall with `--sdk` if Android 14 is needed again); API 37 AVD kept
+    - done: API 34 AVD and API 34/35 images deleted, 19 GB free; AVDs left: Pixel_4a_API_36, Pixel_4a_API_37
+  - 13 (ReleaseTree keeps the message) done (b3f5441a): `CrashReporter` seam + `FirebaseCrashReporter` in LoggingInitializer.kt; with a throwable it logs "<tag>: <message>" (Timber's appended stack trace removed) then recordException; throwable-only logs no breadcrumb
+    - no test existed: new ReleaseTreeTest (5 cases), red on the old behaviour (message case), then green; 484 tests; lint same; R8 inlines ReleaseTree/FirebaseCrashReporter as before, methods present in the mapping
+    - user kept LoggingInitializer in main (no build type source sets): BuildConfig.DEBUG is constant, a split would move ReleaseTreeTest out of testDebugUnitTest
+  - extra fix after 13 (user asked): screenshots builds plant DebugTree, not ReleaseTree; `shouldLogToCrashlytics` also needs `FirebaseCrashlytics.isCrashlyticsCollectionEnabled` (off in the screenshots manifest); checked by logcat of before/after screenshots APKs on API 37 (0 vs 3 startup lines); 498 tests incl. Konsist, lint same; done (b2429f23)
+  - 14 (rejected statuses as non-fatals) ready, logged in the data layer (user's choice over the ViewModels, so features don't see an exception only for logging):
+    - `internal GeocodingRejectedException` in `:core:address` data, logged by `BaseAddressRepository` for both lookups (search and Show info)
+    - `internal ElevationRejectedException` in `:features:elevation` data, logged by `BaseElevationRepository`
+    - Elevation/ShowInfo ViewModels lost their "rejected" breadcrumbs; Address ViewModel unchanged; no new module dependencies
+    - first tries, dropped: one `ApiRejectedException` in `:core:geocoding` logged from the ViewModels (domain package: ArchitectureKonsistTest forbids presentation → data), plus ViewModel logging tests ([[no-tests-for-logging]])
+    - checked: 498 tests, Konsist, lint same, release mapping keeps both exception names; no device check
+  - 14 done (302d9100)
+  - 15 (timeouts) ready: GOOGLE_API_CLIENT gets connect 10 s, read 10 s (OkHttp's defaults, now explicit) and callTimeout 15 s, as Kotlin Durations
+    - no other change needed: both timeouts are IOExceptions (SocketTimeoutException, InterruptedIOException "timeout"), so logUnexpectedFailure logs a connectivity breadcrumb and the search shows the generic "Unable to get location" toast, as for a dropped network
+    - checked on API 37 with netem 3000 ms, fresh process per search: before still loading at 33.8 s, result at 44.5 s; after: timeout at 15.3-16.0 s after onAddressSearch, then the toast
+    - device-check tips: force-stop the app first (a reused connection needs fewer delayed packets); the Lottie loader is invisible to uiautomator; `screencap` takes ~4 s, so catch short toasts with `screenrecord` + ffmpeg frames
+  - 15 done (628ad90a)
+  - 16 (ShowChart icon) ready: `Icons.AutoMirrored.Filled.ShowChart`; the compiler's only :app warning is gone; chart FAB pixel-identical before/after
+    - the app has no `android:supportsRtl` (default false), so it is always LTR: force_rtl (setprop + settings + framework restart) and an `ar` app locale both stay LTR; an AutoMirrored icon never flips here
+    - device-check tip: right after install, the first scripted search can be swallowed by the first location fix; launch once and wait first
+  - 16 done (c936bef7)
+  - 17 (predictive back) ready: `android:enableOnBackInvokedCallback="true"` + `tools:targetApi="33"` (lint UnusedAttribute, minSdk 24) on `<application>`; every Back path is AndroidX (2 BackHandlers, onBackPressedDispatcher), nothing overrides onBackPressed
+    - checked on a temporary API 34 AVD (gesture nav, `settings put global enable_back_animation 1`), deleted afterwards (user's choice): rail, search, Settings, licence detail/list, About, Show info, map all PASS in both builds, same Back counts; mid-swipe on the map only the after build shows the back-to-home preview
+    - search needs 2 Back swipes in both builds (the first goes to the focused field's input method); rail sometimes 2 (timing)
+    - found, not in the plan: after a search the camera can leave the destination marker and label under the status bar and search bar (API 34, Mountain View → Sacramento); the map's contentPadding only covers the navigation bar
+    - device-check tips: parse uiautomator dumps with an XML parser (licence texts break regexes); repeat empty dumps ("null root node"); the distance label is an info window drawn above the marker node, tap ~60 px above its top
+  - 17 done (88711d5e)
+  - 18 (splash icon) before: splash = launcher foreground bitmap (324 px xxhdpi) on fixed #4c9956, drawn ~790 px on the 440 dpi API 37 AVD; looks soft at 1:1 (lossless screencap, sent)
+    - debug and release foreground webps are byte-identical (orange/green is only the launcher background layer), so both splashes are the same
+    - the API 37 AVD had kept `debug.force_rtl` = 1 from step 16 (reset written just before `emu kill`, not saved); reset again with time to persist
+    - user: blurry, but an SVG of the photo art is too heavy; asked to recreate the art from scratch, preview both before touching the app
+    - insets tried on the splash: dp inset shrank the art ~6x, 25% inset = half size and crisp, a sized layer-list item is ignored
+    - previews made (scratchpad step18-art/scripts/render.py), same layout as today: flat VectorDrawable from Natural Earth 10m coastlines (public domain, 5.8 KB XML) and photo from NASA GIBS HLS S30 (Sentinel-2 derived: needs "Contains modified Copernicus Sentinel data 2024"; 1152 px webp 44 KB); Google Maps imagery can't be reused
+    - better source found (user's idea): `art/play-store/icon.png` has the same art on transparency at 1.72x (455 px wide vs 264); placed in a 745 px canvas with today's layout it draws ~1.06x at 440 dpi, ~1.35x at 560 dpi; q90 webp ~20 KB; no new art or credits
+    - chosen (user): Play Store art; `app/src/main/res/drawable-nodpi/splash_icon.webp` (745 px, q90, 19.9 KB) + styles.xml comment; device check on API 37: same size and place, sharp at 1:1; 498 tests, lint same; survives resource shrinking in screenshots
+    - plan B (user: "not a bad plan B"): NASA photo; NASA GIBS WMS `HLS_S30_Nadir_BRDF_Adjusted_Reflectance`, Gran Canaria 2024-04-04 bbox -15.85,27.70,-15.33,28.20, Fuerteventura 2024-10-23 bbox -14.55,28.00,-13.78,28.80; land mask by brightness + flood fill; credit "Contains modified Copernicus Sentinel data 2024"
+  - 18 done (767c80cf)
+  - 19 (list max width): `ContentMaxWidth = 600.dp` in `:core:design-system`; FAQ, About, OpenSource `LazyColumn`s get `fillMaxSize().wrapContentWidth().widthIn(max = ContentMaxWidth)`, cards untouched
+    - user chose this (option 1) over per-item caps and over a shared BoxWithConstraints wrapper that turns the extra width into contentPadding; accepted cost: side margins on tablets don't scroll the list
+    - checked on API 37 at `wm size 1600x2560` + density 320, portrait and landscape: centred at 600 dp; phone portrait pixel-identical (only the gesture handle differs); 498 tests, Konsist, lint same
+    - device-check tips: SDK is /home/david/bin/android-sdk; `adb root` lets `am start` open the non-exported screens; right after boot `wm size` can raise "System UI isn't responding": wait ~20 s and check the shots
+  - 19 done (f618b167)
+  - 20 (My location FAB): `MainUiState.isMyLocationButtonVisible`, set in `onLocationChanged` (= permission granted) and `onLocationPermissionChanged` (= granted && currentLocation known); FAB drawn only then; FAB column uses `Arrangement.spacedBy(16.dp)` so Show chart stays in the corner when alone
+    - user: no `MainUiState.withMyLocationButton()` helper extension, set the flag inline in the two places
+    - 4 MainViewModelTest cases (502 tests); device: before the FAB showed in all 3 states, after only with permission + fix
+    - device-check tips: no fix = `cmd location set-location-enabled false` + `pm grant`; fix = `adb emu geo fix`; without permission the app shows its own rationale dialog (tap "Cancel")
+  - 20 done (d33e9123); future note my-location-fab-without-permission removed (superseded)
+  - 21 (Undo FAB) : `CoordinatesRepository.removeLast()` (+ new CoordinatesMemoryDataSourceTest); `MainViewModel.onUndoClick()` reopens the path (markers only, no line/label/profile, isUserSelectingPoints = true) or `resetMap()` when no user point is left; `pathStartsAtLocation` set where a path starts (tap/long press/search from empty, false on load); `isUndoAvailable` StateFlow = observeDistance().isNotEmpty(); FAB on top of the column, `Icons.AutoMirrored.Filled.Undo`, string `fab_undo_description` in 7 locales (user approved en "Undo last point", es "Deshacer último punto")
+    - hints: a long press retires ADD_OR_FINISH, so after undoing a finished path no hint returns (by design); the test follows a search + tap path instead
+    - 13 MainViewModelTest cases, 518 tests; two mutations of the location flag caught
+    - emulator (API 37): the map doesn't redraw removed markers/lines until something else changes (a drag shows the true state, a11y tree has no marker node); new markers also appear seconds late; Undo/chart FABs update at once; GIFs sent; long-press check by the user still pending (end of plan)
+    - device-check tips: a tiny `input swipe` (5 px) is a tap and adds a point, drag >= 100 px; screenrecord needs `--time-limit` > the scripted run (uiautomator dumps take seconds)
+  - 21 done (855eef54); future note undo-point-fab removed (superseded)
+  - 22 pl committed dbd21501: `values-pl/strings.xml` in 11 modules, 124 strings from English (no plurals in the app; arrays and translatable="false" left out like the other locales); lint = baseline
+    - `localeFilters` strips a locale it does not list, so the device check adds it to `app/build.gradle.kts` for the build only and reverts it (the wiring is step 23)
+    - generator `scratchpad/step22/write_locale.py <repo> <locale> <table.json>` writes the files with the licence header; `ui.sh tap "<text>"` taps by text or content-desc
+    - menu shows "Debug section" / "Crash" in English on debug builds (debug-only, not translated)
+  - 22 el committed 58465810: `values-el` in 11 modules, 124 strings from English, polite form ("Πατήστε", "Επιλέξτε"), Greek question mark written as ";"; lint = baseline; emulator screens fit
+    - app data survives a reinstall, so hints retired in an earlier run stay hidden: `pm clear` (then set the app locale and grant location again) to see them
+  - 22 ro committed 0e9c7ef6: `values-ro` in 11 modules, 124 strings from the Spanish, same register as the Spanish (dvs./polite where es uses usted, tu where es uses tú: FAQ, About, geocoding errors); comma-below ș ț only (checked); lint = baseline; emulator screens fit
+    - tapping the distance label: take a screenshot after the map settles and tap the label from it; a tap that misses adds a point
+  - 22 done (pl dbd21501, el 58465810, ro 0e9c7ef6)
+  - 23+24 merged (user, 2026-12-01), committed c3b59c7c: StoreListingKonsistTest ties localeFilters to the Play locales, so the wiring and the listings go in one commit
+    - localeFilters + CLAUDE.md + README.md + RELEASING.md (14 locales, ro from es, el/pl from en) + fastlane/README.md table
+    - listings pl-PL, el-GR, ro (title, video, short, full); the "Available in …" line became "Available in 10 languages, including English and Spanish" (user chose the shorter line) in all 10 listings, each naming its own language + English
+    - old notes 35/36 not translated (user): `FIRST_NOTES_VERSION_CODE` in the test makes pl/el/ro notes start at version code 37
+    - two mutations caught (empty map; pl removed from localeFilters); lint = baseline; APK has el/pl/ro configs
+    - validate-only not run: the user said "Just commit" (still ask before any Play call; no pl/el/ro screenshots until step 25, and a run without --skip-images stops on them)
+  - 25 (screenshots) deferred to the next release (user, 2026-12-01): `take_store_screenshots.sh` only runs after a "Version … final" commit, and the release retakes every language anyway (see [[next-release-notes]]); the plan's "add pl/el/ro labels" was moot, the script reads `values-<language>`
+  - 26 (docs) committed d30558e0: CLAUDE.md already current (leak bullet went in step 11, Java 17 in a2aa54f0, locales in step 23; the mapping-upload Known issue stays, still true); JaCoCo 0.8.14 re-measured through a throwaway init script (`scratchpad/step26/jacoco.init.gradle` + `coverage.py` + `rewrite.py`): branches 261/292 (89%) -> 262/278 (94%), lines 97%; BRANCH_COVERAGE_REPORT.md and README updated
+    - init script: `--continue`, because modules without tests fail `createDebugUnitTestCoverageReport`; JVM modules keep old `test-results/testDebugUnitTest` from their Android days, which double-count tests
+- End-of-plan verification done 2026-12-01 at 145833dc (API 34 skipped, user's choice; its AVD is gone):
+  - 453 unit tests + 51 Konsist, 0 failures; lint vs pre-plan baseline: −OldTargetApi, −RedundantLabel, NewerVersionAvailable 20→15, 0 errors; assembleDebug, assembleRelease and assembleScreenshots (-x uploadCrashlyticsMappingFileRelease) pass
+  - earlier per-step totals (479…518) included 14 stale results in core/coordinates and core/units `test-results/testDebugUnitTest`: the real count at step 21 was 504
+  - release smoke (screenshots build, fresh install): permission flow, My location, distance from location, Undo, search + canned chart, Show info + save, load, undo on a loaded distance, any position, Settings + unit dialog, About, licences, FAQ; one process, no FATAL, Crashlytics initialised
+  - LeakCanary (debug): dark mode at 0.3/0.5/0.8 s after MainActivity resumes: MainActivity watched, nothing retained
+  - debug smoke in es and pl (search, Show info, Settings, save + load, undo, rate dialog), My location in its 3 states, rail + distance at 1600x2560 density 320; no FATAL
+  - once, right after picking a mode in the phone menu, one input of tap + long press was lost; the repeat long press finished the path (emulator or app unknown)
+- Still open: the user's long-press pass for 1a, 11 and 21 on the phone
+- Pitfall: `minifyReleaseWithR8` alone also runs `uploadCrashlyticsMappingFileRelease`; on 2026-11-28 a `--rerun` of it sent a mapping (code of 5cf0b5a4) to production Crashlytics, reported to the user. Always add `-x uploadCrashlyticsMappingFileRelease` to any release R8 task.
+
+**How to apply:** continue from the next open step; same working rules as [[konsist-cleanup-series]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]]). Its steps 20-24 replaced the future notes on the My location FAB, the Undo FAB and the pl/el/ro translations, which are deleted. See [[next-release-notes]].
+```
+
 ## map-behaviour-decisions.md
 
 ```markdown
 ---
 name: map-behaviour-decisions
-description: "App behaviours the user confirmed as intended, and cleanups they deferred, so they aren't raised again as bugs"
+description: "App behaviours the user confirmed as intended or kept for their own decision, so they aren't raised again as bugs"
 metadata:
   node_type: memory
   type: project
@@ -340,10 +643,10 @@ metadata:
 ---
 
 - A search or long press after a drawn distance extends that distance instead of starting a new one: intended (user, 2026-11-26).
-- `MainUiState.showChart` is never read: removing it is deferred, "later" (user, 2026-11-26).
+- Chart visibility is the user's to decide (2026-12-01): today only the chart button opens the elevation chart, and a new profile or any Activity recreation closes it. `MainUiState.showChart` was removed in the sixth plan (3f0aa6f0) keeping exactly that; the comment on MainActivity's chart effect says so.
 
-**Why:** both came up as questions during the Play Store plan ([[fastlane-play-store-plan]]).
-**How to apply:** don't report the first as a bug; offer the second only when working near `MainUiState`.
+**Why:** the first came up during the Play Store plan ([[fastlane-play-store-plan]]), the second in the [[sixth-plan]].
+**How to apply:** don't report either as a bug; don't change when the chart opens or closes without the user's decision.
 ```
 
 ## memory-lists-over-paragraphs.md
@@ -360,6 +663,49 @@ Keep memory files scannable: group progress under headings and use unordered lis
 
 **Why:** on 2026-11-22 the user said the memory file was "hard to follow on the plans paragraphs" and asked for unordered lists. The plan progress had grown into one paragraph of several hundred words.
 **How to apply:** when recording a step, update or add its list item (step, short description, commit) instead of appending a sentence. Related: [[konsist-cleanup-series]].
+```
+
+## next-release-notes.md
+
+```markdown
+---
+name: next-release-notes
+description: "What the next release (version code 37) needs beyond RELEASING.md: the first one with Polish, Greek and Romanian, and a changed map screen"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-12-01T07:44:16.998Z
+---
+
+- The first release with pl/el/ro (wired in c3b59c7c on 2026-12-01, not released yet).
+- Screenshots (RELEASING step 9): retake all 10 languages on all 3 devices. The map screen changed (Undo and My location buttons), and pl/el/ro have no pictures at all: leftovers step 25 was deferred to this release (user, 2026-12-01).
+- Release notes (RELEASING step 6): 14 locales; pl-PL, el-GR and ro start with 37.txt (`FIRST_NOTES_VERSION_CODE` in `StoreListingKonsistTest`).
+- Listing: the new pl-PL, el-GR and ro listings and the shorter "Available in 10 languages…" line are only in the repo. The user uploads them (`upload_store_listing.sh`); without pl/el/ro screenshots, only with `--skip-images`. `--validate-only` was never run for them.
+- `whats_new_message` exists in pl/el/ro too: rewrite it in all 10 languages.
+
+Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]].
+```
+
+## no-tests-for-logging.md
+
+```markdown
+---
+name: no-tests-for-logging
+description: "Don't add tests that assert what code logs (Timber calls) to business-logic tests such as ViewModel tests"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-11-30T10:35:10.152Z
+---
+
+- Don't write tests that check logging (which Timber entry, priority, throwable) in ViewModel, use case or other business-logic tests, and don't add test helpers (like a recording Timber tree) for that purpose.
+- Logging changes are checked by building, by the existing tests still passing, and on a device (logcat) where that is possible.
+
+**Why:** on 2026-11-30, in leftovers step 14, I added a "reports a rejected … as an error" test to the Elevation, Show info and Address ViewModel tests, plus a `TimberExtension` in `:support:test`. The user said: "Don't add testing for logging, it pollutes the important business logic." Both were removed.
+
+**How to apply:** when a plan step says "add tests" for a logging change, leave the logging untested and say so in the step's explanation. Tests of the logging infrastructure itself (`ReleaseTreeTest`, `UnexpectedFailureLoggingTest`) already exist; ask before adding more of those. Related: [[leftovers-plan]].
 ```
 
 ## one-plan-step-at-a-time.md
@@ -379,6 +725,37 @@ Finish the current plan step (verified, and committed or explicitly parked by th
 
 **Why:** on 2026-11-21 I began step 3 of [[konsist-cleanup-series]] while step 2 was still waiting on emulator verification and a commit decision. The user stopped me ("We haven't finished with the previous part", "Let's go one step at a time") and the step 3 edits had to be stashed.
 **How to apply:** while blocked on the current step, report the blocker and wait. Related: [[commit-only-what-is-asked]].
+```
+
+## replace-geocoding-api.md
+
+```markdown
+---
+name: replace-geocoding-api
+description: "Geocoding replacement: research done 2026-12-01 (Android Geocoder recommended, Google web service as fallback), user still to pick; quotas Elevation 150/day, Geocoding 250/day"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
+  modified: 2026-11-28T21:15:43.281Z
+---
+
+- Asked by the user on 2026-11-28, during the leftovers plan: a future task, not part of [[leftovers-plan]].
+- Today: `:core:address` calls the Google Geocoding web service through `:core:geocoding` (`GOOGLE_API_CLIENT`, key in `other.xml`), for search (`AddressViewModel`) and reverse geocoding (Show info).
+- Known pain points from memory, not stated by the user as the reason:
+  - rate limits after scripted runs ("Demasiadas solicitudes", OVER_QUERY_LIMIT), see [[konsist-cleanup-series]]
+  - the quotas were kept low on purpose (Elevation 100/day, Geocoding 150/day until 2026-12-01), see [[fastlane-play-store-plan]]
+- Elevation also uses Google (the Elevation API); the note covers geocoding only unless the user widens it.
+
+- Research done 2026-12-01 (sixth plan, step 10), reported to the user, provider not picked yet:
+  - Google Geocoding: Essentials SKU, 10,000 free requests/month since March 2025; the old 150/day cap (~4,650/month) is the likely cause of the OVER_QUERY_LIMIT errors (not verified in the console); terms allow caching lat/lng only 30 days, and search results end up in saved distances
+  - Android `Geocoder`: no key or billing, Google data, async from API 33 (minSdk 24 needs the blocking call on IO); the app already requires Play services (LauncherActivity); errors are opaque IOExceptions ("grpc failed"), no SLA
+  - ruled out: Mapbox (results must be shown on a Mapbox map, temporary results can't be stored), OpenCage free (testing only), Nominatim/Photon public servers (Nominatim: 1 req/s for the whole app, no autocomplete; Photon: demo only, languages default/de/en/fr only)
+  - possible OSM-based: Geoapify (3,000/day free incl. commercial, storing allowed, attribution link); LocationIQ (5,000/day, 48 h cache on free); HERE (1,000/day, 30-day storage limit)
+  - recommendation given: raise the Google cap now; then spike Android Geocoder behind AddressRepository with the web service as fallback
+- Quotas (user, 2026-12-01): were Elevation 100/day and Geocoding 150/day; raised to Elevation 150/day and Geocoding 250/day, watching for charges. Free per month: Geocoding 10,000 (Essentials), Elevation 5,000 (Pro), per SKU, per billing account. Both new caps stay free even in a 31-day month (4,650 and 7,750).
+
+**How to apply:** the comparison is done; don't redo it. Wait for the user to pick an option, then plan its implementation behind `AddressRepository`. Re-check prices and terms if months have passed.
 ```
 
 ## reproduction-steps-for-fixes.md
@@ -419,6 +796,92 @@ metadata:
 **How to apply:** choose by the package, `domain/` or `presentation/`, when adding a sealed type.
 ```
 
+## seventh-plan.md
+
+```markdown
+---
+name: seventh-plan
+description: "Seventh plan (approved 2026-12-01): accessibility, per-app language, dark theme (brand green, no dynamic colour), Compose hygiene"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: dbd3e189-baa7-4e0b-8ce1-4d9eed331229
+  modified: 2026-12-01T20:20:21.805Z
+---
+
+- File: `.claude/plans/lovely-sleeping-falcon-of-dbd3e189-baa7-4e0b-8ce1-4d9eed331229.md`, approved 2026-12-01, from a skills audit of develop at e9fc4788.
+- Steps: 0 baseline; group 1 accessibility (1 rail labels, 2 chart close size + description, 3 FAQ expanded state, 4 loading announced, 5 save dialog label/Cancel/IME, 6 headings); group 2 (7 per-app language via generateLocaleConfig); group 3 dark theme (8 dark scheme, 9 DayNight XML + system bars, 10 hard-coded colours, 11 previews + guard); group 4 Compose hygiene (12 MapProperties/polyline lists [long-press], 13 address list keys + distinct, 14 lastHint/lastElevationData → AnimatedContent, 15 OpenSource type-safe routes); 16 docs.
+- User decisions (2026-12-01):
+  - groups chosen: accessibility, per-app language, dark theme; Compose hygiene added after the first draft
+  - dark theme keeps the brand green, no dynamic colour
+  - not chosen: Settings summaries and Settings → Compose, screenshot tests, Compose UI tests, baseline profile, tooltips / Show info max width
+- Progress:
+  - 0 baseline done 2026-12-01 at b7e515d6 (nothing committed): 457 unit tests + 51 Konsist, 0 failures; lint app 39 (AGP 4, GradleDependency 19, NewerVersionAvailable 15, UseOfNonLambdaOffsetOverload 1), design-system 5 IconDuplicates, android 1 Typos, coroutines 1 ThrowableNotAtBeginning
+    - files in scratchpad `baseline/` (counts.txt, before.apk, lint-results-debug.xml) and `step0/` (`tour.sh <label> <day|night>`, 14 screenshots per mode + contact sheets)
+    - result: dark mode looks identical to light on every screen today
+    - gaps in the tour (take them in the step that needs them): expanded rail, Load dialog (the save didn't go through, "Accept" in the alias dialog), Settings unit dialog; the TalkBack baseline is left to steps 1-6
+    - the API 37 AVD had a 4.1.0 release-signed build (user's, installed 2026-12-01 19:44); I ran `pm clear` on it before noticing, then the user chose to uninstall it and use the debug build
+    - the emulator binary is `/home/david/bin/android-sdk/emulator/emulator` (not ~/Android/Sdk); the AVDs are Pixel_4a_API_36 and _37
+    - ui.sh helper copied to the scratchpad root; the emulator is still running, stop it before any Gradle build
+  - 1 dropped 2026-12-01, nothing written: the finding was wrong; material3 1.4.0 `NavigationRailItem` clears the icon semantics when a label is shown (`NavigationRail.kt:223`), and the expanded rail's `uiautomator dump` shows the label once and the icon without a description; lesson: check a library item's real semantics before assuming a double read
+  - emulator tip: the location rationale dialog covers the map after `pm clear` or force-stop; tap Cancel before any Menu/Search tap (it broke the step 0 tour's rail and Load shots)
+  - 2 chart close + description committed 2026-12-07 (2bbedd21), strings approved: new `ElevationRange` (+6 tests), `elevation_chart_description` in 10 locales, close button in a 48dp clickable Box; at the user's request (2026-12-01) lowest/highest are `val`s of `ElevationUiModel` (+4 tests) and `ElevationRange.of(lowest, highest, locale)` only formats, because the ViewModel has no locale and outlives a language change; Konsist 51 green, debug and screenshots builds fine
+    - the Elevation API hit OVER_QUERY_LIMIT today (150/day used up): the after check used the `screenshots` build (canned profile, only for a path ending at "Santa Maria de Guia": search "Las Palmas de Gran Canaria" then "Santa Maria de Guia"); no more live chart runs today
+    - Compose already extended the close button's touch bounds to 48dp tall (112px wide, cut at the screen edge) before the change; after it is 132x132px; TalkBack itself not run, evidence is the uiautomator dump
+    - emulator tips: `adb root` is needed for `am start` of MainActivity; a Search tap needs a pause before typing; scripts in scratchpad `step2/run.sh`
+  - 3 FAQ chevron + state committed 2026-12-07 (e377a9df), strings approved: `FaqScreen.kt` (KeyboardArrowDown rotated 180 by animateFloatAsState, `stateDescription`), `faq_state_expanded`/`faq_state_collapsed` in 10 locales (en/es to approve: Expanded/Collapsed, Expandido/Contraído); Konsist 51 green; first card 4dp taller (chevron is taller than the text line)
+    - TalkBack on the emulator: prefs file is `/data/user_de/0/com.google.android.marvin.talkback/shared_prefs/com.google.android.marvin.talkback_preferences.xml` (add `pref_tts_overlay` true, `pref_log_level` 2 with the service off); the log shows nodes with `state="Collapsed"`; `input tap` clicks the card, speech words are logged as `speak word = ...`; its notification-permission dialog needs `input mouse tap` on "Don't allow"; I never caught "Expanded" in the log
+  - 4 search announced committed 2026-12-07 (3af8413f): `LottieProgress` keeps an always-composed 300dp node with `liveRegion = Polite` whose description is set only while loading; `address_search_loading` in 10 locales (approved: "Searching address…", "Buscando dirección…"); Konsist 51, app 159 green
+    - a live region speaks on a content change, not on appearing: on the animation inside AnimatedVisibility it was never announced; on the full-screen box it spoke (from the enter-animation size change) but hid Menu/Search/hint from TalkBack (Compose drops nodes a later node covers whole)
+    - evidence: before 0 spoken, after 1 spoken (4 events queued, TalkBack skips duplicates); screenshots identical; scripts and files in scratchpad `step4/` (`run.sh before|after`)
+    - TalkBack emulator lessons: every `uiautomator dump` suspends TalkBack ("TalkBack off", back ~15 s later with TTS recreated), which is also why a tap after a dump gets through touch exploration; ENTER submits the search with TalkBack on; set `tts_default_synth com.google.android.tts` or nothing is really spoken ("TTS is not ready"); real speech is logged as `Speaking fragment text=`; grant TalkBack POST_NOTIFICATIONS and the app location after each boot (the AVD boots from its snapshot)
+  - 5 save dialog committed 2026-12-07 (254d29c2): label reuses `alias_dialog_title` (user's choice), new `alias_dialog_cancel` in 10 locales copied from app's `permission_rationale_cancel`, `ImeAction.Done` confirms, FocusRequester on open; Konsist 51, show-info 34 green
+    - evidence in scratchpad `step5/`: TalkBack before "Dialog" only, after "Editing. Edit box. Alias"; Done saved "After Done", Cancel saved nothing (Load list)
+    - Italian `alias_dialog_accept` typo "Acettare" fixed in its own commit (893d9b74) at the user's request
+    - TalkBack lessons: injected taps reach the app as clicks (no touch exploration); injected swipes and Alt+arrow are not TalkBack gestures; to hear a field, give it input focus (open the dialog or tap it) with TalkBack already on for 25 s
+  - 6 headings committed 2026-12-08 (e603deb8): `semantics { heading() }` on About's InfoCard and Links titles, Show info's two position titles, and (user's addition) the licence detail's library name; no strings; Konsist 51, show-info 34, opensource 21 green
+    - evidence: TalkBack log flags, before none, after `heading` on every title; it spoke "Current estimated position:. Heading" once; screenshots identical (About bottom differs only by scroll offset); scratchpad `step6/screens.sh before|after`
+    - how to see node flags: open the screen with TalkBack off, then turn TalkBack on there; while placing its first focus it logs every node as `AccessibilityNodeInfoCompat ... enabled screenReaderFocusable heading visible`
+    - dead ends: with TalkBack on, injected taps are sometimes swallowed or go to the map; `adb emu event send` keys never reach Android; uiautomator dump has no heading attribute; `tapt.sh "<text>"` in the scratchpad root taps a node by text (retries while the rail animates)
+  - 7 per-app language committed 2026-12-08 (bd448e4f): `androidResources { generateLocaleConfig = true }` in app/build.gradle.kts + `app/src/main/res/resources.properties` (`unqualifiedResLocale=en-US`); AGP 9.3.3 generated exactly the 10 locales (libraries add none, thanks to localeFilters), so no hand-written file and no Konsist rule
+    - before: no Language entry in App info and the app missing from System › Languages › App languages (API 37 still builds a picker from the APK's resources when opened directly by intent)
+    - after: both list it, picker has 10 languages incl. English; Polski switched map, menu, Settings and About; `cmd locale get-app-locales` [pl-PL]; reset with `cmd locale set-app-locales gc.david.dfm --user 0 --locales ""`
+    - lint app 43 vs baseline 39: only NewerVersionAvailable 18 vs 15 (new library releases), nothing locale-related; Konsist 51, app 159 green; scratchpad `step7/`
+  - 8 dark scheme committed 2026-12-08 (d8541eba): `DfmTheme(darkTheme = isSystemInDarkTheme())`, `DfmDarkColorScheme` (primary green + white unchanged, primaryContainer DfmGreenDark / onPrimaryContainer DfmGreenLight, background/surface #121212, on* #E6E1E5, rest M3 dark defaults), 4 new colours in Color.kt, TODO removed; all unit tests + Konsist green
+    - evidence: light mode pixel-identical on About, licences, FAQ, Show info (save dialog differs only by cursor blink); dark tour of rail, About, licence detail, FAQ, Show info, save and load dialogs now dark; scratchpad `step8/tour.sh <label> <day|night> [save]`, `taplabel.sh` in the scratchpad root taps the distance label
+    - notes for step 10: Show info's green gradient, hint banner and load dialog look fine in dark at a glance; check them closely there
+  - 9 DayNight + nav bars committed 2026-12-08 (50b09cc6), pale 3-button scrim kept (user OK): `CustomActionBarTheme` parent `Theme.AppCompat.DayNight.NoActionBar`; About, FAQ, licences, Show info, Settings `navigationBarStyle = SystemBarStyle.auto(TRANSPARENT, TRANSPARENT)`, comments updated; tests 0 failures, Konsist green, lint app 43 (same as step 7)
+    - evidence: light portrait pixel-identical below the clock; dark Settings list + unit dialog now dark (AppCompat #303030, Compose screens #121212); burst on opening Settings in dark: before white, after dark, no white frame; 3-button landscape dark: buttons were grey on dark, now white; `auto` turns on the system's 3-button contrast scrim, so in light landscape a pale scrim now covers the green bar's corner under the buttons
+    - scratchpad `step9/`: `tour.sh <label> <day|night>`, `land.sh` (relocks rotation, waits until wide), `burst.sh <label>` (20 raw screencaps on the phone after the tap; screenrecord and `adb emu screenrecord` both freeze on activity changes); `sheet.py` in the scratchpad root makes contact sheets (no ImageMagick)
+    - emulator: TalkBack came back on after the cold boot; turn it off with `settings put secure enabled_accessibility_services '""'`; `wm user-rotation lock 1` instead of user_rotation settings
+  - 10 hard-coded colours committed 2026-12-08 (e3e50e62): survey found only Settings' dark background (#303030) off; Show info gradient, rate row, hint banner, rail header fine; search bar and chart kept; change: `window_background` colour (values #FAFAFA, values-night #121212) as `android:windowBackground` + `android:colorBackground` in `CustomActionBarTheme`; tests, Konsist, lint 43 green
+    - evidence scratchpad `step10/`: light Settings, unit dialog and landscape pixel-identical; dark background #303030 → #121212, matching About/FAQ; dialog keeps AppCompat's dark grey
+  - 11 previews + guards committed 2026-12-08 (575d3f75), group 3 complete: the 11 previews that use DfmTheme (About, FAQ, Show info x2, licence list x2 and detail, save dialog, rate fallback dialog, hint banner x2) → `@PreviewLightDark`; the 6 untheme'd :app map previews left alone; guards `ActivityKonsistTest` "no screen keeps a light system bar in dark mode" (no `SystemBarStyle.light(` in production) and new `PreviewKonsistTest` (no `@Preview` function containing DfmTheme); Konsist 53 green, debug build fine
+    - evidence: deliberate breaks (AboutActivity back to light, FaqScreen back to @Preview) fail with `[AboutActivity]` and `[FaqScreenPreview]`, pass after restore; previews not rendered here (user can check in Android Studio); CLAUDE.md's Konsist topic list left for step 16
+  - 12 dropped 2026-12-08 (user): no code change; findings written to `docs/map-recomposition-investigation.md` (committed 5fb30e8e); no long-press pass needed
+  - 13 committed 2026-12-08 (0db7accf): AddressViewModel maps then `distinct()`s Found results (1 left → addressFound); dialog `items(key = "formattedAddress|lat|lng")` (String: keys must fit a Bundle, AddressUiModel isn't Parcelable); 2 new tests red then green, old 'several results' test now uses 2 different addresses; 535 tests (unit + Konsist) green; Springfield list unchanged, picking MA draws the distance (`step13/sheet.png`)
+  - 14 committed 2026-12-08 (d80e9ae4): MapHint and ElevationChart use AnimatedContent (contentKey = { it != null }, transitions `using null`) instead of AnimatedVisibility + lastX state; `using` is a ContentTransform member (no import); 535 tests green
+    - evidence `step14/run.sh` (animator 10x, burst screencaps; before/after rows in `step14/step14-sheet.png`): hint change swaps at once, a new search closes the chart and it shrinks with the old profile, hint and chart closing identical
+    - app behaviour seen: a second search replaces the distance and closes the chart (no 'new profile while open' case); first search after boot failed once again
+    - temporary SideEffect counters (tag RECOMP) on MapContent, Polylines and a `CountedPolyline` wrapper (same parameter types as Polyline); scenario `step12/run.sh` (search Las Palmas, search Telde to extend, open/close rail)
+    - result: extending re-ran Polylines once but only the new segment's polyline; the old segment skipped despite a fresh `listOf`; opening and closing the rail recomposed MapContent 0 times
+    - why: Kotlin 2.4's compiler compares a runtime-stability parameter (`List<LatLng>`, MapProperties, MapUiSettings) with `Composer.changed` (equals) unless the caller flags it unstable (bytecode in `step12/mapcontent.javap`); equal new instances skip
+    - compiler reports: use `--rerun -Pkotlin.incremental=false` (incremental compiles only report recompiled files); the fresh file is `app/build/compose_audit/app-composables.txt`, `app_release-*` there is stale; current classes are in `app/build/intermediates/built_in_kotlinc/`, not `build/tmp/kotlin-classes`
+  - 15 type-safe routes committed 2026-12-08 (9c734a90): `@Serializable` private `LicenseList`/`LicenseDetail(index)` in OpenSourceLicensesActivity, kotlin.serialization plugin in the module; debug before/after identical (shared elements, rotation, recreation), release R8 run opens the detail and back with 0 FATAL; scratchpad `step15/`
+  - 16 docs committed 2026-12-08 (24beb3ae): CLAUDE.md (design system light/dark, Konsist list + 2 guards, licences NavHost replaces "no Navigation component", per-app language line), README features (dark theme, per-app language), BRANCH_COVERAGE_REPORT remeasured (42 classes, 369 tests, 264/280 = 94%, 882/903 = 97%; README 94% unchanged); see [[coverage-measurement]]
+
+- Final verification 2026-12-08 (no code change):
+  - 482 unit + 53 Konsist green; lint app 42 = baseline 39 + NewerVersionAvailable 18 vs 15; debug, release and screenshots builds fine
+  - smoke run light/en and dark/pl (Polish picked in Android's App language page), debug build: all 14 screens, 0 FATAL; chart only on the screenshots build (Elevation quota spent)
+  - TalkBack: step 4 "Searching address…" spoken; step 3 open card Expanded, others Collapsed; step 6 every title `heading`; step 5 "Editing. Edit box. Alias" (field must get focus with TalkBack already on); step 2 by dump ("Elevation from 9 to 377 m", close label)
+  - found: dark-mode search field unreadable (TransparentSearchBar: container hard-coded `Color.White` 0.8/0.9, text from theme = light in dark); step 10 kept the bar without typing in it
+  - fixed 2026-12-08 with option A (user), committed (7ee98aa2): fixed text `DfmOnSurface`, hint and clear icon #49454F; light unchanged, dark now matches; scratchpad `searchfix/`
+  - found, older than the plan: geocoding sends no `language`, so addresses are always English
+  - scratchpad `final/` (smoke.sh, chart.sh, pin.sh, tb/)
+
+**How to apply:** same working rules as [[sixth-plan]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]], [[visual-evidence-for-changes]], [[show-diff-after-each-change]], [[emulator-and-build-not-together]], [[translate-latin-from-spanish]]).
+```
+
 ## show-diff-after-each-change.md
 
 ```markdown
@@ -440,7 +903,111 @@ At the end of each change, show its diff in the reply itself, not only in a tool
 
 **Why:** on 2026-11-22, after move 1 of the organisation moves plan, the user asked "Can you show the diff at the end of each change?". Bash output doesn't reliably reach them, and they review from another device.
 
+**Reminded again on 2026-12-08** (seventh plan, step 14): I wrote "the diff is in the output above" instead of pasting it, and the user said "Remember to show me the diff within your message once the code is complete". A pointer to tool output never counts.
+
 **How to apply:** the diff goes after the summary and the reproduction steps, before asking whether to commit. Related: [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]], [[konsist-cleanup-series]].
+```
+
+## sixth-plan.md
+
+```markdown
+---
+name: sixth-plan
+description: "Sixth plan (approved and completed 2026-12-01): Room crash, setList, Show info double load, Google 4xx bodies, offline toast, showChart removal, toolbar titles, Settings strip, geocoding research"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 3de59d3f-e0d9-4b19-b43b-e33af3f0aa3a
+  modified: 2026-12-01T12:28:34.769Z
+---
+
+- File: `.claude/plans/sequential-imagining-mochi-of-3de59d3f-e0d9-4b19-b43b-e33af3f0aa3a.md`, approved 2026-12-01.
+- Steps: 1 Room crash, 2 setList → replaceAll, 3 Show info double load, 4 Google 4xx JSON bodies, 5 offline toast, 6 remove MainUiState.showChart, 8 toolbar titles, 9 Settings strip on Android 17, 10 geocoding research (read-only).
+- The user removed step 7 (unit refresh on a drawn distance and chart) when editing the plan; numbering keeps the gap. The Verification section still mentions "a unit switch with a distance and its chart".
+- User decisions (2026-12-01):
+  - geocoding: research only, the user picks a provider, its implementation planned afterwards
+  - showChart: keep today's chart behaviour exactly; chart visibility stays the user's
+  - offline toast only; stash@{0} (MainActivity configChanges) untouched
+- Finding behind step 4 (curl, no key, 2026-12-01): Google answers INVALID_REQUEST with HTTP 400 + the JSON status body (Elevation and Geocoding); REQUEST_DENIED comes with 200.
+- Progress:
+  - baseline (2026-12-01, develop 556eb5e7): 504 tests (453 unit + 51 Konsist), 0 failures; lint 0 errors, app 39 warnings (AGP 4, GradleDependency 19, NewerVersionAvailable 15, UseOfNonLambdaOffsetOverload 1), coroutines 1, android 1, design-system 5; saved in scratchpad `baseline/lint.txt`, counter `count.py` skips the stale JVM testDebugUnitTest results
+  - plan committed fa34eea2
+  - 1 committed 93416440 (the user dropped the test's comment line before committing): `.catch { logUnexpectedFailure }` on observeStoredDistances + 1 MainViewModelTest case (red, then green; :app 159 tests); Konsist 51, :app lint = baseline
+  - 2 committed 25f223d4 (user dropped the interface KDoc and wrapped the Base line): `replaceAll` in CoordinatesRepository/Base/MemoryDataSource (copies the list), MainViewModel's setList extension removed; 3 new core/coordinates tests
+    - the plan's finding was wrong: a MainViewModelTest recording the repository's emissions passed on the old code (all on Main, StateFlow conflates), so no observer ever saw the partial lists; reported as a clean-up, the test dropped
+    - emulator: saved distance inserted with sqlite3 (DISTANCE + POSITION rows, no API call), loaded fine; it stays on the AVD as test data
+    - pitfall: `pm clear` right before `emu kill` was lost (DB kept user_version 99 and the step 1 catch hid the item); run `adb shell sync` and wait before `emu kill`
+  - 3 discarded (user, 2026-12-01): the change was `loadJob` in ShowInfoViewModel, onRefresh returns while it is active; 2 tests (red: 6 lookups instead of 2; and refresh after a finished load still reloads); show-info 36, Konsist 51, lint clean
+    - the double load is unreachable from the UI: ShowInfoScreen already swaps the Refresh button for a spinner while `isLoading`; the before build on the emulator (netem 3000 ms, two taps) made only 2 geocode calls; so the fix is ViewModel-level defence only
+    - device-check tips: open Show info directly with root: `am start -n gc.david.dfm/gc.david.dfm.showinfo.presentation.ShowInfoActivity` after loading a distance in the same process; netem on `wlan0`; with 3000 ms one lookup can time out ("Unable to get location")
+  - 4 dropped (user, 2026-12-01), nothing written: Google sends 400 + JSON only for malformed requests (empty address, latlng=91,0), which the app never sends (search blocks blank queries, coordinates come from the map); quota errors come with 200 and already map to Rejected; the DATA_NOT_AVAILABLE-as-4xx claim was never verified
+  - 5 committed 27375637: `isObservingStoredDistances` → `isStarted`, which now also guards the connection check; 1 MainViewModelTest case (red, then green; :app 160); Konsist 51, :app lint = baseline
+    - reproduced on HEAD before coding (lesson from steps 2-4): offline launch toast, then `cmd uimode night yes` → second toast; after: none
+    - recording tip: device `screenrecord` stops on a configuration change (uimode); use the host-side `adb emu screenrecord start --time-limit 30 <host path>.webm` / `stop`, then ffmpeg frames with a `drawtext` second counter
+    - lapse: one Gradle test run while the emulator was up (no harm); keep them apart
+  - 6 committed 3f0aa6f0: MainUiState.showChart, its reset and onShowChartHandled removed; MainActivity effect keyed on elevationUiState.showChart only, `if (showChart) showChart = false` with a comment (chart visibility still open); 1 test removed, 1 assertion → triggerElevationUpdate empty; :app 159, Konsist 51, lint = baseline
+    - today's chart behaviour (recorded, same after): a new profile never opens the chart (the second effect closes it right after the first opens it); only the chart button opens it; a new profile or any Activity creation (dark mode) closes it
+    - scripted runs differed on the second distance (extend vs new path): the tap at (250,900) sometimes hits the first marker depending on the camera; a settled check gave no onMapClick on both builds → noise, not the change
+    - scripts: `scratchpad/step6/run.sh` (UI-driven waits, `pm clear` first, host recording), `tap.sh`; `LC_NUMERIC=C` for printf in this Spanish locale
+    - device repro: `adb root`, `sqlite3 /data/data/gc.david.dfm/databases/DistanciasDB.db 'PRAGMA user_version = 99'` → before: "keeps stopping" ("A migration from 99 to 2 was required"); after: map opens, menu without Load distance; app data cleared afterwards
+  - 8 committed 4170f739: `settings_title` (rail wording) as SettingsActivity label; `showinfo_title` "Distance"/"Distancia" (user chose it 2026-12-01 over "Distance details", which would truncate beside 3 actions) as Show info label and TopAppBar title; show-info's untranslatable app_name removed; 10 locales each; settings 2, show-info 34, Konsist 51, lint = baseline
+    - evidence: `scratchpad/step8/shot.sh <apk> <label> <locales>` (pm clear, draw a distance, `cmd locale set-app-locales` per locale, am start Show info and Settings as root); 2 geocode calls per Show info opening
+    - before screenshots also show the step 9 strip: Settings status bar grey on API 37
+  - 9 committed e9fc4788: SettingsActivity enableEdgeToEdge (same styles as About), fitsSystemWindows dropped, insets listener: side nav bar → root padding (as About), status bar/cutout → toolbar padding, bottom/cutout → container (now match_parent); activity-ktx + core-ktx added to :features:settings; settings 2, Konsist 51, lint = baseline
+    - cause: theme has windowTranslucentStatus + forced edge-to-edge (targetSdk 35+); reproduced on API 36 and 37, not only 17: grey status bar, white strip on the cutout side in landscape
+    - first version padded the toolbar for the side nav bar too: on API 36 three-button landscape its green ran under the buttons while the status bar stopped (notch); fixed to match About
+    - scripts: `scratchpad/step9/shot.sh <apk> <label>` (portrait, unit dialog, landscape), `scroll.sh <label>` (rotate while Settings is open: rotating from the launcher didn't apply on API 36); `pgrep -f qemu…` matches its own shell, use a fixed sleep after `emu kill`
+  - 10 done 2026-12-01 (read-only, reported; waiting for the user's pick): see [[replace-geocoding-api]]
+  - closing done 2026-12-01: no doc changes (no convention changed, coverage moved by +4 tests only); memory: toolbar note deleted, map-behaviour-decisions and geocoding notes updated
+  - verification 2026-12-01: 508 tests (457 unit + 51 Konsist; baseline 504 + 4), 0 failures; lint identical to baseline in every module; assembleDebug, assembleRelease -x upload…, assembleScreenshots OK
+    - smoke API 37 debug: both modes, Show info + Refresh (4 geocode calls), save/load/Undo, Settings en/es/pl, offline toast once + no second after dark mode; screenshots build: same flow (canned data: no chart, "No address found" outside the Play Store places)
+    - seen: screenshots 3-4 s after Undo on a loaded distance still show the old path while the accessibility tree already doesn't (both builds); looks like the known "map's late redraw", not verified
+
+**How to apply:** same working rules as [[leftovers-plan]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]], [[visual-evidence-for-changes]], [[show-diff-after-each-change]]).
+```
+
+## translate-latin-from-spanish.md
+
+```markdown
+---
+name: translate-latin-from-spanish
+description: "Translate Catalan, French, Italian and Portuguese from the Spanish text, not the English; the user verifies only English and Spanish"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: ba0d2614-7981-4658-a11e-dfa9b4d5b807
+  modified: 2026-11-26T16:13:13.168Z
+---
+
+- Latin-root languages (ca, fr, it, pt, and es-419/pt-BR variants) are translated from the **Spanish** text, not the English one.
+- The user verifies the English and Spanish texts; show those two for approval first, then translate the rest from the approved Spanish.
+- German stays translated from English.
+- Planned languages (2026-11-28): Romanian from Spanish; Polish and Greek from English. Done 2026-12-01 in the [[leftovers-plan]].
+
+**Why:** the user reads English and Spanish well, so Spanish is the checked source for the languages closest to it (said 2026-11-26, when they rewrote the es-ES release notes for 4.1.0).
+**How to apply:** app strings, store listing texts and release notes alike (see [[fastlane-play-store-plan]]). Never commit translations before the user has approved the English and Spanish they come from.
+```
+
+## user-base-countries-languages.md
+
+```markdown
+---
+name: user-base-countries-languages
+description: "Play Console users with the app installed (30-day average), Nov 2026: countries, and languages grouped; Polish is the 2nd language (translated 2026-12-01)"
+metadata:
+  type: project
+---
+
+From Play Console screenshots the user shared on 2026-11-28 ("Usuarios con la aplicación descargada", 30-day average, daily). Values are small decimals (Spanish format: 409,867 = 409.9 users).
+
+- Countries (26 Nov 2026): Poland 409.9, United States 333.4, Philippines 289.5, Italy 205.6, United Kingdom 121.7, France 120.8, India 112.1, Germany 105.5, Spain 75.0, Ethiopia 74.0.
+- Languages (13 Nov 2026): English (US) 763.8, Polish 423.3, English (UK) 389.4, French 248.7, Italian 201.5, Spanish (US) 77.4, German 76.5, Spanish (Spain) 75.9, English (Australia) 59.6, Portuguese (Brazil) 57.9.
+- More languages (26 Nov 2026), sent later: en-ZA 58.2, en-IN 45.9, Greek 39.5, pt-PT 37.2, Romanian 32.9, en-CA 27.1, French (no region) 24.8, Croatian 22.8, Arabic (no region) 22.9, es-419 16.0, Serbian 16.7, Dutch 18.9, Russian 18.7, ar-EG 14.9, Swedish 14.0, Indonesian 14.0, Norwegian 15.3, de-AT 13.1, Danish 10.0, en-IE 11.7.
+- Grouped by language (mixing both dates, shown entries only, total about 2,849): English 1,355.7 (48%), Polish 423.3 (15%), French 273.4, Italian 201.5, Spanish 169.3, Portuguese 95.1, German 89.7, Greek 39.5, Arabic 37.8, Romanian 32.9, then Croatian, Dutch, Russian, Serbian, Norwegian, Indonesian, Swedish, Danish (10-23 each). Supported languages are about 77%.
+- In Nov 2026 the app and its listing had no Polish, although Poland was the 1st country and Polish the 2nd language. Polish, Greek and Romanian were added on 2026-12-01 (app and listing, released from version 37). Catalan isn't in the top 10.
+- Arabic (1.3%) is also above 1% but wasn't chosen: it needs right-to-left layout. Ask before adding it.
+
+**How to apply:** weigh these when choosing translations or listing locales (e.g. a Polish translation and a pl-PL listing). Ask for fresh numbers before relying on them later. See [[translate-latin-from-spanish]], [[fastlane-play-store-plan]].
 ```
 
 ## visual-evidence-for-changes.md

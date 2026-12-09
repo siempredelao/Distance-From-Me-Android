@@ -24,6 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -33,29 +38,42 @@ import gc.david.dfm.R
 
 /**
  * Lottie progress animation overlay.
- * Shows a hand animation for as long as it's loading.
+ * Shows a hand animation for as long as it's loading, and TalkBack announces it once.
  */
 @Composable
 fun LottieProgress(
     isLoading: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    AnimatedVisibility(
-        visible = isLoading,
-        modifier = modifier
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
     ) {
+        AnimatedVisibility(visible = isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.hand_animation))
+                LottieAnimation(
+                    composition = composition,
+                    iterations = LottieConstants.IterateForever,
+                    modifier = Modifier.size(300.dp)
+                )
+            }
+        }
+        // A live region speaks when its content changes, not when it appears, so this node is always
+        // there and only gains its description while loading. It covers the animation alone: Compose
+        // hides from TalkBack whatever a node covers whole, and a full-screen one would hide the map's controls.
+        val description = stringResource(R.string.address_search_loading)
         Box(
             modifier = Modifier
-                .fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.hand_animation))
-            LottieAnimation(
-                composition = composition,
-                iterations = LottieConstants.IterateForever,
-                modifier = Modifier.size(300.dp)
-            )
-        }
+                .size(300.dp)
+                .semantics {
+                    liveRegion = LiveRegionMode.Polite
+                    if (isLoading) contentDescription = description
+                }
+        )
     }
 }
-

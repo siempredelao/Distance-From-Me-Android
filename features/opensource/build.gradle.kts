@@ -18,6 +18,7 @@ plugins {
     alias(libs.plugins.dfm.android.library)
     alias(libs.plugins.dfm.android.compose)
     alias(libs.plugins.dfm.unit.test)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

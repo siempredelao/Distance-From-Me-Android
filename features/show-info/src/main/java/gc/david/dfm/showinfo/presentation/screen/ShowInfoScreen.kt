@@ -56,8 +56,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
@@ -115,7 +117,7 @@ internal fun ShowInfoScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                title = { Text(stringResource(R.string.showinfo_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBackPress) {
                         Icon(
@@ -180,6 +182,7 @@ internal fun ShowInfoScreen(
             Text(
                 text = stringResource(R.string.info_current_position_title),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Spacing.xxs))
             Text(
@@ -192,6 +195,7 @@ internal fun ShowInfoScreen(
             Text(
                 text = stringResource(R.string.info_destination_position_title),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Spacing.xxs))
             Text(
@@ -211,7 +215,7 @@ internal fun ShowInfoScreen(
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ShowInfoScreenPreview() {
     DfmTheme {
@@ -234,7 +238,7 @@ private fun ShowInfoScreenPreview() {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun ShowInfoScreenLoadingPreview() {
     DfmTheme {

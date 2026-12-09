@@ -17,16 +17,22 @@
 package gc.david.dfm.faq.presentation.screen
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -41,9 +47,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import gc.david.dfm.designsystem.ContentMaxWidth
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
 import gc.david.dfm.designsystem.plus
@@ -81,7 +92,11 @@ fun FaqScreen(
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.consumeWindowInsets(innerPadding),
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth()
+                .widthIn(max = ContentMaxWidth)
+                .consumeWindowInsets(innerPadding),
             contentPadding = innerPadding + PaddingValues(Spacing.s),
         ) {
             items(faqs, key = { it.question }) { faq ->
@@ -94,12 +109,16 @@ fun FaqScreen(
 @Composable
 private fun FaqCard(faq: Faq) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val state = stringResource(if (expanded) R.string.faq_state_expanded else R.string.faq_state_collapsed)
+    val chevronRotation by animateFloatAsState(targetValue = if (expanded) 180f else 0f, label = "chevronRotation")
 
     Card(
         onClick = { expanded = !expanded },
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Spacing.xs),
+            .padding(vertical = Spacing.xs)
+            // The chevron is only a drawing, so a screen reader is told the state instead
+            .semantics { stateDescription = state },
         shape = RoundedCornerShape(Spacing.xs),
     ) {
         Column(
@@ -108,10 +127,20 @@ private fun FaqCard(faq: Faq) {
                 vertical = Spacing.l,
             ),
         ) {
-            Text(
-                text = stringResource(faq.question),
-                style = MaterialTheme.typography.titleSmall,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(faq.question),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = Spacing.s)
+                        .rotate(chevronRotation),
+                )
+            }
             AnimatedVisibility(visible = expanded) {
                 Text(
                     text = stringResource(faq.answer),
@@ -123,7 +152,7 @@ private fun FaqCard(faq: Faq) {
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun FaqScreenPreview() {
     DfmTheme {

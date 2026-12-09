@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="showinfo_title">Entfernung</string>
     <string name="action_bar_item_social_share_title">Ort teilen</string>
     <string name="info_current_position_title">Ungefährer aktuelle Position:</string>
     <string name="info_destination_position_title">Ungefährer Ziel:</string>
@@ -14,6 +15,7 @@
     <string name="alias_dialog_title">Alias</string>
     <string name="alias_dialog_message">Bestimmen Sie einen Alias für die Entfernung:</string>
     <string name="alias_dialog_accept">Akzeptieren</string>
+    <string name="alias_dialog_cancel">Abbrechen</string>
     <string name="alias_dialog_with_name_toast">Entfernung \"%s\" Daten gespeichert</string>
     <string name="alias_dialog_no_name_toast">Entfernung gespeichert</string>
     <string name="save_distance_error">Entfernung konnte nicht gespeichert werden. Versuchen Sie es später erneut.</string>

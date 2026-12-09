@@ -20,6 +20,6 @@
     <application>
         <activity
             android:name=".presentation.SettingsActivity"
-            android:exported="false" />
+            android:label="@string/settings_title" />
     </application>
 </manifest>

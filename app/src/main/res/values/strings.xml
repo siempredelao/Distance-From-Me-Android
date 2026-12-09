@@ -36,6 +36,7 @@
     <string name="snackbar_location_permission_action">Open settings</string>
 
     <string name="toast_loading_position">Searching your position. Please, wait</string>
+    <string name="address_search_loading">Searching address…</string>
     <string name="dialog_select_address_title">Select an address</string>
     <string name="dialog_load_distances_title">Choose a distance</string>
 
@@ -44,6 +45,7 @@
 
     <string name="fab_show_chart_description">Show elevation chart</string>
     <string name="fab_my_location_description">My location</string>
+    <string name="fab_undo_description">Undo last point</string>
 
     <string name="toast_first_point_needed">Starting point needed. Please select a point.</string>
 

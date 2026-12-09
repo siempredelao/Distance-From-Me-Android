@@ -1,0 +1,18 @@
+Distance From Me mierzy odległość w linii prostej między miejscami na mapie satelitarnej. Zacznij od swojej bieżącej pozycji lub od dowolnego innego miejsca i przytrzymaj miejsce, w którym chcesz zakończyć.
+
+Funkcje:
+- Mierz od swojej bieżącej pozycji lub od dowolnego miejsca na mapie
+- Dodaj tyle punktów, ile potrzebujesz, aby zmierzyć trasę złożoną z odcinków prostych
+- Szukaj miejsca po nazwie lub adresie
+- Zobacz profil wysokości dla odległości
+- Zobacz adresy i współrzędne pierwszego i ostatniego punktu
+- Zapisuj odległości pod nazwą i wczytuj je później
+- Udostępniaj odległość znajomym
+- Wybierz kilometry i metry albo mile, jardy i stopy
+- Dostępna w 10 językach, w tym po polsku i po angielsku
+
+Twoja lokalizacja jest używana tylko wtedy, gdy na to pozwolisz. Bez niej nadal możesz mierzyć odległości między dowolnymi punktami na mapie.
+
+Aplikacja jest open source, nie ma reklam ani kont.
+
+Wymaga Usług Google Play i połączenia z internetem.

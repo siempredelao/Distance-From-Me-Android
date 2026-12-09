@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="settings_title">Paramètres</string>
     <string name="toast_distances_deleted">Distances éliminées</string>
     <string name="category_centre_title">Calcul des distances</string>
     <string name="dialog_centre_map_title">Centrer carte</string>

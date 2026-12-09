@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">Veure llicències de codi obert</string>
     <string name="link_privacy_policy">Política de privadesa</string>
     <string name="whats_new_title">Novetats</string>
-    <string name="whats_new_message">Ara uns consells al mapa t\'ensenyen a fer mesures, i l\'aplicació també funciona amb una ubicació aproximada o sense cap. En tauletes i pantalles amples, el menú es queda al costat del mapa. La pantalla d\'informació de la distància funciona sense connexió, les distàncies desades mostren la seva longitud i moltes petites correccions fan l\'aplicació més fiable.</string>
+    <string name="whats_new_message">L\'aplicació ja està en polonès, grec i romanès i segueix el tema fosc del teu telèfon. A Android 13 i posteriors, pots triar-ne l\'idioma a la configuració del telèfon. Un botó Desfés treu l\'últim punt, el perfil d\'elevació és més clar, l\'aplicació funciona millor amb TalkBack i moltes petites correccions la fan més fiable.</string>
     <string name="translations_title">Traduccions</string>
     <string name="translations_message">Aquesta app està disponible en diversos idiomes. Si trobes un error o vols suggerir una millor traducció, toca aquí per escriure\'m un email.</string>
     <string name="translations_email_subject">Comentaris sobre traduccions de Distance From Me</string>

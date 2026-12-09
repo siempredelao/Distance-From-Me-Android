@@ -50,6 +50,7 @@ class UnitTestConventionPlugin : Plugin<Project> {
             }
 
             "testRuntimeOnly"(libs.library("junit-jupiter-engine"))
+            "testRuntimeOnly"(libs.library("junit-platform-launcher"))
         }
     }
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="showinfo_title">Distance</string>
     <string name="action_bar_item_social_share_title">Partager</string>
     <string name="info_current_position_title">Position actuelle estimée:</string>
     <string name="info_destination_position_title">Destination approchée:</string>
@@ -14,6 +15,7 @@
     <string name="alias_dialog_title">Alias</string>
     <string name="alias_dialog_message">Associez un surnom à la distance:</string>
     <string name="alias_dialog_accept">Accepter</string>
+    <string name="alias_dialog_cancel">Annuler</string>
     <string name="alias_dialog_with_name_toast">Distance \"%s\" bien sauvegardée</string>
     <string name="alias_dialog_no_name_toast">Distance bien sauvegardée</string>
     <string name="save_distance_error">Impossible de sauvegarder la distance. Réessayez plus tard.</string>

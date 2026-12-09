@@ -105,6 +105,7 @@ class MainActivity : FragmentActivity() {
             DfmTheme {
                 val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
                 val hint by mainViewModel.hint.collectAsStateWithLifecycle()
+                val isUndoAvailable by mainViewModel.isUndoAvailable.collectAsStateWithLifecycle()
                 val elevationUiState by elevationViewModel.uiState.collectAsStateWithLifecycle()
                 val addressUiState by addressViewModel.uiState.collectAsStateWithLifecycle()
                 
@@ -118,15 +119,16 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                // Handle showChart from both ViewModels
-                LaunchedEffect(elevationUiState.showChart, mainUiState.showChart) {
+                // Chart visibility is still to be decided. Until then this keeps what the app does today: a new profile
+                // and every Activity creation close the chart, also right after the effect above has opened it, so only
+                // the chart button opens it.
+                LaunchedEffect(elevationUiState.showChart) {
                     if (elevationUiState.showChart) {
                         showChart = true
                         elevationViewModel.onShowChartHandled()
                     }
-                    if (!mainUiState.showChart && showChart) {
+                    if (showChart) {
                         showChart = false
-                        mainViewModel.onShowChartHandled()
                     }
                 }
 
@@ -229,6 +231,8 @@ class MainActivity : FragmentActivity() {
                     // The chart keeps its last drawing, which belongs to another distance, until it has a profile
                     showChart = showChart && elevationUiState.elevation != null,
                     showChartFab = elevationUiState.elevation != null && !showChart,
+                    showMyLocationFab = mainUiState.isMyLocationButtonVisible,
+                    showUndoFab = isUndoAvailable,
                     distancesToLoad = mainUiState.selectFromDistancesLoaded,
                     addressSuggestions = addressUiState.multipleAddressesFound,
                     isMyLocationEnabled = mainUiState.distanceMode == DistanceMode.FROM_CURRENT_POINT
@@ -277,6 +281,9 @@ class MainActivity : FragmentActivity() {
                     },
                     onMyLocationClick = {
                         mainViewModel.onMyLocationButtonClick()
+                    },
+                    onUndoClick = {
+                        mainViewModel.onUndoClick()
                     },
                     onShowChartClick = {
                         showChart = true

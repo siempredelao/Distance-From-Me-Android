@@ -68,6 +68,18 @@ class ActivityKonsistTest {
     }
 
     @Test
+    fun `no screen keeps a light system bar in dark mode`() {
+        val lightBars = Konsist.scopeFromProduction()
+            .files
+            .filter { "SystemBarStyle.light(" in it.text }
+            .map { it.name }
+
+        // Every screen follows dark mode, so a bar fixed to light would put dark icons on a dark screen. The map
+        // keeps its bars dark, over the satellite imagery; the other screens use dark (over the green top bar) or auto.
+        assertEquals(emptyList<String>(), lightBars)
+    }
+
+    @Test
     fun `the app is launched under its released component name`() {
         val launchers = manifestElements("activity", "activity-alias")
             .filter { it.hasLauncherCategory }

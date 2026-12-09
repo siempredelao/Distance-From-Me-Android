@@ -1,0 +1,7 @@
+- Ara en polonès, grec i romanès
+- Un tema fosc que segueix el del teu telèfon
+- A Android 13 i posteriors, tria l'idioma de l'aplicació a la configuració del telèfon
+- Un botó Desfés treu l'últim punt d'una distància
+- Un perfil d'elevació més clar
+- Funciona millor amb TalkBack
+- Moltes correccions que fan l'aplicació més fiable

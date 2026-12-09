@@ -23,9 +23,11 @@ import okhttp3.OkHttpClient
 import org.koin.core.qualifier.Qualifier
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The [OkHttpClient] for the Google Maps web services. Its [GoogleApiKeyInterceptor] adds the API key to each request.
+ * A request that times out fails with an [java.io.IOException], like any other network failure.
  */
 val GOOGLE_API_CLIENT: Qualifier = named("GoogleApiClient")
 
@@ -35,6 +37,14 @@ val geocodingModule = module {
     single(GOOGLE_API_CLIENT) {
         OkHttpClient.Builder()
             .addInterceptor(GoogleApiKeyInterceptor(get()))
+            .connectTimeout(CONNECT_TIMEOUT)
+            .readTimeout(READ_TIMEOUT)
+            // On a slow network every read can arrive in time while the whole request never ends
+            .callTimeout(CALL_TIMEOUT)
             .build()
     }
 }
+
+private val CONNECT_TIMEOUT = 10.seconds
+private val READ_TIMEOUT = 10.seconds
+private val CALL_TIMEOUT = 15.seconds

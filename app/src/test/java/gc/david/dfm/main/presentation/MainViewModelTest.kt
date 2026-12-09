@@ -58,6 +58,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -175,6 +176,15 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `onStart hides the load menu item when the stored distances can't be read`() = runTest {
+        whenever(getDistancesUseCase()).thenReturn(flow { throw IllegalStateException("Room cannot open the database") })
+
+        viewModel.onStart()
+
+        assertFalse(viewModel.uiState.value.sideNavigationState.showLoadMenuItem)
+    }
+
+    @Test
     fun `onStart reads stored distances only once`() {
         viewModel.onStart()
         viewModel.onStart()
@@ -206,6 +216,17 @@ class MainViewModelTest {
 
         assertTrue(viewModel.uiState.value.showConnectionIssue)
         assertTrue(viewModel.uiState.value.sideNavigationState.showDebugOptions)
+    }
+
+    @Test
+    fun `onStart shows the connection issue only once when the screen is recreated`() {
+        whenever(connectionManager.isOnline()).thenReturn(false)
+        viewModel.onStart()
+        viewModel.onConnectionIssueShown()
+
+        viewModel.onStart()
+
+        assertFalse(viewModel.uiState.value.showConnectionIssue)
     }
 
     @Test
@@ -382,6 +403,40 @@ class MainViewModelTest {
 
         assertEquals(DistanceMode.FROM_ANY_POINT, distanceModeRepository.getDistanceMode())
         assertEquals(emptyList<Coordinates>(), storedPath)
+    }
+
+    @Test
+    fun `hides the my location button without location access`() {
+
+        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+    }
+
+    @Test
+    fun `hides the my location button until the first location arrives`() = runTest {
+
+        givenLocationTracked()
+
+        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+    }
+
+    @Test
+    fun `shows the my location button once a location arrives`() = runTest {
+        givenLocationTracked()
+
+        locations.emit(LONDON)
+
+        assertTrue(viewModel.uiState.value.isMyLocationButtonVisible)
+    }
+
+    @Test
+    fun `hides the my location button when location access is revoked`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        whenever(permissionChecker.isLocationPermissionGranted()).thenReturn(false)
+
+        viewModel.onLocationPermissionChanged()
+
+        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
     }
 
     @Test
@@ -566,7 +621,8 @@ class MainViewModelTest {
         assertTrue(viewModel.uiState.value.mapState.clearMap)
         assertTrue(viewModel.uiState.value.mapState.markers.isEmpty())
         assertTrue(viewModel.uiState.value.mapState.polylines.isEmpty())
-        assertFalse(viewModel.uiState.value.showChart)
+        // An empty profile is what hides the chart
+        assertEquals(emptyList<Coordinates>(), viewModel.uiState.value.triggerElevationUpdate)
     }
 
     @Test
@@ -604,6 +660,158 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `undo is unavailable without points`() {
+
+        assertFalse(viewModel.isUndoAvailable.value)
+    }
+
+    @Test
+    fun `undo removes the last tapped point`() {
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapClick(POINT_B)
+
+        viewModel.onUndoClick()
+
+        assertEquals(listOf(POINT_A), storedPath)
+        assertEquals(1, markers.size)
+        assertTrue(viewModel.isUndoAvailable.value)
+    }
+
+    @Test
+    fun `undo after a long press reopens the path without its distance`() {
+        givenDistanceDrawn()
+
+        viewModel.onUndoClick()
+
+        assertEquals(listOf(POINT_A), storedPath)
+        assertEquals(emptyList<Coordinates>(), drawnPath)
+        assertEquals(listOf(MarkerData.InfoWindow.None), markers.map(MarkerData::infoWindow))
+        assertEquals(emptyList<Coordinates>(), viewModel.uiState.value.triggerElevationUpdate)
+    }
+
+    @Test
+    fun `a tap after undo adds to the reopened path`() {
+        givenDistanceDrawn()
+        viewModel.onUndoClick()
+
+        viewModel.onMapClick(POINT_C)
+
+        assertEquals(listOf(POINT_A, POINT_C), storedPath)
+    }
+
+    @Test
+    fun `a long press after undo finishes the reopened path`() {
+        givenDistanceDrawn()
+        viewModel.onUndoClick()
+
+        viewModel.onMapLongClick(POINT_C)
+
+        assertEquals(listOf(POINT_A, POINT_C), drawnPath)
+    }
+
+    @Test
+    fun `undoing the last point clears the map in any position mode`() {
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onMapClick(POINT_A)
+
+        viewModel.onUndoClick()
+
+        assertEquals(emptyList<Coordinates>(), storedPath)
+        assertEquals(0, markers.size)
+        assertFalse(viewModel.isUndoAvailable.value)
+    }
+
+    @Test
+    fun `undo removes a searched starting point in any position mode`() {
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onPositionByNameResolved(POINT_A)
+
+        viewModel.onUndoClick()
+
+        assertEquals(emptyList<Coordinates>(), storedPath)
+    }
+
+    @Test
+    fun `undo keeps the location as the start in current position mode`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapClick(POINT_B)
+
+        viewModel.onUndoClick()
+
+        assertEquals(listOf(LONDON, POINT_A), storedPath)
+        assertEquals(2, markers.size)
+    }
+
+    @Test
+    fun `undoing the only point after a long press clears the map in current position mode`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        viewModel.onMapLongClick(POINT_A)
+
+        viewModel.onUndoClick()
+
+        assertEquals(emptyList<Coordinates>(), storedPath)
+        assertEquals(0, markers.size)
+        assertEquals(emptyList<Coordinates>(), drawnPath)
+        assertFalse(viewModel.isUndoAvailable.value)
+    }
+
+    @Test
+    fun `undoing a searched place clears the map in current position mode`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        viewModel.onPositionByNameResolved(POINT_A)
+
+        viewModel.onUndoClick()
+
+        assertEquals(emptyList<Coordinates>(), storedPath)
+    }
+
+    @Test
+    fun `undo treats every point of a loaded distance as the user's`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        viewModel.onMapLongClick(POINT_C)
+        val positions = listOf(Position(0.0, 0.0), Position(0.0, 1.0))
+        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
+        viewModel.onDistanceToShowSelected(1L, "Home")
+
+        viewModel.onUndoClick()
+
+        assertEquals(listOf(POINT_A), storedPath)
+        assertEquals(emptyList<Coordinates>(), drawnPath)
+    }
+
+    @Test
+    fun `undo on a loaded distance leaves the stored distance whole`() = runTest {
+        val positions = listOf(Position(0.0, 0.0), Position(0.0, 1.0))
+        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
+        viewModel.onDistanceToShowSelected(1L, "Home")
+        viewModel.onUndoClick()
+
+        viewModel.onDistanceToShowSelected(1L, "Home")
+
+        assertEquals(listOf(POINT_A, POINT_B), drawnPath)
+    }
+
+    @Test
+    fun `hints follow the path back after undo`() {
+        // A search and a second tap leave the earlier hints for later
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onPositionByNameResolved(POINT_A)
+        viewModel.onMapClick(POINT_B)
+
+        viewModel.onUndoClick()
+        assertEquals(MapHint.ADD_OR_FINISH, viewModel.hint.value)
+
+        viewModel.onUndoClick()
+        assertEquals(MapHint.START_ANYWHERE, viewModel.hint.value)
+    }
+
+    @Test
     fun `onDistancesLoadedHandled clears selected distance list`() {
         viewModel.onDistancesLoadedHandled()
 
@@ -629,13 +837,6 @@ class MainViewModelTest {
         viewModel.onMapClearHandled()
 
         assertFalse(viewModel.uiState.value.mapState.clearMap)
-    }
-
-    @Test
-    fun `onShowChartHandled hides chart`() {
-        viewModel.onShowChartHandled()
-
-        assertFalse(viewModel.uiState.value.showChart)
     }
 
     @Test

@@ -65,16 +65,15 @@ class AddressViewModel(
             val result = getAddressCoordinatesByNameUseCase(locationName)
             _uiState.update { current ->
                 when (result) {
-                    is GeocodingResult.Found if result.addresses.size == 1 ->
-                        current.copy(
-                            isLoading = false,
-                            addressFound = result.addresses.first().toUiModel(),
-                        )
-                    is GeocodingResult.Found ->
-                        current.copy(
-                            isLoading = false,
-                            multipleAddressesFound = result.addresses.map(Address::toUiModel).toImmutableList(),
-                        )
+                    is GeocodingResult.Found -> {
+                        // Google can return the same place twice, and the suggestions list needs unique rows
+                        val addresses = result.addresses.map(Address::toUiModel).distinct()
+                        if (addresses.size == 1) {
+                            current.copy(isLoading = false, addressFound = addresses.single())
+                        } else {
+                            current.copy(isLoading = false, multipleAddressesFound = addresses.toImmutableList())
+                        }
+                    }
                     GeocodingResult.NoResults ->
                         current.copy(
                             isLoading = false,

@@ -1,0 +1,7 @@
+- Agora em polaco, grego e romeno
+- Um tema escuro que segue o do seu telemóvel
+- No Android 13 e posterior, escolha o idioma da aplicação nas definições do telemóvel
+- Um botão Desfazer remove o último ponto de uma distância
+- Um perfil de elevação mais claro
+- Funciona melhor com o TalkBack
+- Muitas correções que tornam a aplicação mais fiável

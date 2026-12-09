@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="settings_title">Ρυθμίσεις</string>
+    <string name="toast_distances_deleted">Οι αποστάσεις διαγράφηκαν</string>
+    <string name="category_centre_title">Μέτρηση απόστασης</string>
+    <string name="dialog_centre_map_title">Κεντράρισμα χάρτη</string>
+    <string name="preference_centre_map_title">Κεντράρισμα χάρτη</string>
+    <string name="preference_centre_map_summary">Πού στρέφεται ο χάρτης κατά τη μέτρηση απόστασης</string>
+    <string name="animation_destination_item">Κεντράρισμα στον προορισμό</string>
+    <string name="animation_center_item">Κεντράρισμα στη μέση</string>
+    <string name="no_animation_item">Χωρίς κίνηση</string>
+    <string name="preference_show_elevation_title">Εμφάνιση προφίλ υψομέτρου</string>
+    <string name="preference_show_elevation_summary">Υπολογίζει το προφίλ υψομέτρου. Αυτό μπορεί να διαρκέσει λίγο, ανάλογα με το δίκτυό σας.</string>
+    <string name="category_db_title">Αποθηκευμένες αποστάσεις</string>
+    <string name="preference_delete_distances_title">Διαγραφή αποστάσεων</string>
+    <string name="preference_delete_distances_summary">Πατήστε για να διαγράψετε όλες τις αποθηκευμένες αποστάσεις</string>
+    <string name="category_unit_title">Μονάδα μέτρησης</string>
+    <string name="preference_unit_summary">Επιλέξτε μονάδα μέτρησης. Από προεπιλογή ορίζεται σύμφωνα με τη γλώσσα της συσκευής σας.</string>
+    <string name="preference_unit_title">Επιλέξτε προτιμώμενη μονάδα</string>
+    <string name="preference_unit_dialog_title">Επιλέξτε μονάδα</string>
+    <string name="preference_unit_entry_EU">μέτρα, χιλιόμετρα</string>
+    <string name="preference_unit_entry_US">μίλια, γιάρδες, πόδια</string>
+</resources>

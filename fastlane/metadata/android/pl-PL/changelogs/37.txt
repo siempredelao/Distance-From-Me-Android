@@ -1,0 +1,7 @@
+- Teraz po polsku, grecku i rumuńsku
+- Ciemny motyw zgodny z motywem telefonu
+- Na Androidzie 13 i nowszym wybierz język aplikacji w ustawieniach telefonu
+- Przycisk Cofnij usuwa ostatni punkt odległości
+- Czytelniejszy profil wysokości
+- Lepsza współpraca z TalkBack
+- Wiele poprawek, które zwiększają niezawodność aplikacji

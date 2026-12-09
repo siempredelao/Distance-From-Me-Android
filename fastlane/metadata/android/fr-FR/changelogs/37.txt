@@ -1,0 +1,7 @@
+- Désormais en polonais, grec et roumain
+- Un thème sombre qui suit celui de votre téléphone
+- Sur Android 13 et versions ultérieures, choisissez la langue de l'application dans les paramètres du téléphone
+- Un bouton Annuler retire le dernier point d'une distance
+- Un profil d'élévation plus clair
+- Fonctionne mieux avec TalkBack
+- De nombreuses corrections pour une application plus fiable

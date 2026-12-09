@@ -16,12 +16,13 @@
 
 package gc.david.dfm.designsystem
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-// TODO: Migrate to Material 3 Design System (Material You dynamic colors, updated typography, modern components)
-private val DfmColorScheme = lightColorScheme(
+private val DfmLightColorScheme = lightColorScheme(
     primary = DfmGreen,
     onPrimary = DfmOnPrimary,
     primaryContainer = DfmGreenLight,
@@ -33,10 +34,26 @@ private val DfmColorScheme = lightColorScheme(
     onSurface = DfmOnSurface,
 )
 
+// The brand green stays the primary colour, so the green top bars look the same in both modes; no dynamic colour
+private val DfmDarkColorScheme = darkColorScheme(
+    primary = DfmGreen,
+    onPrimary = DfmOnPrimary,
+    primaryContainer = DfmGreenDark,
+    onPrimaryContainer = DfmGreenLight,
+    secondary = DfmAccent,
+    background = DfmBackgroundDark,
+    onBackground = DfmOnBackgroundDark,
+    surface = DfmSurfaceDark,
+    onSurface = DfmOnSurfaceDark,
+)
+
 @Composable
-fun DfmTheme(content: @Composable () -> Unit) {
+fun DfmTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
     MaterialTheme(
-        colorScheme = DfmColorScheme,
+        colorScheme = if (darkTheme) DfmDarkColorScheme else DfmLightColorScheme,
         typography = DfmTypography,
         content = content,
     )

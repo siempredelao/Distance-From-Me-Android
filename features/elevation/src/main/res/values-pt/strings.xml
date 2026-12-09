@@ -2,4 +2,5 @@
 <resources>
     <string name="elevation_chart_title">Perfil de elevação (%s)</string>
     <string name="elevation_chart_close">Fechar perfil de elevação</string>
+    <string name="elevation_chart_description">Elevação de %1$s a %2$s %3$s</string>
 </resources>

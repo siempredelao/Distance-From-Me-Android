@@ -21,6 +21,7 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
@@ -43,6 +44,10 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             compilerOptions.jvmTarget.set(JVM_TARGET)
         }
         tasks.withType<Test>().configureEach { useJUnitPlatform() }
+        dependencies {
+            // Gradle 9 no longer loads the JUnit Platform launcher itself
+            "testRuntimeOnly"(libs.library("junit-platform-launcher"))
+        }
         tasks.register("testDebugUnitTest") {
             group = "verification"
             description = "Runs the unit tests, like testDebugUnitTest in the Android modules."

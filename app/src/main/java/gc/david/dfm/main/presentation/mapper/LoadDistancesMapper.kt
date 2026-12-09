@@ -25,6 +25,7 @@ import kotlinx.collections.immutable.toImmutableList
 import java.text.DateFormat
 import java.util.Locale
 
+/** Open only so that the screenshots build can override [map] to leave the rate prompt out. */
 open class LoadDistancesMapper(private val resourceProvider: ResourceProvider) {
 
     open fun map(storedDistances: StoredDistances): ImmutableList<DistanceSelectionUiModel> {

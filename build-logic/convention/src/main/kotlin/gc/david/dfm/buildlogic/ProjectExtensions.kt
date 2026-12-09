@@ -23,13 +23,11 @@ import org.gradle.api.artifacts.MinimalExternalModuleDependency
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.Provider
-import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
-internal val JAVA_VERSION = JavaVersion.VERSION_11
-internal val JVM_TARGET = JvmTarget.JVM_11
+internal val JAVA_VERSION = JavaVersion.VERSION_17
+internal val JVM_TARGET = JvmTarget.JVM_17
 
 internal val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -43,19 +41,19 @@ internal fun VersionCatalog.library(alias: String): Provider<MinimalExternalModu
  * The `android` extension of an application or library module. The Android convention plugin
  * has to come first in the module's `plugins` block.
  */
-internal val Project.android: CommonExtension<*, *, *, *, *, *>
-    get() = extensions.findByName("android") as? CommonExtension<*, *, *, *, *, *>
+internal val Project.android: CommonExtension
+    get() = extensions.findByName("android") as? CommonExtension
         ?: error("$path: apply dfm.android.application or dfm.android.library before $name's other dfm plugins")
 
-/** SDK levels, Java and Kotlin targets shared by every Android module. */
-internal fun Project.configureKotlinAndroid(extension: CommonExtension<*, *, *, *, *, *>) {
+/**
+ * SDK levels and the Java version shared by every Android module. AGP's built-in Kotlin takes
+ * its JVM target from `targetCompatibility`.
+ */
+internal fun Project.configureKotlinAndroid(extension: CommonExtension) {
     extension.apply {
         compileSdk = libs.version("compileSdk").toInt()
         defaultConfig.minSdk = libs.version("minSdk").toInt()
         compileOptions.sourceCompatibility = JAVA_VERSION
         compileOptions.targetCompatibility = JAVA_VERSION
-    }
-    extensions.configure<KotlinAndroidProjectExtension> {
-        compilerOptions.jvmTarget.set(JVM_TARGET)
     }
 }

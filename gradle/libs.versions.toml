@@ -1,12 +1,12 @@
 [versions]
 # SDK versions
 minSdk = "24"
-targetSdk = "36"
-compileSdk = "36"
+targetSdk = "37"
+compileSdk = "37"
 
 # App version
-appVersionCode = "36"
-appVersionName = "4.1.0"
+appVersionCode = "37"
+appVersionName = "4.2.0"
 
 # Library versions
 activityKtx = "1.12.4"
@@ -19,19 +19,18 @@ coroutinesTest = "1.10.2"
 crashlytics = "19.4.4"
 crashlyticsPlugin = "3.0.3"
 googleServices = "4.4.4"
-gradle = "8.13.2"
-graphview = "4.2.2"
+gradle = "9.3.3"
 junit5 = "5.11.4"
 koin = "4.1.0"
 konsist = "0.17.3"
-kotlin = "2.3.10"
-ksp = "2.3.6"
+kotlin = "2.4.21"
+ksp = "2.3.14"
 kotlinxCollectionsImmutable = "0.3.8"
 kotlinxSerialization = "1.11.0"
 leakCanary = "2.14"
 lifecycle = "2.10.0"
 lottie = "6.7.1"
-mapsCompose = "6.2.0"
+mapsCompose = "9.0.1"
 materialComponents = "1.13.0"
 mockito = "5.22.0"
 mockitoKotlin = "6.2.3"
@@ -63,8 +62,7 @@ compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview"
 coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 # For plain Kotlin JVM modules, which can't use the Android artifact
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
-crashlytics = { module = "com.google.firebase:firebase-crashlytics-ktx", version.ref = "crashlytics" }
-graphview = { module = "com.jjoe64:graphview", version.ref = "graphview" }
+crashlytics = { module = "com.google.firebase:firebase-crashlytics", version.ref = "crashlytics" }
 koin = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
@@ -91,6 +89,8 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit5" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit5" }
 junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit5" }
+# No version: the Jupiter artifacts bring junit-bom, which picks the launcher that matches them
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 mockito = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 mockito-kotlin = { module = "org.mockito.kotlin:mockito-kotlin", version.ref = "mockitoKotlin" }
@@ -104,7 +104,6 @@ android-application = { id = "com.android.application", version.ref = "gradle" }
 android-library = { id = "com.android.library", version.ref = "gradle" }
 crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlyticsPlugin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
-jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

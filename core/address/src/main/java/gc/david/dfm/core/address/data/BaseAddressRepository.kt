@@ -20,6 +20,7 @@ import gc.david.dfm.core.address.data.mapper.AddressCollectionEntityDataMapper
 import gc.david.dfm.core.address.domain.AddressRepository
 import gc.david.dfm.core.address.domain.model.GeocodingResult
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
+import timber.log.Timber
 
 class BaseAddressRepository(
     private val remoteDataSource: AddressRemoteDataSource,
@@ -27,8 +28,19 @@ class BaseAddressRepository(
 ) : AddressRepository {
 
     override suspend fun getNameByCoordinates(coordinates: Coordinates): GeocodingResult =
-        mapper.transform(remoteDataSource.getNameByCoordinates(coordinates))
+        mapper.transform(remoteDataSource.getNameByCoordinates(coordinates)).alsoReportRejection()
 
     override suspend fun getCoordinatesByName(name: String): GeocodingResult =
-        mapper.transform(remoteDataSource.getCoordinatesByName(name))
+        mapper.transform(remoteDataSource.getCoordinatesByName(name)).alsoReportRejection()
+
+    private fun GeocodingResult.alsoReportRejection(): GeocodingResult = also {
+        if (this is GeocodingResult.Rejected) {
+            Timber.tag(TAG).e(GeocodingRejectedException(error))
+        }
+    }
+
+    private companion object {
+
+        const val TAG = "AddressRepository"
+    }
 }

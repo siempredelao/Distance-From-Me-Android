@@ -15,11 +15,12 @@
 
 # Uploads the Play Store listing, its texts and pictures, in every language.
 # THE LISTING IS LIVE: what it uploads goes to review for all users, whatever
-# the track. Run it once the version it describes is in production.
+# the track, and is published once approved. Play doesn't let this app keep it
+# as a draft through the API: to hold it back, edit it in Play Console instead.
 #
-#   scripts/upload_store_listing.sh
-#   scripts/upload_store_listing.sh --skip-images
-#   scripts/upload_store_listing.sh --validate-only
+#   scripts/upload_store_listing.sh --track beta
+#   scripts/upload_store_listing.sh --track beta --skip-images
+#   scripts/upload_store_listing.sh --track beta --validate-only
 #   scripts/upload_store_listing.sh --stage-only /tmp/listing
 #
 # --skip-images     uploads only the texts.
@@ -159,7 +160,7 @@ trap 'rm -rf "$stage"' EXIT
 stage_listing "$stage"
 
 if [[ "$validate_only" == false ]]; then
-  echo "This changes the live listing of $package_name in every language."
+  echo "This sends the listing of $package_name in every language for review, and it is published once approved."
   confirm_upload
 fi
 
@@ -169,7 +170,9 @@ if [[ "$skip_images" == true ]]; then
 fi
 
 # Skipping the changelogs is what keeps the release's notes: supply would send
-# empty ones.
+# empty ones. When Play refuses a commit over changes_not_sent_for_review, supply
+# commits again with the other value, which would leave the listing as a draft
+# without saying so: with the rescue off, Play's answer is shown instead.
 fastlane supply \
   --package_name "$package_name" \
   --json_key "$PLAY_JSON_KEY" \
@@ -179,5 +182,6 @@ fastlane supply \
   --skip_upload_apk \
   --skip_upload_aab \
   --skip_upload_changelogs \
+  --rescue_changes_not_sent_for_review false \
   "${image_arguments[@]}" \
   --validate_only "$validate_only"

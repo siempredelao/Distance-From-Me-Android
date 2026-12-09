@@ -1,0 +1,7 @@
+- Ahora en polaco, griego y rumano
+- Un tema oscuro que sigue al de tu teléfono
+- En Android 13 y posteriores, elige el idioma de la app en la configuración del teléfono
+- Un botón Deshacer quita el último punto de una distancia
+- Un perfil de elevación más claro
+- Funciona mejor con TalkBack
+- Muchas correcciones que hacen la app más confiable

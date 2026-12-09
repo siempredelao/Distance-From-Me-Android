@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <string name="settings_title">Einstellungen</string>
     <string name="toast_distances_deleted">Entfernungen gelöschten</string>
     <string name="category_centre_title">Entfernung Maßnahme</string>
     <string name="dialog_centre_map_title">Karte zentrieren</string>

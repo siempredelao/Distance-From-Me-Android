@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="faq_title">Ajutor și feedback</string>
+    <string name="faq_navigate_back">Înapoi</string>
+    <string name="faq_state_expanded">Extins</string>
+    <string name="faq_state_collapsed">Restrâns</string>
+    <string name="faq_question_distance">Cum pot obține o distanță?</string>
+    <string name="faq_answer_distance">Din poziția ta actuală, trebuie doar să ții apăsat pe hartă! Din orice altă poziție, atinge mai întâi punctul de pornire :)</string>
+    <string name="faq_question_distance_current_position">Cum pot obține distanța de la poziția mea actuală până la orice punct de pe hartă?</string>
+    <string name="faq_answer_distance_current_position">În bara laterală, selectează \"Poziția actuală\" și apoi ține apăsat pe locul dorit de pe hartă.</string>
+    <string name="faq_question_distance_any_position">Cum pot obține distanța de la orice poziție la o altă poziție de pe hartă?</string>
+    <string name="faq_answer_distance_any_position">În bara laterală, selectează \"Orice poziție\", atinge punctul de pornire pe hartă și apoi ține apăsat pe locul dorit.</string>
+    <string name="faq_question_permission_current_position">Trebuie să acord permisiunea \"Locație\" pentru a obține distanțe de la punctul actual?</string>
+    <string name="faq_answer_permission_current_position">Da.</string>
+    <string name="faq_question_permission_any_position">Trebuie să acord permisiunea \"Locație\" pentru a obține distanțe de la orice punct?</string>
+    <string name="faq_answer_permission_any_position">Nu.</string>
+    <string name="faq_question_multiple_points">Cum pot crea o distanță cu mai multe puncte?</string>
+    <string name="faq_answer_multiple_points">Atinge o dată punctele dorite și ține apăsat pe ultimul.</string>
+    <string name="faq_question_reset_map">Cum pot reseta starea hărții?</string>
+    <string name="faq_answer_reset_map">Selectează orice mod de poziție în bara laterală.</string>
+    <string name="faq_question_gps_accuracy">De ce poziția mea GPS nu este precisă?</string>
+    <string name="faq_answer_gps_accuracy">Această problemă ar putea avea legătură cu senzorul GPS al dispozitivului tău.</string>
+</resources>

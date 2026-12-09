@@ -28,10 +28,10 @@ data class MainUiState(
     val errorMessage: String? = null,
     val selectFromDistancesLoaded: ImmutableList<DistanceSelectionUiModel>? = null,
     val searchAddress: String? = null,
-    val showChart: Boolean = false,
     val showLocationPermissionSnackbar: Boolean = false,
     val requestLocationPermission: Boolean = false,
     val isLocationPermissionGranted: Boolean = false,
+    val isMyLocationButtonVisible: Boolean = false,
     val openShowInfo: Boolean = false,
     val triggerElevationUpdate: List<Coordinates>? = null,
 )

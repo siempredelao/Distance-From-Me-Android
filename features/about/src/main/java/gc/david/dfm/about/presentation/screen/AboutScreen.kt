@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -52,10 +54,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import gc.david.dfm.about.R
+import gc.david.dfm.designsystem.ContentMaxWidth
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
 import gc.david.dfm.designsystem.plus
@@ -94,6 +99,8 @@ fun AboutScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .wrapContentWidth()
+                .widthIn(max = ContentMaxWidth)
                 .consumeWindowInsets(innerPadding),
             contentPadding = innerPadding + PaddingValues(Spacing.m),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -200,6 +207,7 @@ private fun InfoCard(title: String, text: String, onClick: (() -> Unit)? = null)
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             text = text,
@@ -223,6 +231,7 @@ private fun LinksCard(
             text = stringResource(R.string.links_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { heading() },
         )
 
         LinkAction(
@@ -268,7 +277,7 @@ private fun LinkAction(
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun AboutScreenPreview() {
     DfmTheme {

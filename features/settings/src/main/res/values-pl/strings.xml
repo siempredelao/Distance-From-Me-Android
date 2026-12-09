@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<resources>
+    <string name="settings_title">Ustawienia</string>
+    <string name="toast_distances_deleted">Odległości usunięte</string>
+    <string name="category_centre_title">Pomiar odległości</string>
+    <string name="dialog_centre_map_title">Wyśrodkuj mapę</string>
+    <string name="preference_centre_map_title">Wyśrodkuj mapę</string>
+    <string name="preference_centre_map_summary">Gdzie skierować mapę podczas pomiaru odległości</string>
+    <string name="animation_destination_item">Wyśrodkuj na celu</string>
+    <string name="animation_center_item">Wyśrodkuj pośrodku</string>
+    <string name="no_animation_item">Bez animacji</string>
+    <string name="preference_show_elevation_title">Pokaż profil wysokości</string>
+    <string name="preference_show_elevation_summary">Oblicza profil wysokości. Może to chwilę potrwać, zależnie od Twojej sieci.</string>
+    <string name="category_db_title">Zapisane odległości</string>
+    <string name="preference_delete_distances_title">Usuń odległości</string>
+    <string name="preference_delete_distances_summary">Dotknij, aby usunąć wszystkie zapisane odległości</string>
+    <string name="category_unit_title">Jednostka miary</string>
+    <string name="preference_unit_summary">Wybierz jednostkę miary. Domyślnie jest ustawiana według języka urządzenia.</string>
+    <string name="preference_unit_title">Wybierz preferowaną jednostkę</string>
+    <string name="preference_unit_dialog_title">Wybierz jednostkę</string>
+    <string name="preference_unit_entry_EU">metry, kilometry</string>
+    <string name="preference_unit_entry_US">mile, jardy, stopy</string>
+</resources>
