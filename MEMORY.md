@@ -20,16 +20,17 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
-- [Next release notes](next-release-notes.md) — version 37 is the first with pl/el/ro: screenshots for all 10 languages, notes in 14 locales, new listings to upload
+- [Next release notes](next-release-notes.md) — 4.2.0 (code 37) released: tagged, merged, GitHub release done; listing upload and production promotion are the user's; take screenshots on the API 36 emulator
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
 - [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
 - [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
-- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 committed (24beb3ae); final verification done, dark search field fixed (7ee98aa2); plan complete
+- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 committed (24beb3ae); final verification done, dark search field fixed (7ee98aa2); plan complete; release 4.2.0 done: tagged, merged into master, pushed; listing upload and production promotion are the user's
 - [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
 - [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
+- [Future plan ideas](future-plan-ideas.md) — swap the Undo and chart FABs; new contact email in the privacy policy; geocoding language parameter; not started
 ```
 
 ## check-long-device-runs.md
@@ -48,7 +49,7 @@ metadata:
 - Emulator script lessons (2026-12-08):
   - the Bash tool runs zsh: `set -- $var` doesn't split words, so put loops with word splitting in a `bash` script
   - Google Maps marker nodes keep stale bounds after the camera moves: tap the label ~60 px above the red pin found in a screenshot (`final/pin.sh`)
-  - Gboard autocorrects injected text when the app locale adds a language (EN·PL): turn off Gboard's Auto-correction before searching canned queries
+  - Gboard changes injected text even with Auto-correction off: with the app in Portuguese it typed "Auditório" for "Auditorio" and stopped the store screenshots (2026-12-08; before that "Las Puntilla" for "La Puntilla" in German). Fix: `adb shell ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME` before scripted typing (Android falls back to the voice keyboard, which types the text as it is), then `ime enable` + `ime set` the same id afterwards, in a trap (`scratchpad/release/shots.sh`)
   - `cmd locale set-app-locales gc.david.dfm --locales pl-PL` sets the per-app language; `pm clear` may reset it, so set it after clearing
 
 **Why:** on 2026-12-08 the emulator exited at launch (disk 99% full) and step 15's capture waited on `adb wait-for-device` for well over 10 minutes. I only answered "still running", and the user had to ask why it was taking so long.
@@ -126,13 +127,14 @@ metadata:
 ```markdown
 ---
 name: develop-recreated-after-release
-description: "After a release is merged into master, the user deletes develop on origin and creates it again locally from master; that's intended, not a problem to report"
+description: "After a release is merged into master, develop is brought back to its merge commit (the user did it by hand for 4.1.0; since 4.2.0 Claude does it in Phase 2); that's intended, not a problem to report"
 metadata:
   type: project
 ---
 
 - 2026-11-27, after 4.1.0 was merged: the user deleted `develop` on origin and checked it out again from `master` locally ("I did it myself").
 - So right after a release, `origin/develop` may not exist and local `develop` starts at the merge commit. Don't flag it.
+- 2026-12-09: the user asked for this to be part of RELEASING Phase 2 (step 4: `git merge --ff-only master` on develop, push it) and for step 5: Claude asks whether to create a GitHub release (previous `v*` tag to this one) and, if yes, creates it with `gh release create`; Claude also does the develop part itself after the master push
 - `upload_release.sh` fetches `origin develop`, and RELEASING Phase 1 step 10 pushes it: the next release recreates it with that push.
 
 **Why:** the user's own branch routine; I flagged it as unexpected once.
@@ -206,6 +208,30 @@ metadata:
 
 **Why:** a long, multi-session plan, and the user decides each commit ([[commit-only-what-is-asked]], [[one-plan-step-at-a-time]]).
 **How to apply:** read the plan file first and continue from the next open step.
+```
+
+## future-plan-ideas.md
+
+```markdown
+---
+name: future-plan-ideas
+description: Changes the user asked to put into a future plan, not started yet
+metadata:
+  type: project
+---
+
+Ideas the user wants in a future plan (not approved as steps yet):
+
+- Swap the positions of the Undo and elevation chart (show chart) FABs
+  - Now, top to bottom in the column at the bottom right of `MainScreen.kt`: Undo, chart, my location
+  - Asked 2026-12-09, after 4.2.0 went to open testing
+  - The store screenshots show these FABs, so changing it means retaking the phone and tablet sets in the next release
+- Change the contact email in `PRIVACY_POLICY.md` (line 96) from davidaguiargonzalez@gmail.com to davidaguiargonzalez+distancefromme@gmail.com
+  - Asked 2026-12-09; the policy is also linked from the Play listing, so check whether the listing or the app show the old address too
+- Geocoding sends no `language` parameter (found during the 4.2.0 work)
+
+**Why:** the user raises ideas while a release is going out and wants them kept for the next plan.
+**How to apply:** when the user asks for a new plan, offer these as candidate steps; don't start one unasked. See [[next-release-notes]] for the screenshot side (take them on the API 36 AVD).
 ```
 
 ## jvm-or-android-module.md
@@ -670,21 +696,37 @@ Keep memory files scannable: group progress under headings and use unordered lis
 ```markdown
 ---
 name: next-release-notes
-description: "What the next release (version code 37) needs beyond RELEASING.md: the first one with Polish, Greek and Romanian, and a changed map screen"
+description: "Release 4.2.0 (version code 37, the first with Polish, Greek and Romanian): what was done, what is still the user's, and the screenshot lesson (use the API 36 emulator)"
 metadata:
   node_type: memory
   type: project
-  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
-  modified: 2026-12-01T07:44:16.998Z
+  originSessionId: 751e8db2-0c33-489b-b929-5aac6a1c933b
+  modified: 2026-12-09T09:40:22.205Z
 ---
 
-- The first release with pl/el/ro (wired in c3b59c7c on 2026-12-01, not released yet).
-- Screenshots (RELEASING step 9): retake all 10 languages on all 3 devices. The map screen changed (Undo and My location buttons), and pl/el/ro have no pictures at all: leftovers step 25 was deferred to this release (user, 2026-12-01).
-- Release notes (RELEASING step 6): 14 locales; pl-PL, el-GR and ro start with 37.txt (`FIRST_NOTES_VERSION_CODE` in `StoreListingKonsistTest`).
-- Listing: the new pl-PL, el-GR and ro listings and the shorter "Available in 10 languages…" line are only in the repo. The user uploads them (`upload_store_listing.sh`); without pl/el/ro screenshots, only with `--skip-images`. `--validate-only` was never run for them.
-- `whats_new_message` exists in pl/el/ro too: rewrite it in all 10 languages.
+Release 4.2.0 (code 37), 2026-12-08 and 2026-12-09:
 
-Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]].
+- Phase 1 and phase 2 of RELEASING.md are done
+  - commits: f1bd6cf3 "Write the release notes of 4.2.0", 142dd098 "Version 37 (4.2.0) final"
+  - tag `v4.2.0` on 142dd098, merged into master (a23b58d8, `--no-ff`), pushed
+  - `develop` fast-forwarded to master and pushed; RELEASING Phase 2 now has steps 4 (develop to master) and 5 (ask, then create the GitHub release), commit 0c489522
+  - GitHub release "Version 4.2" written by hand (What's new / Fixes / Changes / Under the hood / Full changelog link), like 4.1.0
+  - `upload_release.sh --validate-only` passed (only the Ruby 3.2 and JKS keystore warnings); the user uploaded the bundle to open testing
+  - `upload_store_listing.sh --track beta --validate-only` passed (10 listings, 210 screenshots)
+- Still the user's, as far as is known
+  - run `scripts/upload_store_listing.sh --track beta` (new screenshots and the pl/el/ro listings)
+  - promote 4.2.0 to production in Play Console
+- The master merge is done in a temporary worktree, because the uncommitted MEMORY.md stops `git checkout master`
+
+Screenshot lesson (the 4.2.0 blocker):
+- Take store screenshots on `Pixel_4a_API_36`, not `Pixel_4a_API_37`
+  - API 37's Gboard 17.2 follows the app's per-app language ("PT • EN") and changes or drops injected keys in Portuguese ("Auditório", "Auditorio Alfredo Kr"), with or without the app's LocaleConfig
+  - API 36's Gboard 15.1 types the canned names as they are, in pt, de and pl
+  - tried and failed on API 37: disabling Gboard (the voice keyboard reports an IME shown, so the script's BACK closes the search), `hw.keyboard = yes`, clearing Gboard's data, hiding the keyboard first, and `KeyboardOptions(autoCorrectEnabled = false)`
+- 4.1.0's screenshots worked because they were taken on API 36, before the API 37 AVD existed (2026-11-29)
+- A full run is 30 sets (10 languages × phone, tablet-7, tablet-10), about 3 hours in the background
+
+Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]], [[check-long-device-runs]], [[develop-recreated-after-release]], [[future-plan-ideas]].
 ```
 
 ## no-tests-for-logging.md
