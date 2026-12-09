@@ -17,18 +17,14 @@
 package gc.david.dfm.main.presentation.screen
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.updateTransition
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,7 +40,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ShowChart
@@ -76,7 +71,6 @@ import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.MapUiSettings
 import gc.david.dfm.R
 import gc.david.dfm.address.presentation.model.AddressUiModel
-import gc.david.dfm.designsystem.Spacing
 import gc.david.dfm.elevation.presentation.components.ElevationChart
 import gc.david.dfm.elevation.presentation.model.ElevationUiModel
 import gc.david.dfm.main.presentation.components.AddressSuggestionsDialog
@@ -93,8 +87,6 @@ import gc.david.dfm.main.presentation.model.MarkerData
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.main.presentation.model.SideNavigationUiState
 import gc.david.dfm.onboarding.domain.model.MapHint
-import gc.david.dfm.onboarding.presentation.components.MapHintBanner
-import gc.david.dfm.onboarding.presentation.textRes
 import kotlinx.collections.immutable.ImmutableList
 
 /**
@@ -200,7 +192,7 @@ fun MainScreen(
                 )
             )
 
-            // Top UI elements stacked vertically (Search Bar + Hint + Elevation Chart)
+            // Top UI elements stacked vertically (Search Bar, which also shows the hint, + Elevation Chart)
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -212,16 +204,9 @@ fun MainScreen(
                     onSearchActiveChange = { isSearchActive = it },
                     // A permanent rail has its own toggle
                     onMenuClick = if (hasPermanentRail) null else ({ isRailExpanded = !isRailExpanded }),
-                    onSearchQuery = onSearchQuery
-                )
-
-                MapHint(
-                    hint = hint.takeUnless { isSearchActive },
-                    onClose = onHintClose,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        // In landscape, clear of the display cutout
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    onSearchQuery = onSearchQuery,
+                    hint = hint,
+                    onHintClose = onHintClose
                 )
 
                 ElevationChart(
@@ -366,39 +351,6 @@ fun MainScreen(
 }
 
 /**
- * The banner for [hint], which goes away when there is none.
- */
-@Composable
-private fun MapHint(
-    hint: MapHint?,
-    onClose: (MapHint) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    // The banner that goes away keeps showing its hint until it is gone
-    AnimatedContent(
-        targetState = hint,
-        // Only appearing and going away animate: a hint that turns into another one swaps at once
-        contentKey = { it != null },
-        transitionSpec = {
-            (fadeIn() + expandVertically(expandFrom = Alignment.Top)) togetherWith
-                (fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)) using null
-        },
-        modifier = modifier,
-        label = "MapHint"
-    ) { shownHint ->
-        shownHint?.let {
-            MapHintBanner(
-                text = stringResource(it.textRes),
-                onDismiss = if (it.isShownOnce) ({ onClose(it) }) else null,
-                modifier = Modifier
-                    .padding(Spacing.s)
-                    .widthIn(max = MapHintMaxWidth)
-            )
-        }
-    }
-}
-
-/**
  * The navigation rail, following [railTransition]. A rail that [collapses] animates between its collapsed and
  * expanded widths; otherwise it is always expanded. Its width is read here so each animation frame only
  * recomposes the rail.
@@ -428,6 +380,3 @@ private fun MainNavigationRail(
         modifier = modifier
     )
 }
-
-// A line much longer than this is hard to read on a wide screen
-private val MapHintMaxWidth = 480.dp

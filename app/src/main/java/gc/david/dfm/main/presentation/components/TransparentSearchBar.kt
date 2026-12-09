@@ -17,6 +17,10 @@
 package gc.david.dfm.main.presentation.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,11 +60,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import gc.david.dfm.R
 import gc.david.dfm.designsystem.DfmOnSurface
+import gc.david.dfm.onboarding.domain.model.MapHint
+import gc.david.dfm.onboarding.presentation.components.MapHintCloseButton
+import gc.david.dfm.onboarding.presentation.components.MapHintTitle
+import gc.david.dfm.onboarding.presentation.textRes
 
 /**
  * Transparent search bar with gradient background for readability.
- * Default: menu and search icons. Active: back to collapse and an outlined search field.
- * The caller keeps [isSearchActive].
+ * Default: menu and search icons, with the [hint] as the title. Active: back to collapse and an outlined search
+ * field, which takes the title's place, so the two are never on screen together. The caller keeps [isSearchActive].
  * Without [onMenuClick] there is no menu icon, for layouts where the navigation rail is always on screen.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,6 +78,8 @@ fun TransparentSearchBar(
     onSearchActiveChange: (Boolean) -> Unit,
     onMenuClick: (() -> Unit)?,
     onSearchQuery: (String) -> Unit,
+    hint: MapHint?,
+    onHintClose: (MapHint) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var searchText by rememberSaveable { mutableStateOf("") }
@@ -141,6 +151,8 @@ fun TransparentSearchBar(
                             .widthIn(max = 300.dp)
                             .focusRequester(focusRequester)
                     )
+                } else {
+                    HintTitle(hint = hint)
                 }
             },
             navigationIcon = {
@@ -164,6 +176,10 @@ fun TransparentSearchBar(
             },
             actions = {
                 if (!isSearchActive) {
+                    // A hint that has to be done once can be closed; one that only waits for something can't
+                    if (hint?.isShownOnce == true) {
+                        MapHintCloseButton(onClick = { onHintClose(hint) })
+                    }
                     IconButton(onClick = { onSearchActiveChange(true) }) {
                         Icon(
                             imageVector = Icons.Default.Search,
@@ -182,6 +198,20 @@ fun TransparentSearchBar(
     }
 }
 
+@Composable
+private fun HintTitle(hint: MapHint?) {
+    // The title that goes away keeps showing its hint until it is gone
+    AnimatedContent(
+        targetState = hint,
+        // Only appearing and going away animate: a hint that turns into another one swaps at once
+        contentKey = { it != null },
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        label = "MapHint"
+    ) { shownHint ->
+        shownHint?.let { MapHintTitle(text = stringResource(it.textRes)) }
+    }
+}
+
 // Material's onSurfaceVariant in a light scheme, which light mode already uses for the hint and the clear icon
 private val SearchFieldHintColor = Color(0xFF49454F)
 
@@ -192,7 +222,22 @@ private fun TransparentSearchBarPreview() {
         isSearchActive = false,
         onSearchActiveChange = {},
         onMenuClick = {},
-        onSearchQuery = {}
+        onSearchQuery = {},
+        hint = null,
+        onHintClose = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TransparentSearchBarWithHintPreview() {
+    TransparentSearchBar(
+        isSearchActive = false,
+        onSearchActiveChange = {},
+        onMenuClick = {},
+        onSearchQuery = {},
+        hint = MapHint.OPEN_DETAILS,
+        onHintClose = {}
     )
 }
 
@@ -203,6 +248,8 @@ private fun TransparentSearchBarActivePreview() {
         isSearchActive = true,
         onSearchActiveChange = {},
         onMenuClick = {},
-        onSearchQuery = {}
+        onSearchQuery = {},
+        hint = MapHint.OPEN_DETAILS,
+        onHintClose = {}
     )
 }

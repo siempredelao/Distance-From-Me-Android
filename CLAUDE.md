@@ -73,7 +73,7 @@ Screens in another module are opened through `:support:navigation`, so features 
 
 ### Map hints
 The hints on the map live in `:app`'s `onboarding` package:
-- `MapHintProcessor` (domain) picks the hint from the current `MapSituation`, so a hint can't disagree with what is on the map. `MainViewModel` passes it the situation as a `Flow` and exposes the result as `hint`; `MapHintBanner` shows it.
+- `MapHintProcessor` (domain) picks the hint from the current `MapSituation`, so a hint can't disagree with what is on the map. `MainViewModel` passes it the situation as a `Flow` and exposes the result as `hint`; `TransparentSearchBar` shows it as its title, with `MapHintTitle` and `MapHintCloseButton`.
 - Events (`MapHintProcessor.onEvent` with a `MapHintEvent`) only retire hints: a hint the user closed, or whose advice they followed, isn't shown again. `WAITING_FOR_LOCATION` is never retired (`isShownOnce = false`).
 - `HintRepository` stores the names of the retired `MapHint`s, so renaming one shows its hint again.
 
