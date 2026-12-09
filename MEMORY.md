@@ -30,7 +30,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
 - [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
-- [Future plan ideas](future-plan-ideas.md) — swap the Undo and chart FABs; new contact email in the privacy policy; geocoding language parameter; not started
+- [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); privacy policy email done by the user, AboutActivity mailto still old; geocoding language parameter
 ```
 
 ## check-long-device-runs.md
@@ -222,12 +222,14 @@ metadata:
 
 Ideas the user wants in a future plan (not approved as steps yet):
 
-- Swap the positions of the Undo and elevation chart (show chart) FABs
-  - Now, top to bottom in the column at the bottom right of `MainScreen.kt`: Undo, chart, my location
-  - Asked 2026-12-09, after 4.2.0 went to open testing
-  - The store screenshots show these FABs, so changing it means retaking the phone and tablet sets in the next release
-- Change the contact email in `PRIVACY_POLICY.md` (line 96) from davidaguiargonzalez@gmail.com to davidaguiargonzalez+distancefromme@gmail.com
-  - Asked 2026-12-09; the policy is also linked from the Play listing, so check whether the listing or the app show the old address too
+- DONE 2026-12-09 (commit "Show the chart button above Undo so that Undo keeps its place", local until pushed): the Undo and chart FABs were swapped; the column is now chart, Undo, my location from top to bottom
+  - measured on the API 36 emulator: Undo used to jump up 198 px when the elevation profile arrived; now it stays put
+  - the store pictures 1-distance, 3-points and 4-elevation show these FABs, so retake the phone and tablet sets in the release that ships it
+- Contact email: the privacy policy now says davidaguiargonzalez+distancefromme@gmail.com
+  - DONE by the user, commit 05a9a0c6 "Update privacy policy email" (2026-12-09), local until pushed
+  - the app and the listing link to `PRIVACY_POLICY.md` on `master`, so the new address is public only once develop is merged into master (next release)
+  - still open: `AboutActivity.kt:68` has `mailto:davidaguiargonzalez@gmail.com`; ask whether it should change too (it would ship in the next release)
+  - not in the repo, the user's to check: the contact email in Play Console
 - Geocoding sends no `language` parameter (found during the 4.2.0 work)
 
 **Why:** the user raises ideas while a release is going out and wants them kept for the next plan.
