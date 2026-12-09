@@ -305,20 +305,11 @@ fun MainScreen(
                     // Clear of the navigation bar and, in landscape, of the display cutout
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.End))
                     .padding(16.dp),
-                // Between the buttons only, so that the lowest one keeps its place when the other is hidden
+                // Between the buttons only, so that the lowest one keeps its place when the other is hidden.
+                // Undo sits below the chart button: the chart's profile arrives late and must not push up the
+                // button that is tapped again and again while a path is drawn
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                if (showUndoFab) {
-                    FloatingActionButton(
-                        onClick = onUndoClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Undo,
-                            contentDescription = stringResource(R.string.fab_undo_description)
-                        )
-                    }
-                }
-
                 if (showChartFab) {
                     FloatingActionButton(
                         onClick = onShowChartClick
@@ -326,6 +317,17 @@ fun MainScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ShowChart,
                             contentDescription = stringResource(R.string.fab_show_chart_description)
+                        )
+                    }
+                }
+
+                if (showUndoFab) {
+                    FloatingActionButton(
+                        onClick = onUndoClick
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.Undo,
+                            contentDescription = stringResource(R.string.fab_undo_description)
                         )
                     }
                 }
