@@ -33,13 +33,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,13 +61,12 @@ import androidx.compose.ui.unit.dp
 import gc.david.dfm.R
 import gc.david.dfm.designsystem.DfmOnSurface
 import gc.david.dfm.onboarding.domain.model.MapHint
-import gc.david.dfm.onboarding.presentation.components.MapHintCloseButton
-import gc.david.dfm.onboarding.presentation.components.MapHintTitle
+import gc.david.dfm.onboarding.presentation.components.MapHintPill
 import gc.david.dfm.onboarding.presentation.textRes
 
 /**
  * Transparent search bar with gradient background for readability.
- * Default: menu and search icons, with the [hint] as the title. Active: back to collapse and an outlined search
+ * Default: menu and search icons, with the [hint] in a pill as the title. Active: back to collapse and an outlined search
  * field, which takes the title's place, so the two are never on screen together. The caller keeps [isSearchActive].
  * Without [onMenuClick] there is no menu icon, for layouts where the navigation rail is always on screen.
  */
@@ -102,57 +101,60 @@ fun TransparentSearchBar(
             ),
         contentAlignment = Alignment.TopStart
     ) {
-        TopAppBar(
+        CenterAlignedTopAppBar(
             title = {
                 if (isSearchActive) {
                     LaunchedEffect(Unit) {
                         focusRequester.requestFocus()
                     }
-                    OutlinedTextField(
-                        value = searchText,
-                        onValueChange = { searchText = it },
-                        placeholder = {
-                            Text(stringResource(R.string.action_bar_search_hint))
-                        },
-                        singleLine = true,
-                        trailingIcon = {
-                            if (searchText.isNotEmpty()) {
-                                IconButton(onClick = { searchText = "" }) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = stringResource(R.string.search_bar_clear)
-                                    )
+                    // The title is centred in the bar, so the field takes the whole slot to stay at its start
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                        OutlinedTextField(
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            placeholder = {
+                                Text(stringResource(R.string.action_bar_search_hint))
+                            },
+                            singleLine = true,
+                            trailingIcon = {
+                                if (searchText.isNotEmpty()) {
+                                    IconButton(onClick = { searchText = "" }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = stringResource(R.string.search_bar_clear)
+                                        )
+                                    }
                                 }
-                            }
-                        },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(
-                            onSearch = {
-                                if (searchText.isNotBlank()) {
-                                    onSearchQuery(searchText)
-                                    onSearchActiveChange(false)
-                                    searchText = ""
+                            },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    if (searchText.isNotBlank()) {
+                                        onSearchQuery(searchText)
+                                        onSearchActiveChange(false)
+                                        searchText = ""
+                                    }
                                 }
-                            }
-                        ),
-                        // The field stays white over the map in dark mode too, so its text, hint and icon keep the
-                        // light theme's dark colours instead of the dark theme's light ones
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = DfmOnSurface,
-                            unfocusedTextColor = DfmOnSurface,
-                            focusedPlaceholderColor = SearchFieldHintColor,
-                            unfocusedPlaceholderColor = SearchFieldHintColor,
-                            focusedTrailingIconColor = SearchFieldHintColor,
-                            unfocusedTrailingIconColor = SearchFieldHintColor,
-                            focusedContainerColor = Color.White.copy(alpha = 0.9f),
-                            unfocusedContainerColor = Color.White.copy(alpha = 0.8f)
-                        ),
-                        modifier = Modifier
-                            .widthIn(max = 300.dp)
-                            .focusRequester(focusRequester)
-                    )
+                            ),
+                            // The field stays white over the map in dark mode too, so its text, hint and icon keep the
+                            // light theme's dark colours instead of the dark theme's light ones
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = DfmOnSurface,
+                                unfocusedTextColor = DfmOnSurface,
+                                focusedPlaceholderColor = SearchFieldHintColor,
+                                unfocusedPlaceholderColor = SearchFieldHintColor,
+                                focusedTrailingIconColor = SearchFieldHintColor,
+                                unfocusedTrailingIconColor = SearchFieldHintColor,
+                                focusedContainerColor = Color.White.copy(alpha = 0.9f),
+                                unfocusedContainerColor = Color.White.copy(alpha = 0.8f)
+                            ),
+                            modifier = Modifier
+                                .widthIn(max = 300.dp)
+                                .focusRequester(focusRequester)
+                        )
+                    }
                 } else {
-                    HintTitle(hint = hint)
+                    HintTitle(hint = hint, onClose = onHintClose)
                 }
             },
             navigationIcon = {
@@ -176,10 +178,6 @@ fun TransparentSearchBar(
             },
             actions = {
                 if (!isSearchActive) {
-                    // A hint that has to be done once can be closed; one that only waits for something can't
-                    if (hint?.isShownOnce == true) {
-                        MapHintCloseButton(onClick = { onHintClose(hint) })
-                    }
                     IconButton(onClick = { onSearchActiveChange(true) }) {
                         Icon(
                             imageVector = Icons.Default.Search,
@@ -199,7 +197,7 @@ fun TransparentSearchBar(
 }
 
 @Composable
-private fun HintTitle(hint: MapHint?) {
+private fun HintTitle(hint: MapHint?, onClose: (MapHint) -> Unit) {
     // The title that goes away keeps showing its hint until it is gone
     AnimatedContent(
         targetState = hint,
@@ -208,7 +206,13 @@ private fun HintTitle(hint: MapHint?) {
         transitionSpec = { fadeIn() togetherWith fadeOut() },
         label = "MapHint"
     ) { shownHint ->
-        shownHint?.let { MapHintTitle(text = stringResource(it.textRes)) }
+        shownHint?.let {
+            MapHintPill(
+                text = stringResource(it.textRes),
+                // A hint that has to be done once can be closed; one that only waits for something can't
+                onClose = if (it.isShownOnce) ({ onClose(it) }) else null
+            )
+        }
     }
 }
 
