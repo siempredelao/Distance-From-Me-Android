@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -61,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import gc.david.dfm.designsystem.ContentMaxWidth
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
 import gc.david.dfm.showinfo.R
@@ -170,47 +172,55 @@ internal fun ShowInfoScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        Column(
+        // The gradient fills the window, while the text stays in a column of readable width, centred
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(BackgroundGradient)
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(Spacing.m),
-            verticalArrangement = Arrangement.Center,
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Text(
-                text = stringResource(R.string.info_current_position_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(Spacing.xxs))
-            Text(
-                text = uiState.originAddress,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            Column(
+                modifier = Modifier
+                    .widthIn(max = ContentMaxWidth)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Spacing.m),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.info_current_position_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(Spacing.xxs))
+                Text(
+                    text = uiState.originAddress,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
 
-            Spacer(Modifier.height(30.dp))
+                Spacer(Modifier.height(30.dp))
 
-            Text(
-                text = stringResource(R.string.info_destination_position_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(Spacing.xxs))
-            Text(
-                text = uiState.destinationAddress,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+                Text(
+                    text = stringResource(R.string.info_destination_position_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(Spacing.xxs))
+                Text(
+                    text = uiState.destinationAddress,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
 
-            Spacer(Modifier.height(Spacing.l))
+                Spacer(Modifier.height(Spacing.l))
 
-            Text(
-                text = uiState.distanceMessage,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.End,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                Text(
+                    text = uiState.distanceMessage,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }
