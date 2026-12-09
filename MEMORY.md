@@ -30,7 +30,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
 - [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
-- [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); privacy policy email done by the user, AboutActivity mailto still old; geocoding language parameter
+- [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 ```
 
 ## check-long-device-runs.md
@@ -228,7 +228,7 @@ Ideas the user wants in a future plan (not approved as steps yet):
 - Contact email: the privacy policy now says davidaguiargonzalez+distancefromme@gmail.com
   - DONE by the user, commit 05a9a0c6 "Update privacy policy email" (2026-12-09), local until pushed
   - the app and the listing link to `PRIVACY_POLICY.md` on `master`, so the new address is public only once develop is merged into master (next release)
-  - still open: `AboutActivity.kt:68` has `mailto:davidaguiargonzalez@gmail.com`; ask whether it should change too (it would ship in the next release)
+  - the About screen's contact link (`AboutActivity.kt:68`, mailto) also uses the new address: done by the user, commit 01d8e62b "Update email in about screen"; it ships with the next release (4.2.0 still has the old one)
   - not in the repo, the user's to check: the contact email in Play Console
 - Geocoding sends no `language` parameter (found during the 4.2.0 work)
 
