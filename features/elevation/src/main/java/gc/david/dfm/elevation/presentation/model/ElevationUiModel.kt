@@ -20,7 +20,9 @@ import kotlinx.collections.immutable.ImmutableList
 
 data class ElevationUiModel(
     val elevationList: ImmutableList<Double>,
-    val altitudeUnit: String
+    val altitudeUnit: String,
+    /** Set for a path of two points, which has an observer and a target. */
+    val lineOfSight: LineOfSightUiModel? = null
 ) {
 
     /** The lowest point of the profile, or null if it has none. */
