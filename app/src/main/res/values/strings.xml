@@ -46,6 +46,7 @@
     <string name="fab_show_chart_description">Show elevation chart</string>
     <string name="fab_my_location_description">My location</string>
     <string name="fab_undo_description">Undo last point</string>
+    <string name="fab_close_shape_description">Close shape</string>
     <string name="fab_project_point_description">Project a point</string>
 
     <string name="toast_first_point_needed">Starting point needed. Please select a point.</string>
@@ -78,5 +79,7 @@
     <string name="map_hint_add_or_finish">Tap to add points, or long press the last one to finish</string>
     <string name="map_hint_open_details">Tap the label to see the addresses, share the distance or save it</string>
     <string name="map_hint_adjust_points">Long press a point and drag it to move it</string>
+    <string name="map_shape_area">Area: %1$s</string>
+    <string name="map_shape_perimeter">Perimeter: %1$s</string>
     <string name="map_hint_close">Close hint</string>
 </resources>

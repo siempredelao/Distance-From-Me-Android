@@ -26,7 +26,9 @@ data class DrawDistanceUiModel(
     val source: Source,
     /** Whether the first point is the device's location, which only starts the path and isn't the user's to move. */
     val startsAtLocation: Boolean,
-    val cameraAnimation: CameraAnimation
+    val cameraAnimation: CameraAnimation,
+    /** Set when the points are a closed shape, with a last leg back to the first point. */
+    val closedShape: ClosedShapeUiModel? = null
 ) {
 
     enum class Source { MANUAL, DATABASE }

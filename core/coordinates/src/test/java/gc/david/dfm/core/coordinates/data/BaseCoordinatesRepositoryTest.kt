@@ -57,6 +57,20 @@ class BaseCoordinatesRepositoryTest {
     }
 
     @Test
+    fun `observeClosed returns flow from memory data source`() = runTest {
+        whenever(memoryDataSource.observeClosed()).thenReturn(MutableStateFlow(true))
+
+        assertEquals(true, repository.observeClosed().first())
+    }
+
+    @Test
+    fun `setClosed delegates to memory data source`() {
+        repository.setClosed(true)
+
+        verify(memoryDataSource).setClosed(true)
+    }
+
+    @Test
     fun `append delegates to memory data source`() {
         val coordinates = Coordinates(40.7128, -74.0060)
 

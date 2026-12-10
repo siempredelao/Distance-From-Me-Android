@@ -76,6 +76,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import org.mockito.kotlin.anyVararg
+import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
@@ -1421,6 +1423,207 @@ class MainViewModelTest {
     }
 
     // Draws POINT_A to POINT_B in any position mode
+    @Test
+    fun `a shape can be closed from three points on`() {
+        viewModel.onDistanceFromAnyPositionSet()
+        assertFalse(viewModel.canCloseShape.value)
+
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapClick(POINT_B)
+        assertFalse(viewModel.canCloseShape.value)
+
+        viewModel.onMapClick(APEX)
+        assertTrue(viewModel.canCloseShape.value)
+    }
+
+    @Test
+    fun `onCloseShapeClick draws the shape with its area and perimeter and leaves the camera and the points`() {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        val camera = viewModel.uiState.value.mapState.cameraUpdate
+
+        viewModel.onCloseShapeClick()
+
+        val mapState = viewModel.uiState.value.mapState
+        assertEquals(TRIANGLE, storedPath)
+        assertEquals(TRIANGLE, mapState.polygon?.points?.map { Coordinates(it.latitude, it.longitude) })
+        assertEquals(PolylineData.LineColor.GREEN, mapState.polygon?.color)
+        assertEquals(
+            MarkerData.InfoWindow.Visible(title = areaLabelOf(TRIANGLE), snippet = perimeterLabelOf(TRIANGLE)),
+            mapState.markers.last().infoWindow
+        )
+        assertEquals(camera, mapState.cameraUpdate)
+        assertFalse(viewModel.canCloseShape.value)
+    }
+
+    @Test
+    fun `onCloseShapeClick does nothing with fewer than three points`() {
+        givenDistanceDrawn()
+        val mapState = viewModel.uiState.value.mapState
+
+        viewModel.onCloseShapeClick()
+
+        assertNull(viewModel.uiState.value.mapState.polygon)
+        assertEquals(mapState, viewModel.uiState.value.mapState)
+    }
+
+    @Test
+    fun `onCloseShapeClick draws the lines too when the points are still being placed`() {
+        givenShapeLabels()
+        viewModel.onDistanceFromAnyPositionSet()
+        TRIANGLE.forEach(viewModel::onMapClick)
+        assertEquals(emptyList<Coordinates>(), drawnPath)
+
+        viewModel.onCloseShapeClick()
+
+        assertEquals(TRIANGLE, drawnPath)
+        assertNotNull(viewModel.uiState.value.mapState.polygon)
+    }
+
+    @Test
+    fun `onUndoClick on a closed shape opens it again and keeps all its points`() {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        viewModel.onCloseShapeClick()
+
+        viewModel.onUndoClick()
+
+        assertEquals(TRIANGLE, storedPath)
+        assertEquals(TRIANGLE, drawnPath)
+        assertNull(viewModel.uiState.value.mapState.polygon)
+        assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(TRIANGLE)), markers.last().infoWindow)
+        assertTrue(viewModel.canCloseShape.value)
+    }
+
+    @Test
+    fun `onUndoClick after reopening a shape removes the last point`() {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        viewModel.onCloseShapeClick()
+        viewModel.onUndoClick()
+
+        viewModel.onUndoClick()
+
+        assertEquals(listOf(POINT_A, POINT_B), storedPath)
+    }
+
+    @Test
+    fun `a long press on a closed shape adds a point and opens it`() {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        viewModel.onCloseShapeClick()
+
+        viewModel.onMapLongClick(POINT_C)
+
+        assertEquals(TRIANGLE + POINT_C, storedPath)
+        assertNull(viewModel.uiState.value.mapState.polygon)
+    }
+
+    @Test
+    fun `a tap after closing a shape starts a new path`() {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        viewModel.onCloseShapeClick()
+
+        viewModel.onMapClick(POINT_C)
+
+        assertEquals(listOf(POINT_C), storedPath)
+        assertNull(viewModel.uiState.value.mapState.polygon)
+        assertEquals(emptyList<Coordinates>(), drawnPath)
+    }
+
+    @Test
+    fun `the shape follows a dragged corner and stays closed once it is dropped`() {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        viewModel.onCloseShapeClick()
+        val moved = listOf(POINT_A, POINT_B, MOVED)
+
+        viewModel.onMarkerDrag(2, MOVED)
+        assertEquals(moved, viewModel.uiState.value.mapState.polygon?.points?.map { Coordinates(it.latitude, it.longitude) })
+
+        viewModel.onMarkerDragEnd(2, MOVED)
+
+        assertEquals(moved, storedPath)
+        assertEquals(moved, viewModel.uiState.value.mapState.polygon?.points?.map { Coordinates(it.latitude, it.longitude) })
+        assertEquals(
+            MarkerData.InfoWindow.Visible(title = areaLabelOf(moved), snippet = perimeterLabelOf(moved)),
+            markers.last().infoWindow
+        )
+        assertFalse(viewModel.canCloseShape.value)
+    }
+
+    @Test
+    fun `a corner dragged while the shape is open does not close it`() {
+        givenTriangleDrawn()
+
+        viewModel.onMarkerDrag(2, MOVED)
+
+        assertNull(viewModel.uiState.value.mapState.polygon)
+    }
+
+    @Test
+    fun `a stored distance replaces a closed shape and is open`() = runTest {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        viewModel.onCloseShapeClick()
+        val positions = listOf(Position(0.0, 1.0), Position(0.0, 2.0), Position(1.0, 2.0))
+        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
+
+        viewModel.onDistanceToShowSelected(1L, "Home")
+
+        assertNull(viewModel.uiState.value.mapState.polygon)
+        assertTrue(viewModel.canCloseShape.value)
+    }
+
+    @Test
+    fun `closing a stored distance makes it a manual one`() = runTest {
+        givenShapeLabels()
+        val positions = listOf(Position(0.0, 0.0), Position(0.0, 1.0), Position(1.0, 0.5))
+        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
+        viewModel.onDistanceToShowSelected(1L, "Home")
+
+        viewModel.onCloseShapeClick()
+
+        val mapState = viewModel.uiState.value.mapState
+        assertEquals(PolylineData.LineColor.GREEN, mapState.polygon?.color)
+        assertEquals(PolylineData.LineColor.GREEN, mapState.polylines.first().color)
+    }
+
+    @Test
+    fun `changing the distance mode clears the shape`() {
+        givenShapeLabels()
+        givenTriangleDrawn()
+        viewModel.onCloseShapeClick()
+
+        viewModel.onDistanceFromCurrentPositionSet()
+
+        assertNull(viewModel.uiState.value.mapState.polygon)
+        assertEquals(emptyList<Coordinates>(), storedPath)
+    }
+
+    // Draws a triangle with two taps and a long press in any position mode, which is a path that can be closed
+    private fun givenTriangleDrawn() {
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onMapClick(TRIANGLE[0])
+        viewModel.onMapClick(TRIANGLE[1])
+        viewModel.onMapLongClick(TRIANGLE[2])
+    }
+
+    // The labels that tell the area and the perimeter, which the resources would write in the user's language
+    private fun givenShapeLabels() {
+        whenever(resourceProvider.get(eq(R.string.map_shape_area), anyVararg())).thenAnswer { "Area: ${it.getArgument<Any>(1)}" }
+        whenever(resourceProvider.get(eq(R.string.map_shape_perimeter), anyVararg()))
+            .thenAnswer { "Perimeter: ${it.getArgument<Any>(1)}" }
+    }
+
+    private fun areaLabelOf(shape: List<Coordinates>) =
+        "Area: " + UnitFormatter(UnitConverter()).formatArea(DistanceCalculator().calculateArea(shape), UnitSystem.METRIC)
+
+    private fun perimeterLabelOf(shape: List<Coordinates>) =
+        "Perimeter: " + UnitFormatter(UnitConverter())
+            .formatDistance(DistanceCalculator().calculatePerimeter(shape), UnitSystem.METRIC)
+
     private fun givenDistanceDrawn() {
         viewModel.onDistanceFromAnyPositionSet()
         viewModel.onMapClick(POINT_A)
@@ -1445,6 +1648,10 @@ class MainViewModelTest {
         val POINT_A = Coordinates(0.0, 0.0)
         val POINT_B = Coordinates(0.0, 1.0)
         val POINT_C = Coordinates(0.0, 2.0)
+
+        // Not in a line, so that they enclose some area
+        val APEX = Coordinates(1.0, 0.5)
+        val TRIANGLE = listOf(POINT_A, POINT_B, APEX)
         val LONDON = Coordinates(51.5074, -0.1278)
 
         // A degree north of POINT_B, where a point is dropped after it was dragged

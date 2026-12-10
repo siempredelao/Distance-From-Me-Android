@@ -46,6 +46,7 @@ import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.AddLocationAlt
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Pentagon
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -116,6 +117,7 @@ fun MainScreen(
     showChartFab: Boolean,
     showMyLocationFab: Boolean,
     showUndoFab: Boolean,
+    showCloseShapeFab: Boolean,
     showProjectPointFab: Boolean,
     projectPointDialog: ProjectPointDialogUiModel?,
     distancesToLoad: ImmutableList<DistanceSelectionUiModel>?,
@@ -132,6 +134,7 @@ fun MainScreen(
     onNavigationItemClick: (SideNavigationItemId) -> Unit,
     onMyLocationClick: () -> Unit,
     onUndoClick: () -> Unit,
+    onCloseShapeClick: () -> Unit,
     onProjectPointClick: () -> Unit,
     onProjectPoint: (distance: Double, bearingInDegrees: Double) -> Unit,
     onProjectPointDismiss: () -> Unit,
@@ -345,6 +348,15 @@ fun MainScreen(
                         description = stringResource(R.string.fab_show_chart_description),
                         isSmall = isLowWindow,
                         onClick = onShowChartClick
+                    )
+                }
+
+                if (showCloseShapeFab) {
+                    MapFab(
+                        icon = Icons.Default.Pentagon,
+                        description = stringResource(R.string.fab_close_shape_description),
+                        isSmall = isLowWindow,
+                        onClick = onCloseShapeClick
                     )
                 }
 

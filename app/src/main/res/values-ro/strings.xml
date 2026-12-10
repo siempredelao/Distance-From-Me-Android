@@ -37,6 +37,7 @@
     <string name="fab_show_chart_description">Afișați graficul de altitudine</string>
     <string name="fab_my_location_description">Locația mea</string>
     <string name="fab_undo_description">Anulați ultimul punct</string>
+    <string name="fab_close_shape_description">Închideți forma</string>
     <string name="fab_project_point_description">Proiectați un punct</string>
     <string name="menu_about_title">Despre</string>
     <string name="menu_help_feedback_title">Ajutor și feedback</string>
@@ -64,5 +65,7 @@
     <string name="map_hint_add_or_finish">Atingeți pentru a adăuga puncte sau țineți apăsat pe ultimul pentru a termina</string>
     <string name="map_hint_open_details">Atingeți eticheta pentru a vedea adresele, a partaja distanța sau a o salva</string>
     <string name="map_hint_adjust_points">Țineți apăsat pe un punct și trageți-l pentru a-l muta</string>
+    <string name="map_shape_area">Suprafață: %1$s</string>
+    <string name="map_shape_perimeter">Perimetru: %1$s</string>
     <string name="map_hint_close">Închideți sfatul</string>
 </resources>

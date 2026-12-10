@@ -38,6 +38,7 @@
     <string name="fab_show_chart_description">Diagramm anzeigen</string>
     <string name="fab_my_location_description">Mein Standort</string>
     <string name="fab_undo_description">Letzten Punkt rückgängig machen</string>
+    <string name="fab_close_shape_description">Form schließen</string>
     <string name="fab_project_point_description">Punkt projizieren</string>
     <string name="menu_about_title">Info</string>
     <string name="menu_help_feedback_title">Hilfe &amp; Feedback</string>
@@ -67,5 +68,7 @@
     <string name="map_hint_add_or_finish">Tippen Sie, um Punkte hinzuzufügen, oder drücken Sie zum Beenden lange auf den letzten</string>
     <string name="map_hint_open_details">Tippen Sie auf die Beschriftung, um die Adressen zu sehen oder die Entfernung zu teilen oder zu speichern</string>
     <string name="map_hint_adjust_points">Drücken Sie lange auf einen Punkt und ziehen Sie ihn, um ihn zu verschieben</string>
+    <string name="map_shape_area">Fläche: %1$s</string>
+    <string name="map_shape_perimeter">Umfang: %1$s</string>
     <string name="map_hint_close">Hinweis schließen</string>
 </resources>

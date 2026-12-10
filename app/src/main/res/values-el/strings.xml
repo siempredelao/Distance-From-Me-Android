@@ -40,6 +40,7 @@
     <string name="fab_show_chart_description">Εμφάνιση γραφήματος υψομέτρου</string>
     <string name="fab_my_location_description">Η τοποθεσία μου</string>
     <string name="fab_undo_description">Αναίρεση τελευταίου σημείου</string>
+    <string name="fab_close_shape_description">Κλείσιμο σχήματος</string>
     <string name="fab_project_point_description">Προβολή σημείου</string>
     <string name="toast_first_point_needed">Χρειάζεται σημείο εκκίνησης. Επιλέξτε ένα σημείο.</string>
     <string name="permission_rationale_title">Απαιτείται άδεια τοποθεσίας</string>
@@ -64,5 +65,7 @@
     <string name="map_hint_add_or_finish">Πατήστε για να προσθέσετε σημεία ή πατήστε παρατεταμένα το τελευταίο για να ολοκληρώσετε</string>
     <string name="map_hint_open_details">Πατήστε την ετικέτα για να δείτε τις διευθύνσεις, να μοιραστείτε την απόσταση ή να την αποθηκεύσετε</string>
     <string name="map_hint_adjust_points">Πατήστε παρατεταμένα ένα σημείο και σύρετέ το για να το μετακινήσετε</string>
+    <string name="map_shape_area">Εμβαδόν: %1$s</string>
+    <string name="map_shape_perimeter">Περίμετρος: %1$s</string>
     <string name="map_hint_close">Κλείσιμο υπόδειξης</string>
 </resources>

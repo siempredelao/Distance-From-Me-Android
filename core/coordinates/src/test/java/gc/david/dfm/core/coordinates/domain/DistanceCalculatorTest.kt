@@ -18,6 +18,8 @@ package gc.david.dfm.core.coordinates.domain
 
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -256,6 +258,14 @@ class DistanceCalculatorTest {
     }
 
     @Test
+    fun `canEnclose needs at least three points`() {
+        assertFalse(calculator.canEnclose(emptyList()))
+        assertFalse(calculator.canEnclose(listOf(MADRID)))
+        assertFalse(calculator.canEnclose(listOf(MADRID, BARCELONA)))
+        assertTrue(calculator.canEnclose(DEGREE_BOX))
+    }
+
+    @Test
     fun `calculatePerimeter is zero with fewer than three points`() {
         assertEquals(0.0, calculator.calculatePerimeter(emptyList()))
         assertEquals(0.0, calculator.calculatePerimeter(listOf(MADRID)))
@@ -412,7 +422,7 @@ class DistanceCalculatorTest {
         const val HALF_CIRCUMFERENCE_IN_METRES = 20015086.796
         const val ONE_DEGREE_IN_METRES = 111194.927
         const val MILLIMETRE = 1e-3
-        const val EARTH_RADIUS = DistanceCalculator.EARTH_RADIUS_IN_METRES
+        const val EARTH_RADIUS = 6371000.0
         const val DEGREE_TOLERANCE = 1e-9
     }
 }

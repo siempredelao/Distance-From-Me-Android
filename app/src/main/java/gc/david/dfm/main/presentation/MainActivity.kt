@@ -106,6 +106,7 @@ class MainActivity : FragmentActivity() {
                 val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
                 val hint by mainViewModel.hint.collectAsStateWithLifecycle()
                 val isUndoAvailable by mainViewModel.isUndoAvailable.collectAsStateWithLifecycle()
+                val canCloseShape by mainViewModel.canCloseShape.collectAsStateWithLifecycle()
                 val canProjectPoint by mainViewModel.canProjectPoint.collectAsStateWithLifecycle()
                 val elevationUiState by elevationViewModel.uiState.collectAsStateWithLifecycle()
                 val addressUiState by addressViewModel.uiState.collectAsStateWithLifecycle()
@@ -234,6 +235,7 @@ class MainActivity : FragmentActivity() {
                     showChartFab = elevationUiState.elevation != null && !showChart,
                     showMyLocationFab = mainUiState.isMyLocationButtonVisible,
                     showUndoFab = isUndoAvailable,
+                    showCloseShapeFab = canCloseShape,
                     showProjectPointFab = canProjectPoint,
                     projectPointDialog = mainUiState.projectPointDialog,
                     distancesToLoad = mainUiState.selectFromDistancesLoaded,
@@ -293,6 +295,9 @@ class MainActivity : FragmentActivity() {
                     },
                     onUndoClick = {
                         mainViewModel.onUndoClick()
+                    },
+                    onCloseShapeClick = {
+                        mainViewModel.onCloseShapeClick()
                     },
                     onProjectPointClick = {
                         mainViewModel.onProjectPointClick()

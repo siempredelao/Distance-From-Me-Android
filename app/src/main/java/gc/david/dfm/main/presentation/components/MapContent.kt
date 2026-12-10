@@ -46,12 +46,14 @@ import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.Polygon
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.CoordinatesUiModel
 import gc.david.dfm.main.presentation.model.MapUiState
 import gc.david.dfm.main.presentation.model.MarkerData
+import gc.david.dfm.main.presentation.model.PolygonData
 import gc.david.dfm.main.presentation.model.PolylineData
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -130,6 +132,9 @@ fun MapContent(
         onMapLongClick = onMapLongClick,
         onMapLoaded = { isMapLoaded = true },
     ) {
+        // Render the shape under the lines and the markers
+        mapState.polygon?.let { Polygon(it) }
+
         // Render polylines
         Polylines(mapState.polylines)
 
@@ -142,6 +147,17 @@ fun MapContent(
             onMarkerDragEnd = onMarkerDragEnd
         )
     }
+}
+
+@Composable
+private fun Polygon(polygonData: PolygonData) {
+    val color = polygonData.color.toComposeColor()
+    Polygon(
+        points = polygonData.points.map { it.toLatLng() },
+        fillColor = color.copy(alpha = POLYGON_FILL_ALPHA),
+        strokeColor = color,
+        strokeWidth = polygonData.strokeWidth
+    )
 }
 
 @Composable
@@ -268,6 +284,9 @@ private fun rememberDotIcon(): BitmapDescriptor {
 
 private const val DOT_SIZE_IN_DP = 16
 private const val DOT_STROKE_IN_DP = 2
+
+// Enough to tell the shape from the map below, which still shows through
+private const val POLYGON_FILL_ALPHA = 0.25f
 
 /**
  * Extension function to convert CoordinatesUiModel to LatLng

@@ -22,10 +22,12 @@ import gc.david.dfm.R
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.core.settings.domain.model.CameraAnimation
 import gc.david.dfm.main.presentation.model.CameraUpdate
+import gc.david.dfm.main.presentation.model.ClosedShapeUiModel
 import gc.david.dfm.main.presentation.model.CoordinatesUiModel
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MapUiState
 import gc.david.dfm.main.presentation.model.MarkerData
+import gc.david.dfm.main.presentation.model.PolygonData
 import gc.david.dfm.main.presentation.model.PolylineData
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -305,13 +307,63 @@ internal class MapStateMapperTest {
         )
     }
 
+    @Test
+    fun `a closed shape has a polygon and tells its area and perimeter on the last marker`() {
+        val corners = listOf(Coordinates(0.0, 0.0), Coordinates(0.0, 1.0), Coordinates(1.0, 0.5))
+        val model = createDrawDistanceModel(
+            coordinates = corners,
+            startsAtLocation = false,
+            closedShape = ClosedShapeUiModel(areaLabel = "Area: 6.18 km²", perimeterLabel = "Perimeter: 333.58 km")
+        )
+
+        val actual = mapper.toMapUiState(model)
+
+        assertEquals(
+            PolygonData(
+                points = persistentListOf(
+                    CoordinatesUiModel(0.0, 0.0),
+                    CoordinatesUiModel(0.0, 1.0),
+                    CoordinatesUiModel(1.0, 0.5)
+                ),
+                color = PolylineData.LineColor.GREEN,
+                strokeWidth = LINE_WIDTH
+            ),
+            actual.polygon
+        )
+        assertEquals(
+            MarkerData.InfoWindow.Visible(title = "Area: 6.18 km²", snippet = "Perimeter: 333.58 km"),
+            actual.markers.last().infoWindow
+        )
+        assertEquals(MarkerData.InfoWindow.None, actual.markers.first().infoWindow)
+    }
+
+    @Test
+    fun `a shape that is not closed has no polygon`() {
+        val model = createDrawDistanceModel(
+            coordinates = listOf(Coordinates(0.0, 0.0), Coordinates(0.0, 1.0), Coordinates(1.0, 0.5))
+        )
+
+        assertNull(mapper.toMapUiState(model).polygon)
+    }
+
+    @Test
+    fun `toPolygon takes the colour of the source`() {
+        val corners = listOf(Coordinates(0.0, 0.0), Coordinates(0.0, 1.0), Coordinates(1.0, 0.5))
+
+        assertEquals(
+            PolylineData.LineColor.YELLOW,
+            mapper.toPolygon(corners, DrawDistanceUiModel.Source.DATABASE).color
+        )
+    }
+
     private fun createDrawDistanceModel(
         coordinates: List<Coordinates> = emptyList(),
         source: DrawDistanceUiModel.Source = DrawDistanceUiModel.Source.MANUAL,
         startsAtLocation: Boolean = true,
         cameraAnimation: CameraAnimation = CameraAnimation.Animate.Centre,
         distanceName: String = "Home",
-        formattedDistance: String = "1.0 km"
+        formattedDistance: String = "1.0 km",
+        closedShape: ClosedShapeUiModel? = null
     ): DrawDistanceUiModel {
         return DrawDistanceUiModel(
             positionList = coordinates,
@@ -319,7 +371,8 @@ internal class MapStateMapperTest {
             formattedDistance = formattedDistance,
             source = source,
             startsAtLocation = startsAtLocation,
-            cameraAnimation = cameraAnimation
+            cameraAnimation = cameraAnimation,
+            closedShape = closedShape
         )
     }
 

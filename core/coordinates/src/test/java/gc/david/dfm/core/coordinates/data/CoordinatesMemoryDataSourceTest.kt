@@ -18,7 +18,9 @@ package gc.david.dfm.core.coordinates.data
 
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CoordinatesMemoryDataSourceTest {
@@ -60,6 +62,61 @@ class CoordinatesMemoryDataSourceTest {
         points += LONDON
 
         assertEquals(listOf(MADRID), dataSource.observe().value)
+    }
+
+    @Test
+    fun `a shape is open until it is closed`() {
+        dataSource.replaceAll(listOf(MADRID, LONDON, PARIS))
+
+        assertFalse(dataSource.observeClosed().value)
+    }
+
+    @Test
+    fun `setClosed closes a shape of three points`() {
+        dataSource.replaceAll(listOf(MADRID, LONDON, PARIS))
+
+        dataSource.setClosed(true)
+
+        assertTrue(dataSource.observeClosed().value)
+    }
+
+    @Test
+    fun `setClosed opens a closed shape`() {
+        dataSource.replaceAll(listOf(MADRID, LONDON, PARIS))
+        dataSource.setClosed(true)
+
+        dataSource.setClosed(false)
+
+        assertFalse(dataSource.observeClosed().value)
+    }
+
+    @Test
+    fun `adding, removing, replacing or clearing the points opens the shape`() {
+        val changes = listOf<() -> Unit>(
+            { dataSource.append(NEW_YORK) },
+            { dataSource.removeLast() },
+            { dataSource.replaceAll(listOf(MADRID, LONDON, PARIS)) },
+            { dataSource.clear() },
+        )
+
+        changes.forEach { change ->
+            dataSource.replaceAll(listOf(MADRID, LONDON, PARIS))
+            dataSource.setClosed(true)
+
+            change()
+
+            assertFalse(dataSource.observeClosed().value)
+        }
+    }
+
+    @Test
+    fun `replaceAt keeps the shape closed, because it only moves a corner`() {
+        dataSource.replaceAll(listOf(MADRID, LONDON, PARIS))
+        dataSource.setClosed(true)
+
+        dataSource.replaceAt(1, NEW_YORK)
+
+        assertTrue(dataSource.observeClosed().value)
     }
 
     @Test

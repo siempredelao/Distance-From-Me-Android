@@ -39,6 +39,7 @@ import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
 import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
+import gc.david.dfm.main.presentation.model.ClosedShapeUiModel
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MainUiState
 import gc.david.dfm.main.presentation.model.MarkerData
@@ -106,7 +107,11 @@ class MainViewModel(
     /** What the map can tell the user about its next step, or null when there is nothing to say. */
     val hint: StateFlow<MapHint?> =
         mapHintProcessor
-            .observeHint(combine(_uiState, currentLocation) { state, location -> state.toMapSituation(location) })
+            .observeHint(
+                combine(
+                    _uiState,
+                    currentLocation
+                ) { state, location -> state.toMapSituation(location) })
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
 
     /** Whether there is a point to undo. The map draws exactly the stored points, so the two can't disagree. */
@@ -114,6 +119,17 @@ class MainViewModel(
         coordinatesRepository
             .observeDistance()
             .map { it.isNotEmpty() }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+
+    /** Whether the points are a closed shape. */
+    private val isShapeClosed get() = coordinatesRepository.observeClosed().value
+
+    /** Whether the points can be closed into a shape: there are enough of them and it isn't closed yet. */
+    val canCloseShape: StateFlow<Boolean> =
+        combine(
+            coordinatesRepository.observeDistance(),
+            coordinatesRepository.observeClosed()
+        ) { points, isClosed -> distanceCalculator.canEnclose(points) && !isClosed }
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
 
     /**
@@ -329,7 +345,8 @@ class MainViewModel(
                     mapState = it.mapState.copy(
                         clearMap = true,
                         markers = persistentListOf(),
-                        polylines = persistentListOf()
+                        polylines = persistentListOf(),
+                        polygon = null
                     ),
                     // No distance, so no profile either
                     triggerElevationUpdate = emptyList()
@@ -459,7 +476,19 @@ class MainViewModel(
 
         val moved = coordinates.toMutableList().also { it[index] = position }
         val polylines = mapStateMapper.toPolylines(moved, DrawDistanceUiModel.Source.MANUAL)
-        _uiState.update { it.copy(mapState = it.mapState.copy(polylines = polylines)) }
+        // A closed shape follows the finger as well
+        val polygon = if (isShapeClosed) mapStateMapper.toPolygon(
+            moved,
+            DrawDistanceUiModel.Source.MANUAL
+        ) else null
+        _uiState.update {
+            it.copy(
+                mapState = it.mapState.copy(
+                    polylines = polylines,
+                    polygon = polygon
+                )
+            )
+        }
     }
 
     /**
@@ -482,12 +511,33 @@ class MainViewModel(
         }
     }
 
+    /**
+     * Triggered when the user closes the path into a shape. It is drawn with its area and perimeter, and the camera
+     * stays where it is. A distance loaded from the database becomes a manual one, since it no longer is what was
+     * saved. The next tap starts a new path, as it does after a long press.
+     */
+    fun onCloseShapeClick() {
+        if (!distanceCalculator.canEnclose(coordinates)) return
+
+        coordinatesRepository.setClosed(true)
+        isUserSelectingPoints = false
+        plotDistances(coordinates, "", DrawDistanceUiModel.Source.MANUAL, CameraAnimation.None)
+    }
+
     // The device's location only starts a path, so there is no point of the user's to move there
-    private fun isPointMovable(index: Int) = index in coordinates.indices && !(pathStartsAtLocation && index == 0)
+    private fun isPointMovable(index: Int) =
+        index in coordinates.indices && !(pathStartsAtLocation && index == 0)
 
     private val isDistanceDrawn get() = _uiState.value.mapState.polylines.isNotEmpty()
 
     fun onUndoClick() {
+        // Undoing a closed shape opens it again, with all its points
+        if (isShapeClosed) {
+            coordinatesRepository.setClosed(false)
+            plotDistances(coordinates, "", DrawDistanceUiModel.Source.MANUAL, CameraAnimation.None)
+            return
+        }
+
         coordinatesRepository.removeLast()
 
         // The device's location only starts a path, so it goes with the last point the user placed
@@ -501,7 +551,11 @@ class MainViewModel(
         val markers = coordinates.toMarkers()
         _uiState.update {
             it.copy(
-                mapState = it.mapState.copy(markers = markers, polylines = persistentListOf()),
+                mapState = it.mapState.copy(
+                    markers = markers,
+                    polylines = persistentListOf(),
+                    polygon = null
+                ),
                 // No distance, so no profile either
                 triggerElevationUpdate = emptyList()
             )
@@ -522,7 +576,8 @@ class MainViewModel(
                 mapState = it.mapState.copy(
                     clearMap = true,
                     markers = persistentListOf(),
-                    polylines = persistentListOf()
+                    polylines = persistentListOf(),
+                    polygon = null
                 ),
                 // No distance, so no profile either
                 triggerElevationUpdate = emptyList()
@@ -642,7 +697,8 @@ class MainViewModel(
             unitFormatter.formatDistance(distanceInMetres, unitSystem),
             source,
             pathStartsAtLocation,
-            cameraAnimation
+            cameraAnimation,
+            closedShape = if (isShapeClosed) toClosedShape(coordinates) else null
         )
         val newMapState = mapStateMapper.toMapUiState(model)
         _uiState.update { state ->
@@ -652,6 +708,21 @@ class MainViewModel(
             )
         }
     }
+
+    private fun toClosedShape(coordinates: List<Coordinates>) =
+        ClosedShapeUiModel(
+            areaLabel = resourceProvider.get(
+                R.string.map_shape_area,
+                unitFormatter.formatArea(distanceCalculator.calculateArea(coordinates), unitSystem)
+            ),
+            perimeterLabel = resourceProvider.get(
+                R.string.map_shape_perimeter,
+                unitFormatter.formatDistance(
+                    distanceCalculator.calculatePerimeter(coordinates),
+                    unitSystem
+                )
+            )
+        )
 
     companion object {
 

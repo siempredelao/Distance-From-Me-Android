@@ -38,6 +38,7 @@
     <string name="fab_show_chart_description">Mostra gràfic d\'elevació</string>
     <string name="fab_my_location_description">La meva ubicació</string>
     <string name="fab_undo_description">Desfés l\'últim punt</string>
+    <string name="fab_close_shape_description">Tancar la figura</string>
     <string name="fab_project_point_description">Projectar un punt</string>
     <string name="menu_about_title">Quant a</string>
     <string name="menu_help_feedback_title">Ajuda i comentaris</string>
@@ -67,5 +68,7 @@
     <string name="map_hint_add_or_finish">Toqui per afegir punts, o faci una pressió llarga a l\'últim per acabar</string>
     <string name="map_hint_open_details">Toqui l\'etiqueta per veure les adreces, compartir la distància o desar-la</string>
     <string name="map_hint_adjust_points">Faci una pressió llarga en un punt i arrossegui\'l per moure\'l</string>
+    <string name="map_shape_area">Àrea: %1$s</string>
+    <string name="map_shape_perimeter">Perímetre: %1$s</string>
     <string name="map_hint_close">Tancar el consell</string>
 </resources>

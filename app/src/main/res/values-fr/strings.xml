@@ -38,6 +38,7 @@
     <string name="fab_show_chart_description">Afficher le graphique d\'élévation</string>
     <string name="fab_my_location_description">Ma position</string>
     <string name="fab_undo_description">Annuler le dernier point</string>
+    <string name="fab_close_shape_description">Fermer la figure</string>
     <string name="fab_project_point_description">Projeter un point</string>
     <string name="menu_about_title">À propos</string>
     <string name="menu_help_feedback_title">Aide et retours</string>
@@ -67,5 +68,7 @@
     <string name="map_hint_add_or_finish">Touchez pour ajouter des points, ou appuyez longuement sur le dernier pour terminer</string>
     <string name="map_hint_open_details">Touchez l’étiquette pour voir les adresses, partager la distance ou l’enregistrer</string>
     <string name="map_hint_adjust_points">Appuyez longuement sur un point et faites-le glisser pour le déplacer</string>
+    <string name="map_shape_area">Aire : %1$s</string>
+    <string name="map_shape_perimeter">Périmètre : %1$s</string>
     <string name="map_hint_close">Fermer le conseil</string>
 </resources>

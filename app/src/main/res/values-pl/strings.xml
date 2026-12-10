@@ -40,6 +40,7 @@
     <string name="fab_show_chart_description">Pokaż wykres wysokości</string>
     <string name="fab_my_location_description">Moja lokalizacja</string>
     <string name="fab_undo_description">Cofnij ostatni punkt</string>
+    <string name="fab_close_shape_description">Zamknij figurę</string>
     <string name="fab_project_point_description">Wyznacz punkt</string>
     <string name="toast_first_point_needed">Potrzebny jest punkt początkowy. Wybierz punkt.</string>
     <string name="permission_rationale_title">Wymagane uprawnienie do lokalizacji</string>
@@ -64,5 +65,7 @@
     <string name="map_hint_add_or_finish">Dotykaj, aby dodać punkty, lub przytrzymaj ostatni, aby zakończyć</string>
     <string name="map_hint_open_details">Dotknij etykiety, aby zobaczyć adresy, udostępnić odległość lub ją zapisać</string>
     <string name="map_hint_adjust_points">Przytrzymaj punkt i przeciągnij go, aby go przesunąć</string>
+    <string name="map_shape_area">Pole: %1$s</string>
+    <string name="map_shape_perimeter">Obwód: %1$s</string>
     <string name="map_hint_close">Zamknij wskazówkę</string>
 </resources>

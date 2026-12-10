@@ -27,6 +27,8 @@ import kotlinx.collections.immutable.persistentListOf
 data class MapUiState(
     val markers: ImmutableList<MarkerData> = persistentListOf(),
     val polylines: ImmutableList<PolylineData> = persistentListOf(),
+    /** The shape that the points enclose, while it is closed. */
+    val polygon: PolygonData? = null,
     val cameraUpdate: CameraUpdate? = null,
     val clearMap: Boolean = false
 )
@@ -77,6 +79,15 @@ data class PolylineData(
         YELLOW   // For database distances
     }
 }
+
+/**
+ * Data for rendering the shape that a closed path encloses. Its outline includes the leg back to the first point.
+ */
+data class PolygonData(
+    val points: ImmutableList<CoordinatesUiModel>,
+    val color: PolylineData.LineColor,
+    val strokeWidth: Float
+)
 
 /**
  * Camera update instructions.

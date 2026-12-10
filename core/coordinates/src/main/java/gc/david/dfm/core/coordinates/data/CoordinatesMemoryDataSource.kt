@@ -25,15 +25,24 @@ import kotlinx.coroutines.flow.update
 class CoordinatesMemoryDataSource {
 
     private val _coordinates = MutableStateFlow<List<Coordinates>>(emptyList())
+    private val _isClosed = MutableStateFlow(false)
 
     fun observe(): StateFlow<List<Coordinates>> = _coordinates.asStateFlow()
 
+    fun observeClosed(): StateFlow<Boolean> = _isClosed.asStateFlow()
+
+    fun setClosed(closed: Boolean) {
+        _isClosed.value = closed
+    }
+
     fun append(coordinates: Coordinates) {
         _coordinates.update { it + coordinates }
+        _isClosed.value = false
     }
 
     fun removeLast() {
         _coordinates.update { it.dropLast(1) }
+        _isClosed.value = false
     }
 
     fun replaceAt(index: Int, coordinates: Coordinates) {
@@ -46,9 +55,11 @@ class CoordinatesMemoryDataSource {
     fun replaceAll(coordinates: List<Coordinates>) {
         // A copy, so a caller's mutable list can't change the points behind the flow's back
         _coordinates.value = coordinates.toList()
+        _isClosed.value = false
     }
 
     fun clear() {
         _coordinates.update { emptyList() }
+        _isClosed.value = false
     }
 }

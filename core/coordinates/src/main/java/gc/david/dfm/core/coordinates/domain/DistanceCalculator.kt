@@ -103,6 +103,9 @@ class DistanceCalculator {
         return Coordinates(Math.toDegrees(latitude), normaliseLongitude(Math.toDegrees(longitude)))
     }
 
+    /** Whether the points have enough corners to enclose an area. Fewer than that are a point or a line. */
+    fun canEnclose(points: List<Coordinates>) = points.size >= MIN_POINTS_OF_A_SHAPE
+
     /**
      * Calculates the perimeter of the shape that the points enclose: the legs from one point to the next, plus the
      * one that closes the shape, from the last point back to the first. The first point isn't repeated at the end.
@@ -111,7 +114,8 @@ class DistanceCalculator {
      * @return Perimeter in meters, or 0 when there are fewer than 3 points, which enclose nothing.
      */
     fun calculatePerimeter(points: List<Coordinates>): Double {
-        if (points.size < MIN_POINTS_OF_A_SHAPE) return 0.0
+        if (!canEnclose(points)) return 0.0
+
         return calculateTotalDistance(points + points.first())
     }
 
@@ -129,7 +133,8 @@ class DistanceCalculator {
      * @return Area in square meters, or 0 when there are fewer than 3 points, which enclose nothing.
      */
     fun calculateArea(points: List<Coordinates>): Double {
-        if (points.size < MIN_POINTS_OF_A_SHAPE) return 0.0
+        if (!canEnclose(points)) return 0.0
+
         val vectors = points.map { it.toUnitVector() }
         val signedExcess = (1 until vectors.lastIndex).sumOf { index ->
             signedSphericalExcess(vectors.first(), vectors[index], vectors[index + 1])
@@ -161,8 +166,8 @@ class DistanceCalculator {
 
     companion object {
 
-        // The mean radius of the Earth. Public so that other calculations over the same sphere agree with this one
-        const val EARTH_RADIUS_IN_METRES = 6371000.0
+        // The mean radius of the Earth
+        private const val EARTH_RADIUS_IN_METRES = 6371000.0
 
         // Fewer corners than this enclose no area
         private const val MIN_POINTS_OF_A_SHAPE = 3
