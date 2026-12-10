@@ -27,6 +27,9 @@ interface CoordinatesRepository {
 
     fun removeLast()
 
+    /** Moves the point at [index] to [coordinates]. [index] must be one of the stored points. */
+    fun replaceAt(index: Int, coordinates: Coordinates)
+
     fun replaceAll(coordinates: List<Coordinates>)
 
     fun clear()

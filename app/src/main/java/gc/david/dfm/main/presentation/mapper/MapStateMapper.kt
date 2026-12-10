@@ -41,7 +41,7 @@ class MapStateMapper(private val context: Context) {
      */
     fun toMapUiState(model: DrawDistanceUiModel): MapUiState {
         val markers = createMarkers(model)
-        val polylines = createPolylines(model)
+        val polylines = toPolylines(model.positionList, model.source)
         val cameraUpdate = createCameraUpdate(model)
 
         return MapUiState(
@@ -84,12 +84,15 @@ class MapStateMapper(private val context: Context) {
             else -> MarkerData.InfoWindow.Visible(title = model.distanceName, snippet = model.formattedDistance)
         }
 
-    private fun createPolylines(model: DrawDistanceUiModel): ImmutableList<PolylineData> {
-        val coordinates = model.positionList
+    /** The lines that join [coordinates] one after the other, without the markers or the camera. */
+    fun toPolylines(
+        coordinates: List<Coordinates>,
+        source: DrawDistanceUiModel.Source
+    ): ImmutableList<PolylineData> {
         if (coordinates.size < 2) return persistentListOf()
 
         val lineWidth = context.resources.getDimension(R.dimen.map_line_width)
-        val color = createLineColor(model.source)
+        val color = createLineColor(source)
 
         return buildList {
             for (i in 0 until coordinates.lastIndex) {

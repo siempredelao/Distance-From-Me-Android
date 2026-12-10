@@ -82,6 +82,15 @@ class BaseCoordinatesRepositoryTest {
     }
 
     @Test
+    fun `replaceAt delegates to memory data source`() {
+        val coordinates = Coordinates(40.7128, -74.0060)
+
+        repository.replaceAt(1, coordinates)
+
+        verify(memoryDataSource).replaceAt(1, coordinates)
+    }
+
+    @Test
     fun `clear delegates to memory data source`() {
         repository.clear()
 

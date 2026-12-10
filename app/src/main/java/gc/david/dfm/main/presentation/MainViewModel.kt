@@ -27,6 +27,7 @@ import gc.david.dfm.core.distances.domain.GetDistancesUseCase
 import gc.david.dfm.core.distances.domain.GetPositionListUseCase
 import gc.david.dfm.core.distances.domain.model.PositionListResult
 import gc.david.dfm.core.settings.domain.SettingsRepository
+import gc.david.dfm.core.settings.domain.model.CameraAnimation
 import gc.david.dfm.core.units.domain.model.UnitSystem
 import gc.david.dfm.core.units.presentation.UnitFormatter
 import gc.david.dfm.distance.domain.DistanceModeRepository
@@ -448,6 +449,43 @@ class MainViewModel(
         finishPath(destination)
     }
 
+    /**
+     * Triggered while the user drags the marker of the point at [index], which is the index in the stored points,
+     * to [position]. The lines follow the finger. Nothing is stored until [onMarkerDragEnd], and while the user is
+     * still placing points there are no lines to move.
+     */
+    fun onMarkerDrag(index: Int, position: Coordinates) {
+        if (!isPointMovable(index) || !isDistanceDrawn) return
+
+        val moved = coordinates.toMutableList().also { it[index] = position }
+        val polylines = mapStateMapper.toPolylines(moved, DrawDistanceUiModel.Source.MANUAL)
+        _uiState.update { it.copy(mapState = it.mapState.copy(polylines = polylines)) }
+    }
+
+    /**
+     * Triggered when the user drops the marker of the point at [index] on [position]. A distance that is drawn is
+     * measured again, with the elevation profile, and the camera stays where it is. A distance loaded from the
+     * database no longer matches what was saved, so it becomes a manual one.
+     */
+    fun onMarkerDragEnd(index: Int, position: Coordinates) {
+        if (!isPointMovable(index)) return
+
+        val wasDistanceDrawn = isDistanceDrawn
+        coordinatesRepository.replaceAt(index, position)
+
+        if (wasDistanceDrawn) {
+            plotDistances(coordinates, "", DrawDistanceUiModel.Source.MANUAL, CameraAnimation.None)
+        } else {
+            val markers = coordinates.toMarkers()
+            _uiState.update { it.copy(mapState = it.mapState.copy(markers = markers)) }
+        }
+    }
+
+    // The device's location only starts a path, so there is no point of the user's to move there
+    private fun isPointMovable(index: Int) = index in coordinates.indices && !(pathStartsAtLocation && index == 0)
+
+    private val isDistanceDrawn get() = _uiState.value.mapState.polylines.isNotEmpty()
+
     fun onUndoClick() {
         coordinatesRepository.removeLast()
 
@@ -586,7 +624,8 @@ class MainViewModel(
     private fun plotDistances(
         coordinates: List<Coordinates>,
         distanceName: String,
-        source: DrawDistanceUiModel.Source
+        source: DrawDistanceUiModel.Source,
+        cameraAnimation: CameraAnimation = settingsRepository.getCameraAnimation()
     ) {
         val distanceInMetres = distanceCalculator.calculateTotalDistance(coordinates)
         val model = DrawDistanceUiModel(
@@ -595,7 +634,7 @@ class MainViewModel(
             unitFormatter.formatDistance(distanceInMetres, unitSystem),
             source,
             distanceModeRepository.getDistanceMode(),
-            settingsRepository.getCameraAnimation()
+            cameraAnimation
         )
         val newMapState = mapStateMapper.toMapUiState(model)
         _uiState.update { state ->

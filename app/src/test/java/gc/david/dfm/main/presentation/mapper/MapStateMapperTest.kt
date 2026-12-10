@@ -249,6 +249,28 @@ internal class MapStateMapperTest {
         assertEquals(MarkerData.InfoWindow.Visible(title = "1.5 km"), result.markers.last().infoWindow)
     }
 
+    @Test
+    fun `toPolylines joins the points one after the other in the colour of the source`() {
+        val coords = listOf(Coordinates(0.0, 0.0), Coordinates(1.0, 1.0), Coordinates(2.0, 2.0))
+
+        val actual = mapper.toPolylines(coords, DrawDistanceUiModel.Source.MANUAL)
+
+        val expected = persistentListOf(
+            PolylineData(CoordinatesUiModel(0.0, 0.0), CoordinatesUiModel(1.0, 1.0), PolylineData.LineColor.GREEN, LINE_WIDTH),
+            PolylineData(CoordinatesUiModel(1.0, 1.0), CoordinatesUiModel(2.0, 2.0), PolylineData.LineColor.GREEN, LINE_WIDTH)
+        )
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `toPolylines draws nothing for fewer than two points`() {
+        assertEquals(persistentListOf<PolylineData>(), mapper.toPolylines(emptyList(), DrawDistanceUiModel.Source.MANUAL))
+        assertEquals(
+            persistentListOf<PolylineData>(),
+            mapper.toPolylines(listOf(Coordinates(0.0, 0.0)), DrawDistanceUiModel.Source.DATABASE)
+        )
+    }
+
     private fun createDrawDistanceModel(
         coordinates: List<Coordinates> = emptyList(),
         source: DrawDistanceUiModel.Source = DrawDistanceUiModel.Source.MANUAL,

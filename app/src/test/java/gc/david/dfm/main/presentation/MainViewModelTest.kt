@@ -68,6 +68,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -1164,6 +1165,175 @@ class MainViewModelTest {
         assertEquals(emptyList<Coordinates>(), storedPath)
     }
 
+    @Test
+    fun `onMarkerDragEnd moves an intermediate point of a drawn distance and measures it again`() {
+        givenThreePointsDrawn()
+
+        viewModel.onMarkerDragEnd(1, MOVED)
+
+        assertEquals(listOf(POINT_A, MOVED, POINT_C), storedPath)
+        assertEquals(storedPath, drawnPath)
+        assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(storedPath)), markers.last().infoWindow)
+        assertEquals(storedPath, viewModel.uiState.value.triggerElevationUpdate)
+    }
+
+    @Test
+    fun `onMarkerDragEnd moves the last point of a drawn distance`() {
+        givenDistanceDrawn()
+
+        viewModel.onMarkerDragEnd(1, MOVED)
+
+        assertEquals(listOf(POINT_A, MOVED), storedPath)
+        assertEquals(storedPath, drawnPath)
+        assertEquals(MovedUiModel, markers.last().position)
+        assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(storedPath)), markers.last().infoWindow)
+    }
+
+    @Test
+    fun `onMarkerDragEnd moves the first point of a drawn distance in any position mode`() {
+        givenDistanceDrawn()
+
+        viewModel.onMarkerDragEnd(0, MOVED)
+
+        assertEquals(listOf(MOVED, POINT_B), storedPath)
+        assertEquals(storedPath, drawnPath)
+    }
+
+    @Test
+    fun `onMarkerDragEnd keeps the camera where it is`() {
+        whenever(settingsRepository.getCameraAnimation()).thenReturn(CameraAnimation.Animate.Centre)
+        givenDistanceDrawn()
+        assertNotNull(viewModel.uiState.value.mapState.cameraUpdate)
+
+        viewModel.onMarkerDragEnd(1, MOVED)
+
+        assertNull(viewModel.uiState.value.mapState.cameraUpdate)
+    }
+
+    @Test
+    fun `onMarkerDragEnd only redraws the markers while the user is still placing points`() {
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapClick(POINT_B)
+        val elevationBefore = viewModel.uiState.value.triggerElevationUpdate
+
+        viewModel.onMarkerDragEnd(0, MOVED)
+
+        assertEquals(listOf(MOVED, POINT_B), storedPath)
+        assertEquals(listOf(MovedUiModel, POINT_B.toUiModel()), markers.map { it.position })
+        assertEquals(emptyList<Coordinates>(), drawnPath)
+        assertEquals(elevationBefore, viewModel.uiState.value.triggerElevationUpdate)
+        // The next tap goes on with the same path
+        viewModel.onMapClick(POINT_C)
+        assertEquals(listOf(MOVED, POINT_B, POINT_C), storedPath)
+    }
+
+    @Test
+    fun `onMarkerDragEnd turns a distance loaded from the database into a manual one`() = runTest {
+        val positions = listOf(Position(0.0, 1.0), Position(0.0, 2.0))
+        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
+        viewModel.onDistanceToShowSelected(1L, "Home")
+
+        viewModel.onMarkerDragEnd(0, MOVED)
+
+        assertEquals(listOf(MOVED, POINT_C), storedPath)
+        assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(storedPath)), markers.last().infoWindow)
+        assertTrue(viewModel.uiState.value.mapState.polylines.all { it.color == PolylineData.LineColor.GREEN })
+    }
+
+    @Test
+    fun `onMarkerDragEnd moves a point that the user placed in current position mode`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapLongClick(POINT_B)
+
+        viewModel.onMarkerDragEnd(1, MOVED)
+
+        assertEquals(listOf(LONDON, MOVED, POINT_B), storedPath)
+        assertEquals(storedPath, drawnPath)
+    }
+
+    @Test
+    fun `onMarkerDragEnd leaves the device's location where it is in current position mode`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapLongClick(POINT_B)
+        val mapState = viewModel.uiState.value.mapState
+
+        viewModel.onMarkerDragEnd(0, MOVED)
+        viewModel.onMarkerDrag(0, MOVED)
+
+        assertEquals(listOf(LONDON, POINT_A, POINT_B), storedPath)
+        assertEquals(mapState, viewModel.uiState.value.mapState)
+    }
+
+    @Test
+    fun `onMarkerDragEnd ignores a point that is not there`() {
+        givenDistanceDrawn()
+        val mapState = viewModel.uiState.value.mapState
+
+        viewModel.onMarkerDragEnd(2, MOVED)
+        viewModel.onMarkerDragEnd(-1, MOVED)
+
+        assertEquals(listOf(POINT_A, POINT_B), storedPath)
+        assertEquals(mapState, viewModel.uiState.value.mapState)
+    }
+
+    @Test
+    fun `onMarkerDragEnd does nothing when there are no points`() {
+        viewModel.onMarkerDragEnd(0, MOVED)
+
+        assertEquals(emptyList<Coordinates>(), storedPath)
+    }
+
+    @Test
+    fun `onMarkerDrag moves only the lines while the finger is down`() {
+        givenDistanceDrawn()
+        val markersBefore = markers
+        val elevationBefore = viewModel.uiState.value.triggerElevationUpdate
+
+        viewModel.onMarkerDrag(1, MOVED)
+
+        assertEquals(listOf(POINT_A, MOVED), drawnPath)
+        assertEquals(listOf(POINT_A, POINT_B), storedPath)
+        assertEquals(markersBefore, markers)
+        assertEquals(elevationBefore, viewModel.uiState.value.triggerElevationUpdate)
+    }
+
+    @Test
+    fun `onMarkerDrag draws no lines while the user is still placing points`() {
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapClick(POINT_B)
+
+        viewModel.onMarkerDrag(1, MOVED)
+
+        assertEquals(emptyList<Coordinates>(), drawnPath)
+        assertEquals(listOf(POINT_A, POINT_B), storedPath)
+    }
+
+    @Test
+    fun `onMarkerDrag ignores a point that is not there`() {
+        givenDistanceDrawn()
+        val mapState = viewModel.uiState.value.mapState
+
+        viewModel.onMarkerDrag(5, MOVED)
+
+        assertEquals(mapState, viewModel.uiState.value.mapState)
+    }
+
+    @Test
+    fun `onUndoClick after a point was moved removes the last point and keeps the moved one`() {
+        givenThreePointsDrawn()
+        viewModel.onMarkerDragEnd(1, MOVED)
+
+        viewModel.onUndoClick()
+
+        assertEquals(listOf(POINT_A, MOVED), storedPath)
+    }
+
     private fun createViewModel() =
         MainViewModel(
             getDistancesUseCase,
@@ -1198,6 +1368,18 @@ class MainViewModelTest {
         viewModel.onMapLongClick(POINT_B)
     }
 
+    // Draws POINT_A, POINT_B and POINT_C in any position mode
+    private fun givenThreePointsDrawn() {
+        viewModel.onDistanceFromAnyPositionSet()
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapClick(POINT_B)
+        viewModel.onMapLongClick(POINT_C)
+    }
+
+    // The label that the map shows for a path, in the metric system the tests use
+    private fun distanceLabelOf(path: List<Coordinates>) =
+        UnitFormatter(UnitConverter()).formatDistance(DistanceCalculator().calculateTotalDistance(path), UnitSystem.METRIC)
+
     private companion object {
 
         // One degree apart on the equator, so 111.19 km from one to the next
@@ -1205,5 +1387,9 @@ class MainViewModelTest {
         val POINT_B = Coordinates(0.0, 1.0)
         val POINT_C = Coordinates(0.0, 2.0)
         val LONDON = Coordinates(51.5074, -0.1278)
+
+        // A degree north of POINT_B, where a point is dropped after it was dragged
+        val MOVED = Coordinates(1.0, 1.0)
+        val MovedUiModel = MOVED.toUiModel()
     }
 }
