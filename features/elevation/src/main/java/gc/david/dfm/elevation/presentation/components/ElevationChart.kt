@@ -24,6 +24,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +34,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,12 +47,14 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -57,14 +65,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gc.david.dfm.elevation.R
 import gc.david.dfm.elevation.presentation.model.ElevationUiModel
+import gc.david.dfm.elevation.presentation.model.LineOfSightUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlin.math.PI
+import kotlin.math.sin
 
 @Composable
 fun ElevationChart(
     isVisible: Boolean,
     elevationData: ElevationUiModel?,
     onClose: () -> Unit,
+    onLineOfSightToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // The data goes away together with the chart, and the chart that goes away keeps showing its last profile
@@ -83,9 +95,12 @@ fun ElevationChart(
             ElevationProfile(
                 elevation = data,
                 onClose = onClose,
+                onLineOfSightToggle = onLineOfSightToggle,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(100.dp)
+                    // A path with a line of sight has a switch for it, which is clear of the labels of the axis, and
+                    // the line that tells the result: both take room from the profile, shown or not
+                    .height(if (data.lineOfSight != null) HEIGHT_WITH_LINE_OF_SIGHT else HEIGHT)
                     .padding(2.dp)
             )
         }
@@ -96,6 +111,7 @@ fun ElevationChart(
 private fun ElevationProfile(
     elevation: ElevationUiModel,
     onClose: () -> Unit,
+    onLineOfSightToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -103,12 +119,32 @@ private fun ElevationProfile(
             .background(ChartBackground)
             .padding(2.dp)
     ) {
-        ProfileLine(elevation = elevation, modifier = Modifier.fillMaxSize())
-        Text(
-            text = stringResource(R.string.elevation_chart_title, elevation.altitudeUnit),
-            style = TitleStyle,
-            modifier = Modifier.align(Alignment.TopCenter)
-        )
+        val lineOfSight = elevation.shownLineOfSight
+        val lineOfSightText = lineOfSight?.statusText()
+        ProfileLine(elevation = elevation, lineOfSightText = lineOfSightText, modifier = Modifier.fillMaxSize())
+        Column(modifier = Modifier.align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = stringResource(R.string.elevation_chart_title, elevation.altitudeUnit),
+                style = TitleStyle
+            )
+            if (lineOfSight != null && lineOfSightText != null) {
+                // The description of the profile tells it already, so a screen reader doesn't read it twice
+                Text(
+                    text = lineOfSightText,
+                    style = TitleStyle.copy(color = lineOfSight.color()),
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
+            }
+        }
+        // Only a path with a line of sight to show has the switch to show it
+        if (elevation.lineOfSight != null) {
+            LineOfSightSwitch(
+                isOn = elevation.isLineOfSightShown,
+                color = elevation.lineOfSight.color(),
+                onToggle = onLineOfSightToggle,
+                modifier = Modifier.align(Alignment.TopStart)
+            )
+        }
         // The icon is 25dp, but the button has the 48dp that Material asks for, with the icon in its corner
         Box(
             modifier = Modifier
@@ -126,31 +162,52 @@ private fun ElevationProfile(
     }
 }
 
+/** Like the button that closes the chart, 48dp with its icon in the corner, for the line of sight. */
+@Composable
+private fun LineOfSightSwitch(isOn: Boolean, color: Color, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .toggleable(value = isOn, role = Role.Switch, onValueChange = { onToggle() }),
+        contentAlignment = Alignment.TopStart
+    ) {
+        Icon(
+            imageVector = if (isOn) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+            contentDescription = stringResource(R.string.elevation_line_of_sight_switch),
+            tint = if (isOn) color else Color.White.copy(alpha = SWITCH_OFF_ALPHA),
+            modifier = Modifier.size(25.dp)
+        )
+    }
+}
+
 /**
  * The profile as a line over the horizontal lines of its axis, labelled on the left, below the title. Like the chart
  * it replaces, it has no labels for the distance: the samples are evenly spread along the path.
  */
 @Composable
-private fun ProfileLine(elevation: ElevationUiModel, modifier: Modifier = Modifier) {
+private fun ProfileLine(elevation: ElevationUiModel, lineOfSightText: String?, modifier: Modifier = Modifier) {
     val elevations = elevation.elevationList
+    val lineOfSight = elevation.shownLineOfSight
     val locale = LocalConfiguration.current.locales[0]
     val textMeasurer = rememberTextMeasurer()
     // The line is only a drawing, so a screen reader gets its lowest and highest point instead
     val description = ElevationRange.of(elevation.lowest, elevation.highest, locale)?.let {
         stringResource(R.string.elevation_chart_description, it.lowest, it.highest, elevation.altitudeUnit)
-    }
+    }?.let { range -> lineOfSightText?.let { "$range. $it" } ?: range }
 
     Spacer(
         modifier = modifier.semantics { description?.let { contentDescription = it } }.drawWithCache {
             val titleHeight = textMeasurer.measure("0", TitleStyle).size.height
             val labelHeight = textMeasurer.measure("0", LabelStyle).size.height
-            val top = titleHeight.toFloat()
+            // A path with a line of sight has the status of it as a second line under the title, even when it is empty
+            val top = if (elevation.lineOfSight != null) 2f * titleHeight else titleHeight.toFloat()
             // The lowest label is centred on the bottom line, so half of it hangs below
             val bottom = size.height - labelHeight / 2f
             // As many lines as fit without their labels overlapping
             val maxTicks = ((bottom - top) / labelHeight).toInt().plus(1).coerceIn(2, 5)
 
-            val axis = ElevationAxis.of(elevations, maxTicks)
+            // The axis has to fit the line of sight too, which can go above the highest point or below the lowest
+            val axis = ElevationAxis.of(elevation.plottedValues, maxTicks)
             val labels = axis.labels(locale).map { textMeasurer.measure(it, LabelStyle) }
             val left = labels.maxOf { it.size.width } + 4.dp.toPx()
             val right = size.width
@@ -160,9 +217,13 @@ private fun ProfileLine(elevation: ElevationUiModel, modifier: Modifier = Modifi
             val lineWidth = 2.5.dp.toPx()
             val path = Path()
             val stepWidth = (right - left) / (elevations.size - 1).coerceAtLeast(1)
+            fun xOf(index: Int): Float = left + index * stepWidth
             elevations.forEachIndexed { index, elevation ->
-                val x = left + index * stepWidth
-                if (index == 0) path.moveTo(x, yOf(elevation)) else path.lineTo(x, yOf(elevation))
+                if (index == 0) path.moveTo(xOf(index), yOf(elevation)) else path.lineTo(xOf(index), yOf(elevation))
+            }
+            val sightPath = Path()
+            lineOfSight?.sightLine?.forEachIndexed { index, height ->
+                if (index == 0) sightPath.moveTo(xOf(index), yOf(height)) else sightPath.lineTo(xOf(index), yOf(height))
             }
 
             onDrawBehind {
@@ -180,13 +241,56 @@ private fun ProfileLine(elevation: ElevationUiModel, modifier: Modifier = Modifi
                 } else {
                     drawPath(path, LineColor, style = Stroke(width = lineWidth, join = StrokeJoin.Round))
                 }
+
+                if (lineOfSight != null) {
+                    drawPath(
+                        sightPath,
+                        lineOfSight.color(),
+                        style = Stroke(
+                            width = SIGHT_LINE_WIDTH.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH_GAP.toPx()))
+                        )
+                    )
+                }
+                // The obstacle is where the terrain cuts the line
+                if (lineOfSight is LineOfSightUiModel.Blocked) {
+                    drawCircle(
+                        lineOfSight.color(),
+                        radius = OBSTACLE_RADIUS.toPx(),
+                        center = Offset(xOf(lineOfSight.obstacleIndex), yOf(elevations[lineOfSight.obstacleIndex]))
+                    )
+                }
             }
         }
     )
 }
 
+@Composable
+private fun LineOfSightUiModel.statusText() =
+    when (this) {
+        is LineOfSightUiModel.Clear -> stringResource(R.string.elevation_line_of_sight_clear)
+        is LineOfSightUiModel.Blocked -> stringResource(R.string.elevation_line_of_sight_blocked, obstacleDistance)
+    }
+
+private fun LineOfSightUiModel.color() =
+    when (this) {
+        is LineOfSightUiModel.Clear -> ClearSightColor
+        is LineOfSightUiModel.Blocked -> BlockedSightColor
+    }
+
+private val HEIGHT = 100.dp
+private val HEIGHT_WITH_LINE_OF_SIGHT = 124.dp
+private val SIGHT_LINE_WIDTH = 2.dp
+private val DASH = 8.dp
+private val DASH_GAP = 5.dp
+private val OBSTACLE_RADIUS = 4.dp
+private const val SWITCH_OFF_ALPHA = 0.85f
+
 private val ChartBackground = Color(0x66191919)
 private val LineColor = Color(0xFF00FA9A)
+// The line of sight is dashed and a different green from the profile, so the two can be told apart
+private val ClearSightColor = Color(0xFFD4FF8A)
+private val BlockedSightColor = Color(0xFFFF6B6B)
 private val GridColor = Color.White.copy(alpha = 0.6f)
 private val TitleStyle = TextStyle(color = Color.White, fontSize = 15.sp)
 private val LabelStyle = TextStyle(color = Color.White, fontSize = 15.sp)
@@ -194,7 +298,14 @@ private val LabelStyle = TextStyle(color = Color.White, fontSize = 15.sp)
 @Preview(name = "Steep, metres", widthDp = 411)
 @Composable
 private fun ElevationChartSteepPreview() {
-    OnMap { ElevationChart(isVisible = true, elevationData = previewProfile(STEEP_PROFILE, "m"), onClose = {}) }
+    OnMap {
+        ElevationChart(
+            isVisible = true,
+            elevationData = previewProfile(STEEP_PROFILE, "m"),
+            onClose = {},
+            onLineOfSightToggle = {}
+        )
+    }
 }
 
 @Preview(name = "Steep, feet", widthDp = 411)
@@ -204,7 +315,63 @@ private fun ElevationChartFeetPreview() {
         ElevationChart(
             isVisible = true,
             elevationData = previewProfile(STEEP_PROFILE.map { it * FEET_PER_METRE }, "ft"),
-            onClose = {}
+            onClose = {},
+            onLineOfSightToggle = {}
+        )
+    }
+}
+
+@Preview(name = "Clear line of sight", widthDp = 411)
+@Composable
+private fun ElevationChartClearLineOfSightPreview() {
+    // A valley between two ends at the same height
+    val valley = List(40) { 60.0 - 40.0 * sin(PI * it / 39) }
+    OnMap {
+        ElevationChart(
+            isVisible = true,
+            elevationData = previewProfile(valley, "m", LineOfSightUiModel.Clear(straightSightLine(valley))),
+            onClose = {},
+            onLineOfSightToggle = {}
+        )
+    }
+}
+
+@Preview(name = "Blocked line of sight", widthDp = 411)
+@Composable
+private fun ElevationChartBlockedLineOfSightPreview() {
+    OnMap {
+        ElevationChart(
+            isVisible = true,
+            elevationData = previewProfile(
+                STEEP_PROFILE,
+                "m",
+                LineOfSightUiModel.Blocked(
+                    obstacleDistance = "5.4 km",
+                    obstacleIndex = STEEP_PROFILE.indexOf(STEEP_PROFILE.max()),
+                    sightLine = straightSightLine(STEEP_PROFILE)
+                )
+            ),
+            onClose = {},
+            onLineOfSightToggle = {}
+        )
+    }
+}
+
+@Preview(name = "Line of sight, off", widthDp = 411)
+@Composable
+private fun ElevationChartLineOfSightOffPreview() {
+    val valley = List(40) { 60.0 - 40.0 * sin(PI * it / 39) }
+    OnMap {
+        ElevationChart(
+            isVisible = true,
+            elevationData = previewProfile(
+                valley,
+                "m",
+                LineOfSightUiModel.Clear(straightSightLine(valley)),
+                isLineOfSightShown = false
+            ),
+            onClose = {},
+            onLineOfSightToggle = {}
         )
     }
 }
@@ -216,7 +383,8 @@ private fun ElevationChartNearFlatPreview() {
         ElevationChart(
             isVisible = true,
             elevationData = previewProfile(List(40) { 3.0 + (it % 7) * 0.4 }, "m"),
-            onClose = {}
+            onClose = {},
+            onLineOfSightToggle = {}
         )
     }
 }
@@ -224,7 +392,14 @@ private fun ElevationChartNearFlatPreview() {
 @Preview(name = "Without slope", widthDp = 411)
 @Composable
 private fun ElevationChartConstantPreview() {
-    OnMap { ElevationChart(isVisible = true, elevationData = previewProfile(List(40) { 12.0 }, "m"), onClose = {}) }
+    OnMap {
+        ElevationChart(
+            isVisible = true,
+            elevationData = previewProfile(List(40) { 12.0 }, "m"),
+            onClose = {},
+            onLineOfSightToggle = {}
+        )
+    }
 }
 
 @Preview(name = "Below sea level, narrow", widthDp = 320)
@@ -234,7 +409,8 @@ private fun ElevationChartBelowSeaLevelPreview() {
         ElevationChart(
             isVisible = true,
             elevationData = previewProfile(STEEP_PROFILE.map { -it - 20 }, "m"),
-            onClose = {}
+            onClose = {},
+            onLineOfSightToggle = {}
         )
     }
 }
@@ -255,8 +431,24 @@ private fun OnMap(content: @Composable () -> Unit) {
     }
 }
 
-private fun previewProfile(elevations: List<Double>, altitudeUnit: String) =
-    ElevationUiModel(elevationList = elevations.toImmutableList(), altitudeUnit = altitudeUnit)
+private fun previewProfile(
+    elevations: List<Double>,
+    altitudeUnit: String,
+    lineOfSight: LineOfSightUiModel? = null,
+    isLineOfSightShown: Boolean = lineOfSight != null
+) = ElevationUiModel(
+    elevationList = elevations.toImmutableList(),
+    altitudeUnit = altitudeUnit,
+    lineOfSight = lineOfSight,
+    isLineOfSightShown = isLineOfSightShown
+)
+
+// The straight line from eyes at 1.7 m over the first sample to the ground at the last one, without the curvature
+private fun straightSightLine(elevations: List<Double>) =
+    elevations.indices.map { index ->
+        val start = elevations.first() + 1.7
+        start + (elevations.last() - start) * index / elevations.lastIndex
+    }.toImmutableList()
 
 private const val FEET_PER_METRE = 3.28084
 

@@ -19,4 +19,7 @@
     <string name="elevation_chart_title">Elevation profile (%s)</string>
     <string name="elevation_chart_close">Close elevation profile</string>
     <string name="elevation_chart_description">Elevation from %1$s to %2$s %3$s</string>
+    <string name="elevation_line_of_sight_clear">Terrain doesn\'t block the view</string>
+    <string name="elevation_line_of_sight_blocked">Terrain blocks the view after %1$s</string>
+    <string name="elevation_line_of_sight_switch">Line of sight</string>
 </resources>

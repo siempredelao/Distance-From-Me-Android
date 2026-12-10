@@ -314,6 +314,9 @@ class MainActivity : FragmentActivity() {
                     onElevationChartClose = {
                         showChart = false
                     },
+                    onLineOfSightToggle = {
+                        elevationViewModel.onLineOfSightToggled()
+                    },
                     onDistanceSelected = { id, name ->
                         mainViewModel.onDistanceToShowSelected(id, name)
                         mainViewModel.onDistancesLoadedHandled()

@@ -17,17 +17,27 @@
 package gc.david.dfm.elevation.presentation.model
 
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 
 data class ElevationUiModel(
     val elevationList: ImmutableList<Double>,
     val altitudeUnit: String,
     /** Set for a path of two points, which has an observer and a target. */
-    val lineOfSight: LineOfSightUiModel? = null
+    val lineOfSight: LineOfSightUiModel? = null,
+    /** Whether the user wants the line of sight on the chart. It is off until they turn it on. */
+    val isLineOfSightShown: Boolean = false
 ) {
+
+    /** The line of sight to draw: the one there is, while the user wants it. */
+    val shownLineOfSight: LineOfSightUiModel? = lineOfSight.takeIf { isLineOfSightShown }
 
     /** The lowest point of the profile, or null if it has none. */
     val lowest: Double? = elevationList.minOrNull()
 
     /** The highest point of the profile, or null if it has none. */
     val highest: Double? = elevationList.maxOrNull()
+
+    /** Everything the chart has to fit: the profile and, if it is shown, the line of sight. */
+    val plottedValues: ImmutableList<Double> =
+        (elevationList + shownLineOfSight?.sightLine.orEmpty()).toImmutableList()
 }

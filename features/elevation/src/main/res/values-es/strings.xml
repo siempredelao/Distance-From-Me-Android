@@ -3,4 +3,7 @@
     <string name="elevation_chart_title">Perfil de elevación (%s)</string>
     <string name="elevation_chart_close">Cerrar perfil de elevación</string>
     <string name="elevation_chart_description">Elevación de %1$s a %2$s %3$s</string>
+    <string name="elevation_line_of_sight_clear">El terreno no tapa la vista</string>
+    <string name="elevation_line_of_sight_blocked">El terreno tapa la vista tras %1$s</string>
+    <string name="elevation_line_of_sight_switch">Línea de visión</string>
 </resources>

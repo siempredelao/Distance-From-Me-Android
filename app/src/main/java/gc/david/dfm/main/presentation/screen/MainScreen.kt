@@ -140,6 +140,7 @@ fun MainScreen(
     onProjectPointDismiss: () -> Unit,
     onShowChartClick: () -> Unit,
     onElevationChartClose: () -> Unit,
+    onLineOfSightToggle: () -> Unit,
     onDistanceSelected: (id: Long, name: String) -> Unit,
     onRateAppClick: () -> Unit,
     onDistanceSelectionDismiss: () -> Unit,
@@ -259,7 +260,8 @@ fun MainScreen(
                 ElevationChart(
                     isVisible = showChart,
                     elevationData = elevationData,
-                    onClose = onElevationChartClose
+                    onClose = onElevationChartClose,
+                    onLineOfSightToggle = onLineOfSightToggle
                 )
             }
 

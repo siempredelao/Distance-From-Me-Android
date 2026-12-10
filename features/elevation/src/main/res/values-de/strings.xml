@@ -3,4 +3,7 @@
     <string name="elevation_chart_title">Höhenprofil (%s)</string>
     <string name="elevation_chart_close">Höhenprofil schließen</string>
     <string name="elevation_chart_description">Höhe von %1$s bis %2$s %3$s</string>
+    <string name="elevation_line_of_sight_clear">Gelände blockiert die Sicht nicht</string>
+    <string name="elevation_line_of_sight_blocked">Gelände blockiert die Sicht nach %1$s</string>
+    <string name="elevation_line_of_sight_switch">Sichtlinie</string>
 </resources>

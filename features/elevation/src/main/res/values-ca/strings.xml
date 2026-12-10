@@ -3,4 +3,7 @@
     <string name="elevation_chart_title">Perfil d\'elevació (%s)</string>
     <string name="elevation_chart_close">Tancar el perfil d\'elevació</string>
     <string name="elevation_chart_description">Elevació de %1$s a %2$s %3$s</string>
+    <string name="elevation_line_of_sight_clear">El terreny no tapa la vista</string>
+    <string name="elevation_line_of_sight_blocked">El terreny tapa la vista després de %1$s</string>
+    <string name="elevation_line_of_sight_switch">Línia de visió</string>
 </resources>

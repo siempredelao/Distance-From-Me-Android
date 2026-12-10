@@ -56,6 +56,9 @@ class ElevationViewModel(
 
     private var elevationJob: Job? = null
 
+    // Kept for the next paths too, until the app is closed
+    private var isLineOfSightShown = false
+
     fun onCoordinatesSelected(coordinates: List<Coordinates>) {
         // Only the latest coordinates matter, so a slower earlier request must not overwrite them
         elevationJob?.cancel()
@@ -81,7 +84,7 @@ class ElevationViewModel(
         val altitudeUnit = unitFormatter.getAltitudeUnitLabel(unitSystem)
         _uiState.update { current ->
             current.copy(
-                elevation = ElevationUiModel(samples.toAltitudes(), altitudeUnit, lineOfSight),
+                elevation = ElevationUiModel(samples.toAltitudes(), altitudeUnit, lineOfSight, isLineOfSightShown),
                 showChart = true
             )
         }
@@ -109,6 +112,13 @@ class ElevationViewModel(
     }
 
     private fun List<Double>.toAltitudes() = map { unitFormatter.formatAltitude(it, unitSystem) }.toImmutableList()
+
+    fun onLineOfSightToggled() {
+        isLineOfSightShown = !isLineOfSightShown
+        _uiState.update { current ->
+            current.copy(elevation = current.elevation?.copy(isLineOfSightShown = isLineOfSightShown))
+        }
+    }
 
     fun onShowChartHandled() {
         _uiState.update { it.copy(showChart = false) }

@@ -43,6 +43,7 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
+import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
@@ -154,6 +155,55 @@ class ElevationViewModelTest {
             LineOfSightUiModel.Blocked("820.21 yd", 1, persistentListOf(333.66, 387.14)),
             viewModel.uiState.value.elevation?.lineOfSight
         )
+    }
+
+    @Test
+    fun `the line of sight is off until the user turns it on`() = runTest {
+        givenChartEnabled()
+        givenElevation(PATH, SAMPLES)
+
+        viewModel.onCoordinatesSelected(PATH)
+
+        assertFalse(viewModel.uiState.value.elevation!!.isLineOfSightShown)
+    }
+
+    @Test
+    fun `turning the line of sight on and off changes the chart without asking for the elevation again`() = runTest {
+        givenChartEnabled()
+        givenElevation(PATH, SAMPLES)
+        viewModel.onCoordinatesSelected(PATH)
+
+        viewModel.onLineOfSightToggled()
+        assertTrue(viewModel.uiState.value.elevation!!.isLineOfSightShown)
+        viewModel.onLineOfSightToggled()
+        assertFalse(viewModel.uiState.value.elevation!!.isLineOfSightShown)
+
+        verify(getElevationByCoordinatesUseCase, times(1)).invoke(any())
+    }
+
+    @Test
+    fun `the next path keeps the line of sight on or off as the user left it`() = runTest {
+        givenChartEnabled()
+        givenElevation(PATH, SAMPLES)
+        givenElevation(LATER_PATH, SAMPLES)
+        viewModel.onCoordinatesSelected(PATH)
+        viewModel.onLineOfSightToggled()
+
+        viewModel.onCoordinatesSelected(LATER_PATH)
+
+        assertTrue(viewModel.uiState.value.elevation!!.isLineOfSightShown)
+    }
+
+    @Test
+    fun `turning the line of sight on before there is a profile is remembered for the one that comes`() = runTest {
+        givenChartEnabled()
+        givenElevation(PATH, SAMPLES)
+
+        viewModel.onLineOfSightToggled()
+        assertNull(viewModel.uiState.value.elevation)
+        viewModel.onCoordinatesSelected(PATH)
+
+        assertTrue(viewModel.uiState.value.elevation!!.isLineOfSightShown)
     }
 
     @Test
