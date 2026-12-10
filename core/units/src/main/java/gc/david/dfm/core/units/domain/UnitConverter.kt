@@ -42,6 +42,41 @@ class UnitConverter {
     }
 
     /**
+     * Converts an area in square meters to the appropriate unit based on the unit system, so that it reads well:
+     * - Metric: square metres below a hectare (10,000 m²), hectares up to a square kilometre, and square kilometres
+     *   from there.
+     * - Imperial: square feet below an acre, acres up to a square mile, and square miles from there.
+     * Returns raw values without formatting.
+     *
+     * @param squareMetres Area in square meters.
+     * @param system Unit system to convert to.
+     * @return Pair of (converted value, unit symbol).
+     */
+    fun convertArea(squareMetres: Double, system: UnitSystem): Pair<Double, String> {
+        return when (system) {
+            UnitSystem.IMPERIAL -> convertImperialArea(squareMetres)
+            UnitSystem.METRIC -> convertMetricArea(squareMetres)
+        }
+    }
+
+    private fun convertImperialArea(squareMetres: Double): Pair<Double, String> {
+        return when {
+            squareMetres >= SQUARE_MILE_IN_SQUARE_METRES -> (squareMetres / SQUARE_MILE_IN_SQUARE_METRES) to "mi²"
+            squareMetres >= ACRE_IN_SQUARE_METRES -> (squareMetres / ACRE_IN_SQUARE_METRES) to "ac"
+            else -> (squareMetres / SQUARE_FOOT_IN_SQUARE_METRES) to "ft²"
+        }
+    }
+
+    private fun convertMetricArea(squareMetres: Double): Pair<Double, String> {
+        return when {
+            squareMetres >= SQUARE_KILOMETRE_IN_SQUARE_METRES ->
+                (squareMetres / SQUARE_KILOMETRE_IN_SQUARE_METRES) to "km²"
+            squareMetres >= HECTARE_IN_SQUARE_METRES -> (squareMetres / HECTARE_IN_SQUARE_METRES) to "ha"
+            else -> squareMetres to "m²"
+        }
+    }
+
+    /**
      * Converts a distance given in the large unit of the system to meters: kilometres in the metric system and miles
      * in the imperial one, which are the units a long trip is told in.
      *
@@ -103,5 +138,12 @@ class UnitConverter {
         const val KILOMETRE_IN_METRES = 1000.0
         const val YARDS_PER_METRE = 1.093613298337708
         const val FEET_IN_METRES = 0.3048
+
+        // The international foot, mile and acre are exact multiples of the metre
+        const val SQUARE_FOOT_IN_SQUARE_METRES = FEET_IN_METRES * FEET_IN_METRES
+        const val ACRE_IN_SQUARE_METRES = 4046.8564224
+        const val SQUARE_MILE_IN_SQUARE_METRES = MILE_IN_METRES * MILE_IN_METRES
+        const val HECTARE_IN_SQUARE_METRES = 10000.0
+        const val SQUARE_KILOMETRE_IN_SQUARE_METRES = KILOMETRE_IN_METRES * KILOMETRE_IN_METRES
     }
 }

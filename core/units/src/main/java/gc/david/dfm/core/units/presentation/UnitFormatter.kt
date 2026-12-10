@@ -45,6 +45,18 @@ class UnitFormatter(private val converter: UnitConverter) {
     }
 
     /**
+     * Formats an area with unit for display.
+     *
+     * @param areaInSquareMetres Unformatted area in square metres.
+     * @param unitSystem The unit system to use for formatting.
+     * @return Formatted string like "1,234.56 ha".
+     */
+    fun formatArea(areaInSquareMetres: Double, unitSystem: UnitSystem): String {
+        val (value, unit) = converter.convertArea(areaInSquareMetres, unitSystem)
+        return "${decimalFormat.format(value)} $unit"
+    }
+
+    /**
      * Formats altitude for display (normalized to 2 decimals).
      * 
      * @param altitudeInMetres Unformatted altitude in metres.
