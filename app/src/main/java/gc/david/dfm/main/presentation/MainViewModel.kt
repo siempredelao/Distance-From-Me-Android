@@ -619,7 +619,14 @@ class MainViewModel(
 
     // Simple markers, with no distance info yet
     private fun List<Coordinates>.toMarkers() =
-        map { MarkerData(position = it.toUiModel()) }.toImmutableList()
+        mapIndexed { index, coordinates ->
+            MarkerData(
+                position = coordinates.toUiModel(),
+                index = index,
+                // The device's location only starts a path, so it isn't the user's to move
+                isDraggable = !(pathStartsAtLocation && index == 0)
+            )
+        }.toImmutableList()
 
     private fun plotDistances(
         coordinates: List<Coordinates>,
@@ -633,7 +640,7 @@ class MainViewModel(
             distanceName,
             unitFormatter.formatDistance(distanceInMetres, unitSystem),
             source,
-            distanceModeRepository.getDistanceMode(),
+            pathStartsAtLocation,
             cameraAnimation
         )
         val newMapState = mapStateMapper.toMapUiState(model)

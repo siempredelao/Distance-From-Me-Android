@@ -18,14 +18,14 @@ package gc.david.dfm.main.presentation.model
 
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.core.settings.domain.model.CameraAnimation
-import gc.david.dfm.distance.domain.model.DistanceMode
 
 data class DrawDistanceUiModel(
     val positionList: List<Coordinates>,
     val distanceName: String,
     val formattedDistance: String,
     val source: Source,
-    val distanceMode: DistanceMode,
+    /** Whether the first point is the device's location, which only starts the path and isn't the user's to move. */
+    val startsAtLocation: Boolean,
     val cameraAnimation: CameraAnimation
 ) {
 

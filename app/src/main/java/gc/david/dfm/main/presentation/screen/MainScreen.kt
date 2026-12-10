@@ -127,6 +127,8 @@ fun MainScreen(
     onMapClick: (LatLng) -> Unit,
     onMapLongClick: (LatLng) -> Unit,
     onMarkerClick: (MarkerData) -> Unit,
+    onMarkerDrag: (index: Int, position: LatLng) -> Unit,
+    onMarkerDragEnd: (index: Int, position: LatLng) -> Unit,
     onNavigationItemClick: (SideNavigationItemId) -> Unit,
     onMyLocationClick: () -> Unit,
     onUndoClick: () -> Unit,
@@ -216,6 +218,8 @@ fun MainScreen(
                 onMapClick = onMapClick,
                 onMapLongClick = onMapLongClick,
                 onMarkerClick = onMarkerClick,
+                onMarkerDrag = onMarkerDrag,
+                onMarkerDragEnd = onMarkerDragEnd,
                 onCameraUpdateHandled = onCameraUpdateHandled,
                 onMapClearHandled = onMapClearHandled,
                 modifier = Modifier

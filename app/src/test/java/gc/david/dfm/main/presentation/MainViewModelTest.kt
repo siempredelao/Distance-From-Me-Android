@@ -514,7 +514,7 @@ class MainViewModelTest {
         viewModel.onMapClick(POINT_B)
 
         assertEquals(listOf(POINT_A, POINT_B), storedPath)
-        assertEquals(listOf(MarkerData(POINT_A.toUiModel()), MarkerData(POINT_B.toUiModel())), markers)
+        assertEquals(listOf(MarkerData(POINT_A.toUiModel(), 0), MarkerData(POINT_B.toUiModel(), 1)), markers)
     }
 
     @Test
@@ -573,8 +573,8 @@ class MainViewModelTest {
         assertEquals(listOf(POINT_A, POINT_B), drawnPath)
         assertEquals(
             listOf(
-                MarkerData(POINT_A.toUiModel()),
-                MarkerData(POINT_B.toUiModel(), MarkerData.InfoWindow.Visible("111.19 km")),
+                MarkerData(POINT_A.toUiModel(), 0),
+                MarkerData(POINT_B.toUiModel(), 1, MarkerData.InfoWindow.Visible("111.19 km")),
             ),
             markers
         )
@@ -588,7 +588,7 @@ class MainViewModelTest {
         viewModel.onMapLongClick(POINT_B)
 
         assertEquals(listOf(POINT_A, POINT_B), drawnPath)
-        assertEquals(listOf(MarkerData(POINT_B.toUiModel(), MarkerData.InfoWindow.Visible("111.19 km"))), markers)
+        assertEquals(listOf(MarkerData(POINT_B.toUiModel(), 1, MarkerData.InfoWindow.Visible("111.19 km"))), markers)
     }
 
     @Test
@@ -611,7 +611,7 @@ class MainViewModelTest {
 
         assertEquals(listOf(POINT_C), storedPath)
         assertEquals(emptyList<Coordinates>(), drawnPath)
-        assertEquals(listOf(MarkerData(POINT_C.toUiModel())), markers)
+        assertEquals(listOf(MarkerData(POINT_C.toUiModel(), 0)), markers)
     }
 
     @Test
@@ -1049,7 +1049,7 @@ class MainViewModelTest {
         assertEquals(1.0, storedPath.last().longitude, 1e-6)
         assertEquals(storedPath, drawnPath)
         assertEquals(
-            MarkerData(storedPath.last().toUiModel(), MarkerData.InfoWindow.Visible("111.19 km")),
+            MarkerData(storedPath.last().toUiModel(), 1, MarkerData.InfoWindow.Visible("111.19 km")),
             markers.last()
         )
     }
@@ -1322,6 +1322,51 @@ class MainViewModelTest {
         viewModel.onMarkerDrag(5, MOVED)
 
         assertEquals(mapState, viewModel.uiState.value.mapState)
+    }
+
+    @Test
+    fun `every tapped point has a draggable marker with the index of its point`() {
+        viewModel.onDistanceFromAnyPositionSet()
+
+        viewModel.onMapClick(POINT_A)
+        viewModel.onMapClick(POINT_B)
+
+        assertEquals(listOf(0, 1), markers.map { it.index })
+        assertEquals(listOf(true, true), markers.map { it.isDraggable })
+    }
+
+    @Test
+    fun `the marker of the device's location can't be dragged in current position mode`() = runTest {
+        givenLocationTracked()
+        locations.emit(LONDON)
+
+        viewModel.onMapClick(POINT_A)
+
+        assertEquals(listOf(0, 1), markers.map { it.index })
+        assertEquals(listOf(false, true), markers.map { it.isDraggable })
+    }
+
+    @Test
+    fun `a finished path marks its ends with a pin and the points in between with a dot`() {
+        givenThreePointsDrawn()
+
+        assertEquals(listOf(0, 1, 2), markers.map { it.index })
+        assertEquals(
+            listOf(MarkerData.Icon.PIN, MarkerData.Icon.DOT, MarkerData.Icon.PIN),
+            markers.map { it.icon }
+        )
+    }
+
+    @Test
+    fun `a loaded distance keeps its first marker after a point is moved in current position mode`() = runTest {
+        val positions = listOf(Position(0.0, 1.0), Position(0.0, 2.0))
+        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
+        viewModel.onDistanceToShowSelected(1L, "Home")
+
+        viewModel.onMarkerDragEnd(1, MOVED)
+
+        assertEquals(listOf(0, 1), markers.map { it.index })
+        assertEquals(listOf(POINT_B, MOVED), storedPath)
     }
 
     @Test

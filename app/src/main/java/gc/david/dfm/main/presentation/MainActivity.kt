@@ -254,6 +254,12 @@ class MainActivity : FragmentActivity() {
                     onMarkerClick = { 
                         mainViewModel.onInfoWindowClick()
                     },
+                    onMarkerDrag = { index, latLng ->
+                        mainViewModel.onMarkerDrag(index, latLng.toCoordinates())
+                    },
+                    onMarkerDragEnd = { index, latLng ->
+                        mainViewModel.onMarkerDragEnd(index, latLng.toCoordinates())
+                    },
                     onNavigationItemClick = { itemId ->
                         when (itemId) {
                             SideNavigationItemId.CURRENT_POSITION -> {

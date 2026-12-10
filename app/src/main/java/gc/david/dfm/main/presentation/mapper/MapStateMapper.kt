@@ -20,7 +20,6 @@ import android.content.Context
 import gc.david.dfm.R
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.core.settings.domain.model.CameraAnimation
-import gc.david.dfm.distance.domain.model.DistanceMode
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MapUiState
@@ -56,23 +55,21 @@ class MapStateMapper(private val context: Context) {
         val coordinates = model.positionList
         if (coordinates.isEmpty()) return persistentListOf()
 
+        // Every point is marked, so that the user can move it, except the location that the path starts from. The ends
+        // have a pin and the points in between a dot.
         return buildList {
             coordinates.forEachIndexed { index, coordinate ->
                 val isLastMarker = index == coordinates.lastIndex
-                // Show marker at start (for DATABASE or FROM_ANY_POINT) or at end
-                val shouldShowMarker =
-                    (index == 0 && (model.source == DrawDistanceUiModel.Source.DATABASE ||
-                            model.distanceMode == DistanceMode.FROM_ANY_POINT)) ||
-                            isLastMarker
+                if (index == 0 && model.startsAtLocation) return@forEachIndexed
 
-                if (shouldShowMarker) {
-                    add(
-                        MarkerData(
-                            position = coordinate.toUiModel(),
-                            infoWindow = createInfoWindow(isLastMarker, model)
-                        )
+                add(
+                    MarkerData(
+                        position = coordinate.toUiModel(),
+                        index = index,
+                        infoWindow = createInfoWindow(isLastMarker, model),
+                        icon = if (index == 0 || isLastMarker) MarkerData.Icon.PIN else MarkerData.Icon.DOT
                     )
-                }
+                )
             }
         }.toImmutableList()
     }

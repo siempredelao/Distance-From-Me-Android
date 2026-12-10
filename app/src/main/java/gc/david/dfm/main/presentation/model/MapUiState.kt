@@ -36,8 +36,16 @@ data class MapUiState(
  */
 data class MarkerData(
     val position: CoordinatesUiModel,
-    val infoWindow: InfoWindow = InfoWindow.None
+    /** The index of the point that this marker stands for, among the points of the path. */
+    val index: Int,
+    val infoWindow: InfoWindow = InfoWindow.None,
+    /** Whether the user can move the point by dragging this marker. */
+    val isDraggable: Boolean = true,
+    val icon: Icon = Icon.PIN
 ) {
+
+    /** The pin marks a point that starts or ends the path, the dot one in between. */
+    enum class Icon { PIN, DOT }
     
     /**
      * Info window state for a marker.

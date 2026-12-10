@@ -21,7 +21,6 @@ import android.content.res.Resources
 import gc.david.dfm.R
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.core.settings.domain.model.CameraAnimation
-import gc.david.dfm.distance.domain.model.DistanceMode
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.CoordinatesUiModel
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
@@ -68,7 +67,7 @@ internal class MapStateMapperTest {
 
     // TODO add previous behavior where only the end point had a marker?
     @Test
-    fun `creates markers at start and end for FROM_CURRENT_POINT mode`() {
+    fun `marks every point of a loaded distance, the ends with a pin and the others with a dot`() {
         val coords = listOf(
             Coordinates(0.0, 0.0),
             Coordinates(1.0, 1.0),
@@ -77,7 +76,7 @@ internal class MapStateMapperTest {
         val model = createDrawDistanceModel(
             coordinates = coords,
             source = DrawDistanceUiModel.Source.DATABASE,
-            distanceMode = DistanceMode.FROM_CURRENT_POINT,
+            startsAtLocation = false,
             cameraAnimation = CameraAnimation.None
         )
 
@@ -85,12 +84,11 @@ internal class MapStateMapperTest {
 
         val expected = MapUiState(
             markers = persistentListOf(
-                MarkerData(
-                    position = CoordinatesUiModel(0.0, 0.0),
-                    infoWindow = MarkerData.InfoWindow.None
-                ),
+                MarkerData(position = CoordinatesUiModel(0.0, 0.0), index = 0),
+                MarkerData(position = CoordinatesUiModel(1.0, 1.0), index = 1, icon = MarkerData.Icon.DOT),
                 MarkerData(
                     position = CoordinatesUiModel(2.0, 2.0),
+                    index = 2,
                     infoWindow = MarkerData.InfoWindow.Visible(title = "Home", snippet = "1.0 km")
                 )
             ),
@@ -115,7 +113,7 @@ internal class MapStateMapperTest {
     }
 
     @Test
-    fun `creates markers at start and end for FROM_ANY_POINT mode`() {
+    fun `marks every point of a path that starts at a point of the user's`() {
         val coords = listOf(
             Coordinates(0.0, 0.0),
             Coordinates(1.0, 1.0),
@@ -124,7 +122,7 @@ internal class MapStateMapperTest {
         val model = createDrawDistanceModel(
             coordinates = coords,
             source = DrawDistanceUiModel.Source.MANUAL,
-            distanceMode = DistanceMode.FROM_ANY_POINT,
+            startsAtLocation = false,
             cameraAnimation = CameraAnimation.None
         )
 
@@ -132,12 +130,11 @@ internal class MapStateMapperTest {
 
         val expected = MapUiState(
             markers = persistentListOf(
-                MarkerData(
-                    position = CoordinatesUiModel(0.0, 0.0),
-                    infoWindow = MarkerData.InfoWindow.None
-                ),
+                MarkerData(position = CoordinatesUiModel(0.0, 0.0), index = 0),
+                MarkerData(position = CoordinatesUiModel(1.0, 1.0), index = 1, icon = MarkerData.Icon.DOT),
                 MarkerData(
                     position = CoordinatesUiModel(2.0, 2.0),
+                    index = 2,
                     infoWindow = MarkerData.InfoWindow.Visible(title = "Home", snippet = "1.0 km")
                 )
             ),
@@ -226,8 +223,10 @@ internal class MapStateMapperTest {
         val result = mapper.toMapUiState(model)
 
         val expectedMarkers = listOf(
+            MarkerData(position = CoordinatesUiModel(1.0, 1.0), index = 1, icon = MarkerData.Icon.DOT),
             MarkerData(
                 position = CoordinatesUiModel(2.0, 2.0),
+                index = 2,
                 infoWindow = MarkerData.InfoWindow.Visible(title = "Home", snippet = "1.5 km")
             )
         )
@@ -247,6 +246,41 @@ internal class MapStateMapperTest {
         val result = mapper.toMapUiState(model)
 
         assertEquals(MarkerData.InfoWindow.Visible(title = "1.5 km"), result.markers.last().infoWindow)
+    }
+
+    @Test
+    fun `leaves out the marker of the location that the path starts from`() {
+        val coords = listOf(Coordinates(0.0, 0.0), Coordinates(1.0, 1.0), Coordinates(2.0, 2.0))
+        val model = createDrawDistanceModel(coordinates = coords, startsAtLocation = true)
+
+        val result = mapper.toMapUiState(model)
+
+        assertEquals(listOf(1, 2), result.markers.map { it.index })
+    }
+
+    @Test
+    fun `gives each marker the index of its point and lets the user drag it`() {
+        val coords = listOf(Coordinates(0.0, 0.0), Coordinates(1.0, 1.0), Coordinates(2.0, 2.0), Coordinates(3.0, 3.0))
+        val model = createDrawDistanceModel(coordinates = coords, startsAtLocation = false)
+
+        val result = mapper.toMapUiState(model)
+
+        assertEquals(listOf(0, 1, 2, 3), result.markers.map { it.index })
+        assertEquals(
+            listOf(MarkerData.Icon.PIN, MarkerData.Icon.DOT, MarkerData.Icon.DOT, MarkerData.Icon.PIN),
+            result.markers.map { it.icon }
+        )
+        assertEquals(listOf(true, true, true, true), result.markers.map { it.isDraggable })
+    }
+
+    @Test
+    fun `marks the two points of a short path with a pin each`() {
+        val coords = listOf(Coordinates(0.0, 0.0), Coordinates(1.0, 1.0))
+        val model = createDrawDistanceModel(coordinates = coords, startsAtLocation = false)
+
+        val result = mapper.toMapUiState(model)
+
+        assertEquals(listOf(MarkerData.Icon.PIN, MarkerData.Icon.PIN), result.markers.map { it.icon })
     }
 
     @Test
@@ -274,7 +308,7 @@ internal class MapStateMapperTest {
     private fun createDrawDistanceModel(
         coordinates: List<Coordinates> = emptyList(),
         source: DrawDistanceUiModel.Source = DrawDistanceUiModel.Source.MANUAL,
-        distanceMode: DistanceMode = DistanceMode.FROM_CURRENT_POINT,
+        startsAtLocation: Boolean = true,
         cameraAnimation: CameraAnimation = CameraAnimation.Animate.Centre,
         distanceName: String = "Home",
         formattedDistance: String = "1.0 km"
@@ -284,7 +318,7 @@ internal class MapStateMapperTest {
             distanceName = distanceName,
             formattedDistance = formattedDistance,
             source = source,
-            distanceMode = distanceMode,
+            startsAtLocation = startsAtLocation,
             cameraAnimation = cameraAnimation
         )
     }
