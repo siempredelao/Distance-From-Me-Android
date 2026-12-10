@@ -57,6 +57,19 @@ class UnitConverter {
     }
 
     /**
+     * Gets the symbol of the large distance unit of the system, the one [toMetres] takes.
+     *
+     * @param system Unit system.
+     * @return Unit symbol ("km" or "mi").
+     */
+    fun getLargeDistanceUnit(system: UnitSystem): String {
+        return when (system) {
+            UnitSystem.IMPERIAL -> "mi"
+            UnitSystem.METRIC -> "km"
+        }
+    }
+
+    /**
      * Converts altitude in meters to the appropriate unit.
      * Returns raw value without formatting.
      *

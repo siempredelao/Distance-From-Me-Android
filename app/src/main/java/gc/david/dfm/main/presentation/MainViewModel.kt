@@ -41,6 +41,7 @@ import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MainUiState
 import gc.david.dfm.main.presentation.model.MarkerData
+import gc.david.dfm.main.presentation.model.ProjectPointDialogUiModel
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.onboarding.domain.MapHintProcessor
 import gc.david.dfm.onboarding.domain.model.MapHint
@@ -113,6 +114,20 @@ class MainViewModel(
             .observeDistance()
             .map { it.isNotEmpty() }
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+
+    /**
+     * Whether a point can be projected: from the last point of the path, or in current position mode from the
+     * device's location, which starts the path. In any position mode there is nothing to project from until a point
+     * is placed.
+     */
+    val canProjectPoint: StateFlow<Boolean> =
+        combine(
+            coordinatesRepository.observeDistance(),
+            _uiState.map { it.distanceMode }.distinctUntilChanged(),
+            currentLocation
+        ) { points, mode, location ->
+            points.isNotEmpty() || (mode == DistanceMode.FROM_CURRENT_POINT && location != null)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
 
     // The situation that the user is acting on
     private val currentSituation get() = _uiState.value.toMapSituation(currentLocation.value)
@@ -400,6 +415,37 @@ class MainViewModel(
         plotDistances(this@MainViewModel.coordinates, "", DrawDistanceUiModel.Source.MANUAL)
 
         isUserSelectingPoints = false
+    }
+
+    fun onProjectPointClick() {
+        val distanceUnit = unitFormatter.getLargeDistanceUnitLabel(unitSystem)
+        _uiState.update { it.copy(projectPointDialog = ProjectPointDialogUiModel(distanceUnit)) }
+    }
+
+    fun onProjectPointDismiss() {
+        _uiState.update { it.copy(projectPointDialog = null) }
+    }
+
+    /**
+     * Triggered when the user asks to project a point: it goes [distance] away from the path's last point, or from
+     * the device's location when the path is still empty, on [bearingInDegrees], and finishes the path there, as a long
+     * press would. [distance] is in the unit that the dialog showed, which follows the unit setting.
+     */
+    fun onProjectPoint(distance: Double, bearingInDegrees: Double) {
+        _uiState.update { it.copy(projectPointDialog = null) }
+
+        val start = coordinates.lastOrNull()
+            ?: currentLocation.value.takeIf { distanceModeRepository.getDistanceMode() == DistanceMode.FROM_CURRENT_POINT }
+            ?: return
+        val destination = distanceCalculator.calculateDestination(
+            start,
+            unitFormatter.toMetres(distance, unitSystem),
+            bearingInDegrees
+        )
+
+        // Projecting a point finishes the path, which is what the hint to long press asks for
+        mapHintProcessor.onEvent(MapHintEvent.MapLongPressed(currentSituation))
+        finishPath(destination)
     }
 
     fun onUndoClick() {

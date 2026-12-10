@@ -34,4 +34,6 @@ data class MainUiState(
     val isMyLocationButtonVisible: Boolean = false,
     val openShowInfo: Boolean = false,
     val triggerElevationUpdate: List<Coordinates>? = null,
+    /** The dialog to project a point is open while this is not null. */
+    val projectPointDialog: ProjectPointDialogUiModel? = null,
 )

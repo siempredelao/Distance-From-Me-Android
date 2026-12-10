@@ -37,6 +37,7 @@
     <string name="fab_show_chart_description">Afișați graficul de altitudine</string>
     <string name="fab_my_location_description">Locația mea</string>
     <string name="fab_undo_description">Anulați ultimul punct</string>
+    <string name="fab_project_point_description">Proiectați un punct</string>
     <string name="menu_about_title">Despre</string>
     <string name="menu_help_feedback_title">Ajutor și feedback</string>
     <string name="permission_rationale_title">Este necesară permisiunea de localizare</string>
@@ -47,6 +48,16 @@
     <string name="snackbar_location_permission_action">Deschideți setările</string>
     <string name="toast_no_internet_connection">Fără conexiune la internet</string>
     <string name="play_services_not_supported">Acest dispozitiv nu este compatibil cu Serviciile Google Play.</string>
+    <!-- PROJECT A POINT DIALOG -->
+    <string name="dialog_project_point_title">Proiectați un punct</string>
+    <string name="dialog_project_point_distance_label">Distanță (%1$s)</string>
+    <string name="dialog_project_point_distance_error">Introduceți o distanță mai mare de 0</string>
+    <string name="dialog_project_point_bearing_label">Azimut (°)</string>
+    <string name="dialog_project_point_bearing_supporting">În sens orar de la nord: 0° este nordul, 90° este estul</string>
+    <string name="dialog_project_point_bearing_error">Introduceți un azimut de la 0 la 360</string>
+    <string name="dialog_project_point_confirm">Proiectați</string>
+    <string name="dialog_project_point_cancel">Anulați</string>
+
     <string name="map_hint_waiting_for_location">Se așteaptă poziția dvs.…</string>
     <string name="map_hint_measure_from_location">Țineți apăsat pe un loc pentru a măsura distanța de unde vă aflați</string>
     <string name="map_hint_start_anywhere">Atingeți un loc pentru a începe să măsurați</string>

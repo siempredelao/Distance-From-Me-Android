@@ -46,6 +46,7 @@
     <string name="fab_show_chart_description">Show elevation chart</string>
     <string name="fab_my_location_description">My location</string>
     <string name="fab_undo_description">Undo last point</string>
+    <string name="fab_project_point_description">Project a point</string>
 
     <string name="toast_first_point_needed">Starting point needed. Please select a point.</string>
 
@@ -54,6 +55,16 @@
     <string name="permission_rationale_message">This app needs location access to show distances from your current position. Grant permission to continue.\nIf you cancel, you can always select positions from any point on the map.</string>
     <string name="permission_rationale_grant">Grant Permission</string>
     <string name="permission_rationale_cancel">Cancel</string>
+
+    <!-- PROJECT A POINT DIALOG -->
+    <string name="dialog_project_point_title">Project a point</string>
+    <string name="dialog_project_point_distance_label">Distance (%1$s)</string>
+    <string name="dialog_project_point_distance_error">Enter a distance greater than 0</string>
+    <string name="dialog_project_point_bearing_label">Bearing (°)</string>
+    <string name="dialog_project_point_bearing_supporting">Clockwise from north: 0° is north, 90° is east</string>
+    <string name="dialog_project_point_bearing_error">Enter a bearing from 0 to 360</string>
+    <string name="dialog_project_point_confirm">Project</string>
+    <string name="dialog_project_point_cancel">Cancel</string>
 
     <!-- ACTIVITY FEEDBACK -->
 

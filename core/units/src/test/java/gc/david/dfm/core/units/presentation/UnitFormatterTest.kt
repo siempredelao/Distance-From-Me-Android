@@ -142,5 +142,22 @@ class UnitFormatterTest {
 
         assertEquals("ft", result)
     }
-}
 
+    @Test
+    fun `getLargeDistanceUnitLabel returns the unit that the converter names`() {
+        whenever(converter.getLargeDistanceUnit(UnitSystem.METRIC)).thenReturn("km")
+        whenever(converter.getLargeDistanceUnit(UnitSystem.IMPERIAL)).thenReturn("mi")
+
+        assertEquals("km", formatter.getLargeDistanceUnitLabel(UnitSystem.METRIC))
+        assertEquals("mi", formatter.getLargeDistanceUnitLabel(UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun `toMetres returns what the converter makes of the distance`() {
+        whenever(converter.toMetres(3.0, UnitSystem.METRIC)).thenReturn(3000.0)
+        whenever(converter.toMetres(3.0, UnitSystem.IMPERIAL)).thenReturn(4828.032)
+
+        assertEquals(3000.0, formatter.toMetres(3.0, UnitSystem.METRIC))
+        assertEquals(4828.032, formatter.toMetres(3.0, UnitSystem.IMPERIAL))
+    }
+}

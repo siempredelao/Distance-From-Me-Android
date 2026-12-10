@@ -106,6 +106,7 @@ class MainActivity : FragmentActivity() {
                 val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
                 val hint by mainViewModel.hint.collectAsStateWithLifecycle()
                 val isUndoAvailable by mainViewModel.isUndoAvailable.collectAsStateWithLifecycle()
+                val canProjectPoint by mainViewModel.canProjectPoint.collectAsStateWithLifecycle()
                 val elevationUiState by elevationViewModel.uiState.collectAsStateWithLifecycle()
                 val addressUiState by addressViewModel.uiState.collectAsStateWithLifecycle()
                 
@@ -233,6 +234,8 @@ class MainActivity : FragmentActivity() {
                     showChartFab = elevationUiState.elevation != null && !showChart,
                     showMyLocationFab = mainUiState.isMyLocationButtonVisible,
                     showUndoFab = isUndoAvailable,
+                    showProjectPointFab = canProjectPoint,
+                    projectPointDialog = mainUiState.projectPointDialog,
                     distancesToLoad = mainUiState.selectFromDistancesLoaded,
                     addressSuggestions = addressUiState.multipleAddressesFound,
                     isMyLocationEnabled = mainUiState.distanceMode == DistanceMode.FROM_CURRENT_POINT
@@ -284,6 +287,15 @@ class MainActivity : FragmentActivity() {
                     },
                     onUndoClick = {
                         mainViewModel.onUndoClick()
+                    },
+                    onProjectPointClick = {
+                        mainViewModel.onProjectPointClick()
+                    },
+                    onProjectPoint = { distance, bearing ->
+                        mainViewModel.onProjectPoint(distance, bearing)
+                    },
+                    onProjectPointDismiss = {
+                        mainViewModel.onProjectPointDismiss()
                     },
                     onShowChartClick = {
                         showChart = true

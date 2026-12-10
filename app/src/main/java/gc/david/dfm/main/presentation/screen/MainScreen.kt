@@ -44,11 +44,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.AddLocationAlt
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -63,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -86,10 +89,12 @@ import gc.david.dfm.main.presentation.components.DistanceSelectionDialog
 import gc.david.dfm.main.presentation.components.LottieProgress
 import gc.david.dfm.main.presentation.components.MapContent
 import gc.david.dfm.main.presentation.components.NavigationRailWidth
+import gc.david.dfm.main.presentation.components.ProjectPointDialog
 import gc.david.dfm.main.presentation.components.TransparentSearchBar
 import gc.david.dfm.main.presentation.model.DistanceSelectionUiModel
 import gc.david.dfm.main.presentation.model.MapUiState
 import gc.david.dfm.main.presentation.model.MarkerData
+import gc.david.dfm.main.presentation.model.ProjectPointDialogUiModel
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.main.presentation.model.SideNavigationUiState
 import gc.david.dfm.onboarding.domain.model.MapHint
@@ -111,6 +116,8 @@ fun MainScreen(
     showChartFab: Boolean,
     showMyLocationFab: Boolean,
     showUndoFab: Boolean,
+    showProjectPointFab: Boolean,
+    projectPointDialog: ProjectPointDialogUiModel?,
     distancesToLoad: ImmutableList<DistanceSelectionUiModel>?,
     addressSuggestions: ImmutableList<AddressUiModel>?,
     isMyLocationEnabled: Boolean,
@@ -123,6 +130,9 @@ fun MainScreen(
     onNavigationItemClick: (SideNavigationItemId) -> Unit,
     onMyLocationClick: () -> Unit,
     onUndoClick: () -> Unit,
+    onProjectPointClick: () -> Unit,
+    onProjectPoint: (distance: Double, bearingInDegrees: Double) -> Unit,
+    onProjectPointDismiss: () -> Unit,
     onShowChartClick: () -> Unit,
     onElevationChartClose: () -> Unit,
     onDistanceSelected: (id: Long, name: String) -> Unit,
@@ -138,6 +148,9 @@ fun MainScreen(
     // narrower windows show the rail only while it is expanded, over the map
     val hasPermanentRail = currentWindowAdaptiveInfo().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    // The buttons shrink in a window that is not tall enough for all of them, as a phone in landscape
+    val isLowWindow = !currentWindowAdaptiveInfo().windowSizeClass
+        .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     var isRailExpanded by rememberSaveable { mutableStateOf(false) }
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
     // The scrim, the rail and the FAB offset all follow this one transition, so they move together. It can be
@@ -323,36 +336,39 @@ fun MainScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (showChartFab) {
-                    FloatingActionButton(
+                    MapFab(
+                        icon = Icons.AutoMirrored.Filled.ShowChart,
+                        description = stringResource(R.string.fab_show_chart_description),
+                        isSmall = isLowWindow,
                         onClick = onShowChartClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ShowChart,
-                            contentDescription = stringResource(R.string.fab_show_chart_description)
-                        )
-                    }
+                    )
+                }
+
+                if (showProjectPointFab) {
+                    MapFab(
+                        icon = Icons.Default.AddLocationAlt,
+                        description = stringResource(R.string.fab_project_point_description),
+                        isSmall = isLowWindow,
+                        onClick = onProjectPointClick
+                    )
                 }
 
                 if (showUndoFab) {
-                    FloatingActionButton(
+                    MapFab(
+                        icon = Icons.AutoMirrored.Filled.Undo,
+                        description = stringResource(R.string.fab_undo_description),
+                        isSmall = isLowWindow,
                         onClick = onUndoClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Undo,
-                            contentDescription = stringResource(R.string.fab_undo_description)
-                        )
-                    }
+                    )
                 }
 
                 if (showMyLocationFab) {
-                    FloatingActionButton(
+                    MapFab(
+                        icon = Icons.Default.MyLocation,
+                        description = stringResource(R.string.fab_my_location_description),
+                        isSmall = isLowWindow,
                         onClick = onMyLocationClick
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MyLocation,
-                            contentDescription = stringResource(R.string.fab_my_location_description)
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -367,6 +383,14 @@ fun MainScreen(
             )
         }
 
+        projectPointDialog?.let {
+            ProjectPointDialog(
+                distanceUnit = it.distanceUnit,
+                onConfirm = onProjectPoint,
+                onDismiss = onProjectPointDismiss
+            )
+        }
+
         addressSuggestions?.let { items ->
             AddressSuggestionsDialog(
                 addresses = items,
@@ -374,6 +398,23 @@ fun MainScreen(
                 onDismiss = onAddressSuggestionsDismiss
             )
         }
+    }
+}
+
+/** One of the map's buttons, which is the small kind when the window is [isSmall]. */
+@Composable
+private fun MapFab(
+    icon: ImageVector,
+    description: String,
+    isSmall: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val content: @Composable () -> Unit = { Icon(imageVector = icon, contentDescription = description) }
+    if (isSmall) {
+        SmallFloatingActionButton(onClick = onClick, modifier = modifier, content = content)
+    } else {
+        FloatingActionButton(onClick = onClick, modifier = modifier, content = content)
     }
 }
 

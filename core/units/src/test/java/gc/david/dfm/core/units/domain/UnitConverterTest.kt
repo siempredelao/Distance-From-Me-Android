@@ -110,6 +110,16 @@ class UnitConverterTest {
         assertDistance(value, if (system == UnitSystem.METRIC) "km" else "mi", converter.convertDistance(metres, system))
     }
 
+    @Test
+    fun `getLargeDistanceUnit returns kilometres in the metric system`() {
+        assertEquals("km", converter.getLargeDistanceUnit(UnitSystem.METRIC))
+    }
+
+    @Test
+    fun `getLargeDistanceUnit returns miles in the imperial system`() {
+        assertEquals("mi", converter.getLargeDistanceUnit(UnitSystem.IMPERIAL))
+    }
+
     @ParameterizedTest
     @CsvSource(
         "-430.5",

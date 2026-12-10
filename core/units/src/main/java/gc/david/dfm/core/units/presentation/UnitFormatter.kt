@@ -58,6 +58,27 @@ class UnitFormatter(private val converter: UnitConverter) {
     }
 
     /**
+     * Gets the label of the unit a long distance is typed in: kilometres or miles.
+     *
+     * @param unitSystem The unit system.
+     * @return Unit label ("km" or "mi").
+     */
+    fun getLargeDistanceUnitLabel(unitSystem: UnitSystem): String {
+        return converter.getLargeDistanceUnit(unitSystem)
+    }
+
+    /**
+     * Converts a distance typed in the unit of [getLargeDistanceUnitLabel] to metres.
+     *
+     * @param distance Distance in kilometres or miles.
+     * @param unitSystem The unit system the distance is typed in.
+     * @return Distance in metres.
+     */
+    fun toMetres(distance: Double, unitSystem: UnitSystem): Double {
+        return converter.toMetres(distance, unitSystem)
+    }
+
+    /**
      * Gets altitude unit label for display.
      * 
      * @param unitSystem The unit system.

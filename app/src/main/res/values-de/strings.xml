@@ -38,6 +38,7 @@
     <string name="fab_show_chart_description">Diagramm anzeigen</string>
     <string name="fab_my_location_description">Mein Standort</string>
     <string name="fab_undo_description">Letzten Punkt rückgängig machen</string>
+    <string name="fab_project_point_description">Punkt projizieren</string>
     <string name="menu_about_title">Info</string>
     <string name="menu_help_feedback_title">Hilfe &amp; Feedback</string>
     <string name="permission_rationale_title">Standortberechtigung erforderlich</string>
@@ -48,6 +49,16 @@
     <string name="snackbar_location_permission_action">Einstellungen öffnen</string>
     <string name="toast_no_internet_connection">Keine Internetverbindung</string>
     <string name="play_services_not_supported">Dieses Gerät wird von Google Play Services nicht unterstützt.</string>
+
+    <!-- PROJECT A POINT DIALOG -->
+    <string name="dialog_project_point_title">Punkt projizieren</string>
+    <string name="dialog_project_point_distance_label">Entfernung (%1$s)</string>
+    <string name="dialog_project_point_distance_error">Geben Sie eine Entfernung größer als 0 ein</string>
+    <string name="dialog_project_point_bearing_label">Richtung (°)</string>
+    <string name="dialog_project_point_bearing_supporting">Im Uhrzeigersinn von Norden: 0° ist Norden, 90° ist Osten</string>
+    <string name="dialog_project_point_bearing_error">Geben Sie eine Richtung von 0 bis 360 ein</string>
+    <string name="dialog_project_point_confirm">Projizieren</string>
+    <string name="dialog_project_point_cancel">Abbrechen</string>
 
     <!-- MAP HINTS -->
     <string name="map_hint_waiting_for_location">Warten auf Ihre Position…</string>
