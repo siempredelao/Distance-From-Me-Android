@@ -16,11 +16,11 @@
 
 package gc.david.dfm.main.presentation.screen
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateDp
-import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -54,16 +54,22 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.NavigationEventTransitionState
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.window.core.layout.WindowSizeClass
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.MapProperties
@@ -88,6 +94,7 @@ import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.main.presentation.model.SideNavigationUiState
 import gc.david.dfm.onboarding.domain.model.MapHint
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Main screen composable containing the map, navigation rail, search bar, and FABs.
@@ -133,8 +140,11 @@ fun MainScreen(
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     var isRailExpanded by rememberSaveable { mutableStateOf(false) }
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
-    // The scrim, the rail and the FAB offset all follow this one transition, so they move together
-    val railTransition = updateTransition(targetState = isRailExpanded, label = "Rail")
+    // The scrim, the rail and the FAB offset all follow this one transition, so they move together. It can be
+    // seeked, so the back gesture drives it by hand while the finger is down
+    val railState = remember { SeekableTransitionState(isRailExpanded) }
+    val railTransition = rememberTransition(railState, label = "Rail")
+    val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
     val fabOffsetX by railTransition.animateDp(label = "FAB offset") { expanded ->
         // A permanent rail expands over the map's left edge, clear of the buttons on the right
         if (expanded && !hasPermanentRail) NavigationRailWidth else 0.dp
@@ -148,9 +158,26 @@ fun MainScreen(
         Modifier
     }
 
-    BackHandler(enabled = isRailExpanded) {
-        isRailExpanded = false
+    // Read in a flow, not in the composition, so a gesture's progress doesn't recompose the whole screen
+    LaunchedEffect(railState, backState) {
+        snapshotFlow {
+            val gesture = backState.transitionState as? NavigationEventTransitionState.InProgress
+            gesture?.latestEvent?.progress to isRailExpanded
+        }.collectLatest { (progress, expanded) ->
+            if (progress != null) {
+                // Collapsing, as far as the finger has gone
+                railState.seekTo(progress, targetState = false)
+            } else {
+                // Done, cancelled or just toggled: go to where isRailExpanded says, from wherever the rail is
+                railState.animateTo(expanded)
+            }
+        }
     }
+    NavigationBackHandler(
+        state = backState,
+        isBackEnabled = isRailExpanded,
+        onBackCompleted = { isRailExpanded = false }
+    )
 
     Scaffold(
         snackbarHost = {

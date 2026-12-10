@@ -16,8 +16,8 @@
 
 package gc.david.dfm.main.presentation.components
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -48,21 +48,29 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.NavigationEventTransitionState
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import gc.david.dfm.R
 import gc.david.dfm.designsystem.DfmOnSurface
 import gc.david.dfm.onboarding.domain.model.MapHint
 import gc.david.dfm.onboarding.presentation.components.MapHintPill
 import gc.david.dfm.onboarding.presentation.textRes
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * Transparent search bar with gradient background for readability.
@@ -84,9 +92,22 @@ fun TransparentSearchBar(
     var searchText by rememberSaveable { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
 
-    BackHandler(enabled = isSearchActive) {
-        onSearchActiveChange(false)
+    // How far the back gesture has gone, from 0 to 1, for the field to follow. It is read when drawing, so a
+    // gesture doesn't recompose the bar, and it eases back to 0 if the gesture is cancelled
+    val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
+    val backProgress = remember { Animatable(0f) }
+    LaunchedEffect(backState) {
+        snapshotFlow {
+            (backState.transitionState as? NavigationEventTransitionState.InProgress)?.latestEvent?.progress
+        }.collectLatest { progress ->
+            if (progress != null) backProgress.snapTo(progress) else backProgress.animateTo(0f)
+        }
     }
+    NavigationBackHandler(
+        state = backState,
+        isBackEnabled = isSearchActive,
+        onBackCompleted = { onSearchActiveChange(false) }
+    )
 
     Box(
         modifier = modifier
@@ -108,7 +129,19 @@ fun TransparentSearchBar(
                         focusRequester.requestFocus()
                     }
                     // The title is centred in the bar, so the field takes the whole slot to stay at its start
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                    Box(
+                        contentAlignment = Alignment.CenterStart,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            // Fades and shrinks towards its start as the gesture goes on
+                            .graphicsLayer {
+                                val progress = backProgress.value
+                                alpha = 1f - progress
+                                scaleX = 1f - progress * BACK_SCALE_REDUCTION
+                                scaleY = scaleX
+                                transformOrigin = TransformOrigin(0f, 0.5f)
+                            }
+                    ) {
                         OutlinedTextField(
                             value = searchText,
                             onValueChange = { searchText = it },
@@ -215,6 +248,9 @@ private fun HintTitle(hint: MapHint?, onClose: (MapHint) -> Unit) {
         }
     }
 }
+
+// How much smaller the search field gets when the back gesture is all the way through
+private const val BACK_SCALE_REDUCTION = 0.1f
 
 // Material's onSurfaceVariant in a light scheme, which light mode already uses for the hint and the clear icon
 private val SearchFieldHintColor = Color(0xFF49454F)
