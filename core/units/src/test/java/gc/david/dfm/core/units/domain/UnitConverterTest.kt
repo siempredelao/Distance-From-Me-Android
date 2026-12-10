@@ -72,6 +72,46 @@ class UnitConverterTest {
 
     @ParameterizedTest
     @CsvSource(
+        "0.0, 0.0",
+        "1.0, 1000.0",
+        "3.0, 3000.0",
+        "0.0015, 1.5",
+        "20015.086796, 20015086.796",
+    )
+    fun `toMetres takes kilometres in the metric system`(kilometres: Double, expected: Double) {
+        assertEquals(expected, converter.toMetres(kilometres, UnitSystem.METRIC), DELTA)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "0.0, 0.0",
+        "1.0, 1609.344",
+        "3.0, 4828.032",
+        "26.218757, 42194.9996",
+        "100.0, 160934.4",
+    )
+    fun `toMetres takes miles in the imperial system`(miles: Double, expected: Double) {
+        assertEquals(expected, converter.toMetres(miles, UnitSystem.IMPERIAL), 1e-3)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "METRIC, 1.0",
+        "METRIC, 12.5",
+        "IMPERIAL, 1.0",
+        "IMPERIAL, 12.5",
+    )
+    fun `toMetres is the inverse of convertDistance for a trip of a kilometre or a mile and more`(
+        system: UnitSystem,
+        value: Double
+    ) {
+        val metres = converter.toMetres(value, system)
+
+        assertDistance(value, if (system == UnitSystem.METRIC) "km" else "mi", converter.convertDistance(metres, system))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
         "-430.5",
         "0.0",
         "8848.86",

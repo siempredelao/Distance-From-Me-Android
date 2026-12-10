@@ -42,6 +42,21 @@ class UnitConverter {
     }
 
     /**
+     * Converts a distance given in the large unit of the system to meters: kilometres in the metric system and miles
+     * in the imperial one, which are the units a long trip is told in.
+     *
+     * @param value Distance in kilometres or miles.
+     * @param system Unit system the value is in.
+     * @return Distance in meters.
+     */
+    fun toMetres(value: Double, system: UnitSystem): Double {
+        return when (system) {
+            UnitSystem.IMPERIAL -> value * MILE_IN_METRES
+            UnitSystem.METRIC -> value * KILOMETRE_IN_METRES
+        }
+    }
+
+    /**
      * Converts altitude in meters to the appropriate unit.
      * Returns raw value without formatting.
      *

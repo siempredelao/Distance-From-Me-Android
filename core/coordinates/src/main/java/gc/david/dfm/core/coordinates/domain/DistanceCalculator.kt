@@ -77,8 +77,38 @@ class DistanceCalculator {
         return totalDistance
     }
 
-    private companion object {
+    /**
+     * Calculates the point reached by travelling [distanceInMetres] from [start] along a great circle, setting off
+     * on [bearingInDegrees]. It is the direct problem on a sphere with the same radius as [calculateDistance], so
+     * measuring from [start] to the result gives back [distanceInMetres].
+     *
+     * @param start Where the trip starts.
+     * @param distanceInMetres Distance to travel in meters, from 0.
+     * @param bearingInDegrees Initial bearing, clockwise from north: 0 is north, 90 east, 180 south, 270 west.
+     * @return The destination, with its longitude in [-180, 180).
+     */
+    fun calculateDestination(start: Coordinates, distanceInMetres: Double, bearingInDegrees: Double): Coordinates {
+        val angularDistance = distanceInMetres / EARTH_RADIUS_IN_METRES
+        val bearing = Math.toRadians(bearingInDegrees)
+        val startLatitude = Math.toRadians(start.latitude)
+        val startLongitude = Math.toRadians(start.longitude)
+        val sinLatitude = sin(startLatitude) * cos(angularDistance) +
+                cos(startLatitude) * sin(angularDistance) * cos(bearing)
+        // The rounding can leave it a hair outside what asin takes
+        val latitude = asin(sinLatitude.coerceIn(-1.0, 1.0))
+        val longitude = startLongitude + atan2(
+            sin(bearing) * sin(angularDistance) * cos(startLatitude),
+            cos(angularDistance) - sin(startLatitude) * sinLatitude
+        )
+        return Coordinates(Math.toDegrees(latitude), normaliseLongitude(Math.toDegrees(longitude)))
+    }
 
+    // Wraps any longitude into [-180, 180), so a trip across the antimeridian comes out on the other side
+    private fun normaliseLongitude(degrees: Double): Double = ((degrees + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+
+    companion object {
+
+        // The mean radius of the Earth. Public so that other calculations over the same sphere agree with this one
         const val EARTH_RADIUS_IN_METRES = 6371000.0
     }
 }
