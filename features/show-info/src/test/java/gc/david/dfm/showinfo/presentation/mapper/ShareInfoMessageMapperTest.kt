@@ -36,7 +36,7 @@ class ShareInfoMessageMapperTest {
     }
 
     @Test
-    fun `mapMessage creates formatted message`() {
+    fun `mapDistanceMessage creates formatted message`() {
         val originAddress = "123 Main St"
         val destinationAddress = "456 Oak Ave"
         val distance = "10 km"
@@ -48,7 +48,7 @@ class ShareInfoMessageMapperTest {
         whenever(resourceProvider.get(R.string.share_distance_there_are_message))
             .thenReturn("Distance:")
 
-        val result = mapper.mapMessage(originAddress, destinationAddress, distance)
+        val result = mapper.mapDistanceMessage(originAddress, destinationAddress, distance)
 
         val expected = """Distance From Me (https://play.google.com/store/apps/details?id=gc.david.dfm)
 From:
@@ -64,7 +64,7 @@ Distance:
     }
 
     @Test
-    fun `mapMessage handles empty strings`() {
+    fun `mapDistanceMessage handles empty strings`() {
         whenever(resourceProvider.get(R.string.share_distance_from_message))
             .thenReturn("From:")
         whenever(resourceProvider.get(R.string.share_distance_to_message))
@@ -72,7 +72,7 @@ Distance:
         whenever(resourceProvider.get(R.string.share_distance_there_are_message))
             .thenReturn("Distance:")
 
-        val result = mapper.mapMessage("", "", "")
+        val result = mapper.mapDistanceMessage("", "", "")
 
         val expected = """Distance From Me (https://play.google.com/store/apps/details?id=gc.david.dfm)
 From:
@@ -86,5 +86,26 @@ Distance:
 
         assertEquals(expected, result)
     }
-}
 
+    @Test
+    fun `mapShapeMessage tells the area and the perimeter instead of a distance`() {
+        whenever(resourceProvider.get(R.string.share_distance_from_message))
+            .thenReturn("From:")
+        whenever(resourceProvider.get(R.string.share_distance_to_message))
+            .thenReturn("To:")
+
+        val result = mapper.mapShapeMessage("123 Main St", "456 Oak Ave", "Area: 2 km²", "Perimeter: 5 km")
+
+        val expected = """Distance From Me (https://play.google.com/store/apps/details?id=gc.david.dfm)
+From:
+123 Main St
+
+To:
+456 Oak Ave
+
+Area: 2 km²
+Perimeter: 5 km"""
+
+        assertEquals(expected, result)
+    }
+}

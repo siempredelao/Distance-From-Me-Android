@@ -21,7 +21,8 @@ import gc.david.dfm.core.coordinates.domain.model.Coordinates
 data class ShowInfoUiState(
     val originAddress: String = "",
     val destinationAddress: String = "",
-    val distanceMessage: String = "",
+    // Null until onStart finds a distance to show
+    val measure: MeasureUiModel? = null,
     val isLoading: Boolean = false,
     val userMessage: String? = null,
     val shareIntentData: ShareIntentData? = null,

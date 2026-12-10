@@ -30,6 +30,7 @@ import gc.david.dfm.core.units.presentation.UnitFormatter
 import gc.david.dfm.showinfo.R
 import gc.david.dfm.showinfo.presentation.mapper.AddressFormatter
 import gc.david.dfm.showinfo.presentation.mapper.ShareInfoMessageMapper
+import gc.david.dfm.showinfo.presentation.model.MeasureUiModel
 import gc.david.dfm.showinfo.presentation.model.SaveDialogData
 import gc.david.dfm.showinfo.presentation.model.ShareIntentData
 import gc.david.dfm.showinfo.presentation.model.ShowInfoUiState
@@ -85,17 +86,37 @@ class ShowInfoViewModel(
         val distance = unitFormatter.formatDistance(distanceInMetres, unitSystem)
         this.inputParams = InputParams(positionsList, distance)
         // The coordinates and the distance are known without a connection, so show them until the addresses are found
-        val distanceMessage = resourceProvider.get(R.string.info_distance_title, distance)
+        // A closed shape tells its perimeter instead of a distance, which would only differ by the last leg
+        val measure =
+            if (coordinatesRepository.observeClosed().value) {
+                MeasureUiModel.Shape(formatArea(positionsList), formatPerimeter(positionsList))
+            } else {
+                MeasureUiModel.Distance(formatDistance(distance))
+            }
         _uiState.update {
             it.copy(
                 originAddress = formatWithCoordinates(null, positionsList.first()),
                 destinationAddress = formatWithCoordinates(null, positionsList.last()),
-                distanceMessage = distanceMessage,
+                measure = measure,
             )
         }
 
         load(positionsList)
     }
+
+    private fun formatDistance(distance: String) = resourceProvider.get(R.string.info_distance_title, distance)
+
+    private fun formatArea(positionsList: List<Coordinates>) =
+        resourceProvider.get(
+            R.string.info_area_title,
+            unitFormatter.formatArea(distanceCalculator.calculateArea(positionsList), unitSystem)
+        )
+
+    private fun formatPerimeter(positionsList: List<Coordinates>) =
+        resourceProvider.get(
+            R.string.info_perimeter_title,
+            unitFormatter.formatDistance(distanceCalculator.calculatePerimeter(positionsList), unitSystem)
+        )
 
     fun onRefresh() {
         val params = inputParams ?: return
@@ -176,12 +197,22 @@ class ShowInfoViewModel(
     fun onShare() {
         val params = inputParams ?: return
         val subject = shareInfoMessageMapper.getSubject()
+        val originAddress = lookedUpAddresses.origin.toShareText(params.positionsList.first())
+        val destinationAddress = lookedUpAddresses.destination.toShareText(params.positionsList.last())
         val message =
-            shareInfoMessageMapper.mapMessage(
-                originAddress = lookedUpAddresses.origin.toShareText(params.positionsList.first()),
-                destinationAddress = lookedUpAddresses.destination.toShareText(params.positionsList.last()),
-                distance = params.distance,
-            )
+            when (val measure = _uiState.value.measure) {
+                is MeasureUiModel.Shape -> shareInfoMessageMapper.mapShapeMessage(
+                    originAddress = originAddress,
+                    destinationAddress = destinationAddress,
+                    areaMessage = measure.areaMessage,
+                    perimeterMessage = measure.perimeterMessage,
+                )
+                else -> shareInfoMessageMapper.mapDistanceMessage(
+                    originAddress = originAddress,
+                    destinationAddress = destinationAddress,
+                    distance = params.distance,
+                )
+            }
 
         _uiState.update {
             it.copy(

@@ -23,14 +23,28 @@ class ShareInfoMessageMapper(private val resourceProvider: ResourceProvider) {
 
     fun getSubject(): String = APP_HEADER
 
-    fun mapMessage(
+    fun mapDistanceMessage(
         originAddress: String,
         destinationAddress: String,
         distance: String,
     ): String {
+        val thereAreLabel = resourceProvider.get(R.string.share_distance_there_are_message)
+
+        return buildMessage(originAddress, destinationAddress, lastBlock = "$thereAreLabel\n$distance")
+    }
+
+    /** The message of a closed shape, which tells its area and perimeter instead of a distance. */
+    fun mapShapeMessage(
+        originAddress: String,
+        destinationAddress: String,
+        areaMessage: String,
+        perimeterMessage: String,
+    ): String =
+        buildMessage(originAddress, destinationAddress, lastBlock = "$areaMessage\n$perimeterMessage")
+
+    private fun buildMessage(originAddress: String, destinationAddress: String, lastBlock: String): String {
         val fromLabel = resourceProvider.get(R.string.share_distance_from_message)
         val toLabel = resourceProvider.get(R.string.share_distance_to_message)
-        val thereAreLabel = resourceProvider.get(R.string.share_distance_there_are_message)
 
         return """$APP_HEADER
 $fromLabel
@@ -39,8 +53,7 @@ $originAddress
 $toLabel
 $destinationAddress
 
-$thereAreLabel
-$distance"""
+$lastBlock"""
     }
 
     private companion object {
