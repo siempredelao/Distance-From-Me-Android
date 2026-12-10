@@ -93,6 +93,32 @@ class MapHintProcessorTest {
         )
     }
 
+    @ParameterizedTest
+    @EnumSource(DistanceMode::class)
+    fun `adjusts the points once the details have been opened`(distanceMode: DistanceMode) = runTest {
+        processor.onEvent(MapHintEvent.DetailsOpened)
+
+        assertEquals(
+            listOf(MapHint.ADJUST_POINTS),
+            hintsFor(situation(distanceMode, hasPoints = true, isDistanceDrawn = true))
+        )
+    }
+
+    @Test
+    fun `shows the details of a drawn distance before how to adjust its points`() = runTest {
+        val drawn = situationOf(MapHint.OPEN_DETAILS)
+        val hints = mutableListOf<MapHint?>()
+        val situation = MutableStateFlow(drawn)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            processor.observeHint(situation).toList(hints)
+        }
+
+        processor.onEvent(MapHintEvent.DetailsOpened)
+        processor.onEvent(MapHintEvent.PointMoved)
+
+        assertEquals(listOf(MapHint.OPEN_DETAILS, MapHint.ADJUST_POINTS, null), hints)
+    }
+
     @Test
     fun `follows the situation without repeating a hint`() = runTest {
         val empty = situation(DistanceMode.FROM_ANY_POINT)
@@ -104,12 +130,15 @@ class MapHintProcessorTest {
         )
     }
 
+    // Closing the details hint leaves the one for adjusting the points to show, so it has its own test above
     @ParameterizedTest
-    @EnumSource(MapHint::class, names = ["WAITING_FOR_LOCATION"], mode = EnumSource.Mode.EXCLUDE)
+    @EnumSource(MapHint::class, names = ["WAITING_FOR_LOCATION", "OPEN_DETAILS"], mode = EnumSource.Mode.EXCLUDE)
     fun `a closed hint is not shown again`(hint: MapHint) = runTest {
-        processor.onEvent(MapHintEvent.HintClosed(hint))
+        // The hint for adjusting the points only follows once the one for the details has been seen
+        val closed = if (hint == MapHint.ADJUST_POINTS) setOf(MapHint.OPEN_DETAILS, hint) else setOf(hint)
+        closed.forEach { processor.onEvent(MapHintEvent.HintClosed(it)) }
 
-        assertEquals(setOf(hint), seenHints())
+        assertEquals(closed, seenHints())
         assertEquals(listOf(null), hintsFor(situationOf(hint)))
     }
 
@@ -170,6 +199,13 @@ class MapHintProcessorTest {
         assertEquals(setOf(MapHint.OPEN_DETAILS), seenHints())
     }
 
+    @Test
+    fun `moving a point does what the adjusting hint says`() = runTest {
+        processor.onEvent(MapHintEvent.PointMoved)
+
+        assertEquals(setOf(MapHint.ADJUST_POINTS), seenHints())
+    }
+
     private suspend fun seenHints() = hintRepository.observeSeenHints().first()
 
     private fun situationOf(hint: MapHint) =
@@ -178,7 +214,7 @@ class MapHintProcessorTest {
             MapHint.MEASURE_FROM_LOCATION -> situation(DistanceMode.FROM_CURRENT_POINT)
             MapHint.START_ANYWHERE -> situation(DistanceMode.FROM_ANY_POINT)
             MapHint.ADD_OR_FINISH -> situation(DistanceMode.FROM_ANY_POINT, hasPoints = true)
-            MapHint.OPEN_DETAILS ->
+            MapHint.OPEN_DETAILS, MapHint.ADJUST_POINTS ->
                 situation(DistanceMode.FROM_ANY_POINT, hasPoints = true, isDistanceDrawn = true)
         }
 

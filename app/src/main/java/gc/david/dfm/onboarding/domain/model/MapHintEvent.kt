@@ -30,4 +30,7 @@ sealed interface MapHintEvent {
     data class MapLongPressed(val situation: MapSituation) : MapHintEvent
 
     data object DetailsOpened : MapHintEvent
+
+    /** The user dropped a point somewhere else, wherever the path was. */
+    data object PointMoved : MapHintEvent
 }

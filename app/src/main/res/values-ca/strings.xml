@@ -66,5 +66,6 @@
     <string name="map_hint_start_anywhere">Toqui un lloc per començar a mesurar</string>
     <string name="map_hint_add_or_finish">Toqui per afegir punts, o faci una pressió llarga a l\'últim per acabar</string>
     <string name="map_hint_open_details">Toqui l\'etiqueta per veure les adreces, compartir la distància o desar-la</string>
+    <string name="map_hint_adjust_points">Faci una pressió llarga en un punt i arrossegui\'l per moure\'l</string>
     <string name="map_hint_close">Tancar el consell</string>
 </resources>

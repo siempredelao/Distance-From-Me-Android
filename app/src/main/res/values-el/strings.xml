@@ -63,5 +63,6 @@
     <string name="map_hint_start_anywhere">Πατήστε ένα μέρος για να ξεκινήσετε τη μέτρηση</string>
     <string name="map_hint_add_or_finish">Πατήστε για να προσθέσετε σημεία ή πατήστε παρατεταμένα το τελευταίο για να ολοκληρώσετε</string>
     <string name="map_hint_open_details">Πατήστε την ετικέτα για να δείτε τις διευθύνσεις, να μοιραστείτε την απόσταση ή να την αποθηκεύσετε</string>
+    <string name="map_hint_adjust_points">Πατήστε παρατεταμένα ένα σημείο και σύρετέ το για να το μετακινήσετε</string>
     <string name="map_hint_close">Κλείσιμο υπόδειξης</string>
 </resources>

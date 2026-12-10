@@ -77,5 +77,6 @@
     <string name="map_hint_start_anywhere">Tap a place to start measuring</string>
     <string name="map_hint_add_or_finish">Tap to add points, or long press the last one to finish</string>
     <string name="map_hint_open_details">Tap the label to see the addresses, share the distance or save it</string>
+    <string name="map_hint_adjust_points">Long press a point and drag it to move it</string>
     <string name="map_hint_close">Close hint</string>
 </resources>

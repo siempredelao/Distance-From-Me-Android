@@ -881,6 +881,9 @@ class MainViewModelTest {
         assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)
 
         viewModel.onInfoWindowClick()
+        assertEquals(MapHint.ADJUST_POINTS, viewModel.hint.value)
+
+        viewModel.onMarkerDragEnd(0, MOVED)
         assertNull(viewModel.hint.value)
     }
 
@@ -1175,6 +1178,17 @@ class MainViewModelTest {
         assertEquals(storedPath, drawnPath)
         assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(storedPath)), markers.last().infoWindow)
         assertEquals(storedPath, viewModel.uiState.value.triggerElevationUpdate)
+    }
+
+    @Test
+    fun `moving a point retires the hint that teaches it, even before the details are opened`() {
+        givenThreePointsDrawn()
+        assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)
+
+        viewModel.onMarkerDragEnd(1, MOVED)
+        viewModel.onInfoWindowClick()
+
+        assertNull(viewModel.hint.value)
     }
 
     @Test

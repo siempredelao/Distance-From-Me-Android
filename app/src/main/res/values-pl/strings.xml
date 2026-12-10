@@ -63,5 +63,6 @@
     <string name="map_hint_start_anywhere">Dotknij miejsca, aby zacząć pomiar</string>
     <string name="map_hint_add_or_finish">Dotykaj, aby dodać punkty, lub przytrzymaj ostatni, aby zakończyć</string>
     <string name="map_hint_open_details">Dotknij etykiety, aby zobaczyć adresy, udostępnić odległość lub ją zapisać</string>
+    <string name="map_hint_adjust_points">Przytrzymaj punkt i przeciągnij go, aby go przesunąć</string>
     <string name="map_hint_close">Zamknij wskazówkę</string>
 </resources>

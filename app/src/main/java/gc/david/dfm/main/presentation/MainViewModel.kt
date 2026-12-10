@@ -470,6 +470,7 @@ class MainViewModel(
     fun onMarkerDragEnd(index: Int, position: Coordinates) {
         if (!isPointMovable(index)) return
 
+        mapHintProcessor.onEvent(MapHintEvent.PointMoved)
         val wasDistanceDrawn = isDistanceDrawn
         coordinatesRepository.replaceAt(index, position)
 

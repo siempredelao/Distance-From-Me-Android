@@ -35,7 +35,7 @@ class MapHintProcessor(private val hintRepository: HintRepository) {
     /** The hint for each [situation], or null when there is nothing to say. */
     fun observeHint(situation: Flow<MapSituation>): Flow<MapHint?> =
         combine(situation, hintRepository.observeSeenHints()) { current, seen ->
-            current.toHint()?.takeUnless { it in seen }
+            current.toHints().firstOrNull { it !in seen }
         }.distinctUntilChanged()
 
     fun onEvent(event: MapHintEvent) {
@@ -44,12 +44,13 @@ class MapHintProcessor(private val hintRepository: HintRepository) {
             is MapHintEvent.MapTapped -> retireHint(event.situation, TAP_HINTS)
             is MapHintEvent.MapLongPressed -> retireHint(event.situation, LONG_PRESS_HINTS)
             MapHintEvent.DetailsOpened -> retire(MapHint.OPEN_DETAILS)
+            MapHintEvent.PointMoved -> retire(MapHint.ADJUST_POINTS)
         }
     }
 
-    // Retires the hint for the situation if it's one of those that the gesture follows
+    // Retires the hints for the situation that are among those that the gesture follows
     private fun retireHint(situation: MapSituation, followedHints: Set<MapHint>) {
-        situation.toHint()?.takeIf { it in followedHints }?.let(::retire)
+        situation.toHints().filter { it in followedHints }.forEach(::retire)
     }
 
     private fun retire(hint: MapHint) {
@@ -58,16 +59,17 @@ class MapHintProcessor(private val hintRepository: HintRepository) {
         }
     }
 
-    private fun MapSituation.toHint(): MapHint? =
+    // The hints that fit the situation, in the order in which they are worth showing: the first one not seen wins
+    private fun MapSituation.toHints(): List<MapHint> =
         when {
-            isDistanceDrawn -> MapHint.OPEN_DETAILS
-            hasPoints -> MapHint.ADD_OR_FINISH
+            isDistanceDrawn -> listOf(MapHint.OPEN_DETAILS, MapHint.ADJUST_POINTS)
+            hasPoints -> listOf(MapHint.ADD_OR_FINISH)
             else -> when (distanceMode) {
-                DistanceMode.FROM_ANY_POINT -> MapHint.START_ANYWHERE
+                DistanceMode.FROM_ANY_POINT -> listOf(MapHint.START_ANYWHERE)
                 // Without permission there is no location to wait for
-                DistanceMode.FROM_CURRENT_POINT if !isLocationPermissionGranted -> null
-                DistanceMode.FROM_CURRENT_POINT if !hasLocation -> MapHint.WAITING_FOR_LOCATION
-                DistanceMode.FROM_CURRENT_POINT -> MapHint.MEASURE_FROM_LOCATION
+                DistanceMode.FROM_CURRENT_POINT if !isLocationPermissionGranted -> emptyList()
+                DistanceMode.FROM_CURRENT_POINT if !hasLocation -> listOf(MapHint.WAITING_FOR_LOCATION)
+                DistanceMode.FROM_CURRENT_POINT -> listOf(MapHint.MEASURE_FROM_LOCATION)
             }
         }
 

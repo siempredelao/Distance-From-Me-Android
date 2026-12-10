@@ -63,5 +63,6 @@
     <string name="map_hint_start_anywhere">Atingeți un loc pentru a începe să măsurați</string>
     <string name="map_hint_add_or_finish">Atingeți pentru a adăuga puncte sau țineți apăsat pe ultimul pentru a termina</string>
     <string name="map_hint_open_details">Atingeți eticheta pentru a vedea adresele, a partaja distanța sau a o salva</string>
+    <string name="map_hint_adjust_points">Țineți apăsat pe un punct și trageți-l pentru a-l muta</string>
     <string name="map_hint_close">Închideți sfatul</string>
 </resources>

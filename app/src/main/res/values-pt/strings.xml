@@ -66,5 +66,6 @@
     <string name="map_hint_start_anywhere">Toque num local para começar a medir</string>
     <string name="map_hint_add_or_finish">Toque para adicionar pontos ou mantenha premido o último para terminar</string>
     <string name="map_hint_open_details">Toque na etiqueta para ver os endereços, partilhar a distância ou guardá-la</string>
+    <string name="map_hint_adjust_points">Mantenha premido um ponto e arraste-o para o mover</string>
     <string name="map_hint_close">Fechar sugestão</string>
 </resources>

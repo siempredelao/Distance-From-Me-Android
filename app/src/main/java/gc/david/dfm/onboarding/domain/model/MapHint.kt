@@ -40,4 +40,7 @@ enum class MapHint(
 
     /** The label of a drawn distance opens its details. */
     OPEN_DETAILS,
+
+    /** A long press on a point of a drawn distance, then a drag, moves it. */
+    ADJUST_POINTS,
 }
