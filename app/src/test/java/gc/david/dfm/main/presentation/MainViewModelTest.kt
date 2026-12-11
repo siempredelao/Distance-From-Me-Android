@@ -40,6 +40,7 @@ import gc.david.dfm.location.domain.LocationRepository
 import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.domain.model.StoredDistances
+import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
@@ -1427,8 +1428,7 @@ class MainViewModelTest {
             resourceProvider,
             settingsRepository,
             distanceModeRepository,
-            locationRepository,
-            permissionChecker,
+            LocationTracker(locationRepository, permissionChecker),
             coordinatesRepository,
             DistanceCalculator(),
             UnitFormatter(UnitConverter()),

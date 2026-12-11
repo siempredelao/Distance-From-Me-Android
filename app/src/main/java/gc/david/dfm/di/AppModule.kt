@@ -34,6 +34,7 @@ import gc.david.dfm.location.domain.LocationRepository
 import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.presentation.MainViewModel
+import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
@@ -64,6 +65,8 @@ val appModule = module {
     single<HintRepository> { BaseHintRepository(get()) }
     // One per map screen, so anything it comes to remember starts again with the screen
     factory { MapHintProcessor(get()) }
+    // One per map screen, like the hint processor: it remembers the location and whether the screen has started
+    factory { LocationTracker(get(), get()) }
     single { GetStoredDistancesUseCase(get()) }
-    viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }

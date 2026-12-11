@@ -32,9 +32,8 @@ import gc.david.dfm.core.units.domain.model.UnitSystem
 import gc.david.dfm.core.units.presentation.UnitFormatter
 import gc.david.dfm.distance.domain.DistanceModeRepository
 import gc.david.dfm.distance.domain.model.DistanceMode
-import gc.david.dfm.location.domain.LocationRepository
-import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
+import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
@@ -61,7 +60,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
@@ -80,8 +78,7 @@ class MainViewModel(
     private val resourceProvider: ResourceProvider,
     private val settingsRepository: SettingsRepository,
     private val distanceModeRepository: DistanceModeRepository,
-    private val locationRepository: LocationRepository,
-    private val permissionChecker: PermissionChecker,
+    private val locationTracker: LocationTracker,
     private val coordinatesRepository: CoordinatesRepository,
     private val distanceCalculator: DistanceCalculator,
     private val unitFormatter: UnitFormatter,
@@ -99,11 +96,8 @@ class MainViewModel(
     private val unitSystem: UnitSystem
         get() = settingsRepository.getUnitSystemPreference()
 
-    // Moves to current position if app has just started
-    private var appHasJustStarted = true
-
     // The device's last known position, or null until the first location arrives
-    private val currentLocation = MutableStateFlow<Coordinates?>(null)
+    private val currentLocation: StateFlow<Coordinates?> = locationTracker.currentLocation
 
     // Whether the elevation chart is on the screen with the switch for its line of sight
     private val isLineOfSightSwitchVisible = MutableStateFlow(false)
@@ -135,7 +129,7 @@ class MainViewModel(
             coordinatesRepository.observeDistance(),
             coordinatesRepository.observeClosed(),
             _uiState.map { it.distanceMode }.distinctUntilChanged(),
-            _uiState.map { it.isLocationPermissionGranted }.distinctUntilChanged(),
+            locationTracker.isPermissionGranted,
             currentLocation
         ) { points, isClosed, mode, isGranted, location ->
             MapButtonsUiState(
@@ -184,6 +178,10 @@ class MainViewModel(
                 )
             )
         }
+
+        locationTracker.isPermissionGranted
+            .onEach { granted -> _uiState.update { it.copy(isLocationPermissionGranted = granted) } }
+            .launchIn(viewModelScope)
     }
 
     fun onStart() {
@@ -205,7 +203,7 @@ class MainViewModel(
         // Request location permission on startup if mode is FROM_CURRENT_POINT
         if (!hasPromptedForLocationPermission &&
             distanceModeRepository.getDistanceMode() == DistanceMode.FROM_CURRENT_POINT &&
-            !permissionChecker.isLocationPermissionGranted()
+            !locationTracker.isPermissionCurrentlyGranted()
         ) {
             hasPromptedForLocationPermission = true
             _uiState.update { it.copy(requestLocationPermission = true) }
@@ -276,7 +274,7 @@ class MainViewModel(
             )
         }
         resetMap()
-        if (!permissionChecker.isLocationPermissionGranted()) {
+        if (!locationTracker.isPermissionCurrentlyGranted()) {
             _uiState.update { it.copy(showLocationPermissionSnackbar = true) }
         }
     }
@@ -306,26 +304,13 @@ class MainViewModel(
      * it while the screen is started, so location updates stop in the background.
      */
     suspend fun trackLocation() {
-        uiState
-            .map { it.isLocationPermissionGranted }
-            .distinctUntilChanged()
-            .collectLatest { granted ->
-                if (granted) {
-                    locationRepository.observeLocation().collect(::onLocationChanged)
-                }
-            }
-    }
-
-    private fun onLocationChanged(coordinates: Coordinates) {
-        currentLocation.value = coordinates
-
-        if (appHasJustStarted) {
+        // Moves to the current position if the app has just started
+        locationTracker.track { coordinates ->
             Timber.tag(TAG).d("onLocationChanged appHasJustStarted")
 
             _uiState.update {
                 it.copy(mapState = it.mapState.copy(cameraUpdate = CameraUpdate.ZoomTo(coordinates.toUiModel())))
             }
-            appHasJustStarted = false
         }
     }
 
@@ -661,8 +646,7 @@ class MainViewModel(
      * covers a grant made in the system settings.
      */
     fun onLocationPermissionChanged() {
-        val isGranted = permissionChecker.isLocationPermissionGranted()
-        _uiState.update { it.copy(isLocationPermissionGranted = isGranted) }
+        locationTracker.refreshPermission()
     }
 
     fun onLocationPermissionRequestHandled() {
