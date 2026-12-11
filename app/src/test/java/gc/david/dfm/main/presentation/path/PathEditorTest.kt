@@ -36,6 +36,7 @@ import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.MarkerData
 import gc.david.dfm.main.presentation.model.PolylineData
+import gc.david.dfm.main.presentation.model.ProjectPointDialogUiModel
 import gc.david.dfm.main.presentation.path.PathEditor.FinishResult
 import gc.david.dfm.support.android.presentation.ResourceProvider
 import org.junit.jupiter.api.AfterEach
@@ -67,6 +68,7 @@ class PathEditorTest {
         distanceModeRepository,
         DistanceCalculator(),
         settingsRepository,
+        UnitFormatter(UnitConverter()),
         MapStateMapper(context),
         MapLabelsMapper(UnitFormatter(UnitConverter()), resourceProvider)
     )
@@ -823,6 +825,164 @@ class PathEditorTest {
         editor.showStoredPath(listOf(POINT_B, POINT_C, Coordinates(1.0, 2.0)), "Home")
 
         assertNull(mapState.polygon)
+    }
+
+    // Projecting a point
+
+    @Test
+    fun `the dialog to project a point asks for kilometres in the metric system`() {
+        editor.onProjectPointClick()
+
+        assertEquals(ProjectPointDialogUiModel("km"), editor.state.value.projectPointDialog)
+    }
+
+    @Test
+    fun `the dialog to project a point asks for miles in the imperial system`() {
+        whenever(settingsRepository.getUnitSystemPreference()).thenReturn(UnitSystem.IMPERIAL)
+
+        editor.onProjectPointClick()
+
+        assertEquals(ProjectPointDialogUiModel("mi"), editor.state.value.projectPointDialog)
+    }
+
+    @Test
+    fun `dismissing the dialog to project a point closes it`() {
+        editor.onProjectPointClick()
+
+        editor.onProjectPointDismiss()
+
+        assertNull(editor.state.value.projectPointDialog)
+    }
+
+    @Test
+    fun `projecting a point draws the distance to it from the last placed point`() {
+        givenAnyPositionMode()
+        editor.onMapClick(POINT_A, location)
+
+        // A degree of arc along the equator, in kilometres
+        val projected = editor.projectPoint(111.194927, 90.0, location)
+
+        assertTrue(projected)
+        assertEquals(2, storedPath.size)
+        assertEquals(POINT_A, storedPath.first())
+        assertEquals(0.0, storedPath.last().latitude, 1e-6)
+        assertEquals(1.0, storedPath.last().longitude, 1e-6)
+        assertEquals(storedPath, drawnPath)
+        assertEquals(
+            MarkerData(storedPath.last().toUiModel(), 1, MarkerData.InfoWindow.Visible("111.19 km")),
+            markers.last()
+        )
+    }
+
+    @Test
+    fun `projecting a point takes miles in the imperial system`() {
+        whenever(settingsRepository.getUnitSystemPreference()).thenReturn(UnitSystem.IMPERIAL)
+        givenAnyPositionMode()
+        editor.onMapClick(POINT_A, location)
+
+        editor.projectPoint(3.0, 0.0, location)
+
+        val destination = storedPath.last()
+        assertEquals(
+            3 * 1609.344,
+            DistanceCalculator().calculateDistance(0.0, 0.0, destination.latitude, destination.longitude),
+            1e-3
+        )
+        assertEquals(0.0, destination.longitude, 1e-6)
+        assertEquals("3.00 mi", (markers.last().infoWindow as MarkerData.InfoWindow.Visible).title)
+    }
+
+    @Test
+    fun `projecting a point closes the dialog`() {
+        givenAnyPositionMode()
+        editor.onMapClick(POINT_A, location)
+        editor.onProjectPointClick()
+
+        editor.projectPoint(5.0, 45.0, location)
+
+        assertNull(editor.state.value.projectPointDialog)
+    }
+
+    @Test
+    fun `projecting a point starts from the device's location when the path is empty in current position mode`() {
+        givenLocation(LONDON)
+
+        val projected = editor.projectPoint(3.0, 45.0, location)
+
+        assertTrue(projected)
+        assertEquals(2, storedPath.size)
+        assertEquals(LONDON, storedPath.first())
+        val destination = storedPath.last()
+        assertEquals(
+            3000.0,
+            DistanceCalculator().calculateDistance(
+                LONDON.latitude,
+                LONDON.longitude,
+                destination.latitude,
+                destination.longitude
+            ),
+            1e-3
+        )
+        assertEquals(storedPath, drawnPath)
+    }
+
+    @Test
+    fun `projecting a point in current position mode goes on from the last placed point`() {
+        givenLocation(POINT_A)
+        editor.onMapClick(POINT_B, location)
+
+        editor.projectPoint(111.194927, 90.0, location)
+
+        assertEquals(3, storedPath.size)
+        assertEquals(listOf(POINT_A, POINT_B), storedPath.take(2))
+        assertEquals(2.0, storedPath.last().longitude, 1e-6)
+    }
+
+    @Test
+    fun `projecting a point extends a distance that is already drawn from its last point`() {
+        givenDistanceDrawn()
+
+        editor.projectPoint(111.194927, 90.0, location)
+
+        assertEquals(3, storedPath.size)
+        assertEquals(listOf(POINT_A, POINT_B), storedPath.take(2))
+        assertEquals(2.0, storedPath.last().longitude, 1e-6)
+        assertEquals(storedPath, drawnPath)
+    }
+
+    @Test
+    fun `projecting a point can finish a path that has several tapped points`() {
+        givenAnyPositionMode()
+        editor.onMapClick(POINT_A, location)
+        editor.onMapClick(POINT_B, location)
+
+        editor.projectPoint(111.194927, 90.0, location)
+
+        assertEquals(3, storedPath.size)
+        assertEquals(storedPath, drawnPath)
+        // The next tap starts a new path, as after a long press
+        editor.onMapClick(POINT_C, location)
+        assertEquals(listOf(POINT_C), storedPath)
+    }
+
+    @Test
+    fun `projecting a point does nothing without a point to start from in any position mode`() {
+        givenAnyPositionMode()
+        editor.onProjectPointClick()
+
+        val projected = editor.projectPoint(5.0, 45.0, location)
+
+        assertFalse(projected)
+        assertEquals(emptyList<Coordinates>(), storedPath)
+        assertNull(editor.state.value.projectPointDialog)
+    }
+
+    @Test
+    fun `projecting a point does nothing without a location in current position mode`() {
+        val projected = editor.projectPoint(5.0, 45.0, location)
+
+        assertFalse(projected)
+        assertEquals(emptyList<Coordinates>(), storedPath)
     }
 
     // What the screen handles

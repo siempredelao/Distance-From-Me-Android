@@ -18,9 +18,15 @@ package gc.david.dfm.main.presentation.path
 
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.main.presentation.model.MapUiState
+import gc.david.dfm.main.presentation.model.ProjectPointDialogUiModel
 
-/** What [PathEditor] has to tell the screen: how the map draws the path, and when the elevation must be measured. */
+/**
+ * What [PathEditor] has to tell the screen: how the map draws the path, when the elevation must be measured, and the
+ * dialog that projects a point.
+ */
 data class PathState(
     val mapState: MapUiState = MapUiState(),
-    val triggerElevationUpdate: List<Coordinates>? = null
+    val triggerElevationUpdate: List<Coordinates>? = null,
+    /** The dialog to project a point is open while this is not null. */
+    val projectPointDialog: ProjectPointDialogUiModel? = null
 )

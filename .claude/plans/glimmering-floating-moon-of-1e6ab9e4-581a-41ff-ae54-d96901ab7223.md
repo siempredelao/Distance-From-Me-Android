@@ -58,9 +58,11 @@ Only this file.
 - Risk and check: ordering of state updates (the tests read `uiState` right after each call), and the elevation trigger. Emulator: draw 3 points and a long press, drag a middle point, close the shape, undo until empty, switch distance mode.
 
 ### 4b. The path editor: project a point
-- Move `onProjectPointClick`, `onProjectPointDismiss` and `onProjectPoint` (with `toMetres`, `unitFormatter` and `calculateDestination`) into the editor, or decide with the dialog state where they fit best. The `MapLongPressed` hint event stays in the ViewModel.
-- Tests for projecting move to `PathEditorTest`.
-- Check on the emulator: project 0.1 mi at 90°, undo a projected point.
+- Move `onProjectPointClick`, `onProjectPointDismiss` and `onProjectPoint` (with `toMetres`, `unitFormatter` and `calculateDestination`) into the editor. The dialog state (`projectPointDialog`) goes to `PathState`, so closing the dialog and drawing the point are one change, and `MainUiState` still carries the field (the ViewModel copies it), so `MainActivity` doesn't change. The editor gets `UnitFormatter` as a dependency and `projectPoint(distance, bearing, location)` returns whether a point was projected.
+- The `MapLongPressed` hint event stays in the ViewModel, which takes the situation before calling the editor and sends the event only when a point was projected, as before.
+- `MainViewModel` loses `settingsRepository`, `unitFormatter`, `mapLabelsMapper`, the `unitSystem` getter and `coordinates`.
+- Tests for projecting move to `PathEditorTest`; the ViewModel keeps two for the wiring and two for the hint.
+- Check on the emulator: project 0.1 km at 90°, undo the projected point.
 
 ### 5. MainViewModel clean-up
 - Whatever is left: stored distances (`onLoadDistancesClick`, `onDistanceToShowSelected`), side rail and distance mode, the hint, the permission handlers and the `Handled` flags. Fix the leftovers: the repeated "clear the map" `copy(...)` in `onMapClick`, `onUndoClick` and `resetMap` is now one editor method.

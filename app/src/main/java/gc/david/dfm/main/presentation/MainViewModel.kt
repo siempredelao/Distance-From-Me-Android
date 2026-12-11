@@ -26,15 +26,11 @@ import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.core.distances.domain.GetDistancesUseCase
 import gc.david.dfm.core.distances.domain.GetPositionListUseCase
 import gc.david.dfm.core.distances.domain.model.PositionListResult
-import gc.david.dfm.core.settings.domain.SettingsRepository
-import gc.david.dfm.core.units.domain.model.UnitSystem
-import gc.david.dfm.core.units.presentation.UnitFormatter
 import gc.david.dfm.distance.domain.DistanceModeRepository
 import gc.david.dfm.distance.domain.model.DistanceMode
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
-import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.MainUiState
@@ -70,14 +66,11 @@ class MainViewModel(
     private val getPositionListUseCase: GetPositionListUseCase,
     private val connectionManager: ConnectionManager,
     private val resourceProvider: ResourceProvider,
-    private val settingsRepository: SettingsRepository,
     private val distanceModeRepository: DistanceModeRepository,
     private val locationTracker: LocationTracker,
     private val coordinatesRepository: CoordinatesRepository,
     private val distanceCalculator: DistanceCalculator,
-    private val unitFormatter: UnitFormatter,
     private val buildConfigProvider: BuildConfigProvider,
-    private val mapLabelsMapper: MapLabelsMapper,
     private val pathEditor: PathEditor,
     private val loadDistancesMapper: LoadDistancesMapper,
     private val mapHintProcessor: MapHintProcessor
@@ -87,12 +80,12 @@ class MainViewModel(
     private val _uiState = MutableStateFlow(MainUiState())
     val uiState: StateFlow<MainUiState> =
         combine(_uiState, pathEditor.state) { state, path ->
-            state.copy(mapState = path.mapState, triggerElevationUpdate = path.triggerElevationUpdate)
+            state.copy(
+                mapState = path.mapState,
+                triggerElevationUpdate = path.triggerElevationUpdate,
+                projectPointDialog = path.projectPointDialog
+            )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = MainUiState())
-
-    private val coordinates get() = coordinatesRepository.observeDistance().value
-    private val unitSystem: UnitSystem
-        get() = settingsRepository.getUnitSystemPreference()
 
     // The device's last known position, or null until the first location arrives
     private val currentLocation: StateFlow<Coordinates?> = locationTracker.currentLocation
@@ -318,33 +311,24 @@ class MainViewModel(
     }
 
     fun onProjectPointClick() {
-        _uiState.update { it.copy(projectPointDialog = mapLabelsMapper.toProjectPointDialog(unitSystem)) }
+        pathEditor.onProjectPointClick()
     }
 
     fun onProjectPointDismiss() {
-        _uiState.update { it.copy(projectPointDialog = null) }
+        pathEditor.onProjectPointDismiss()
     }
 
     /**
-     * Triggered when the user asks to project a point: it goes [distance] away from the path's last point, or from
-     * the device's location when the path is still empty, on [bearingInDegrees], and finishes the path there, as a long
-     * press would. [distance] is in the unit that the dialog showed, which follows the unit setting.
+     * Triggered when the user asks to project a point at [distance], in the unit that the dialog showed, on
+     * [bearingInDegrees], from the path's last point or from the device's location.
      */
     fun onProjectPoint(distance: Double, bearingInDegrees: Double) {
-        _uiState.update { it.copy(projectPointDialog = null) }
-
-        val start = coordinates.lastOrNull()
-            ?: currentLocation.value.takeIf { distanceModeRepository.getDistanceMode() == DistanceMode.FROM_CURRENT_POINT }
-            ?: return
-        val destination = distanceCalculator.calculateDestination(
-            start,
-            unitFormatter.toMetres(distance, unitSystem),
-            bearingInDegrees
-        )
-
-        // Projecting a point finishes the path, which is what the hint to long press asks for
-        mapHintProcessor.onEvent(MapHintEvent.MapLongPressed(currentSituation))
-        pathEditor.finishPath(destination, currentLocation.value).tellIfFirstPointIsNeeded()
+        // The long press hint is about the situation before the point is placed
+        val situation = currentSituation
+        if (pathEditor.projectPoint(distance, bearingInDegrees, currentLocation.value)) {
+            // Projecting a point finishes the path, which is what the hint to long press asks for
+            mapHintProcessor.onEvent(MapHintEvent.MapLongPressed(situation))
+        }
     }
 
     /**

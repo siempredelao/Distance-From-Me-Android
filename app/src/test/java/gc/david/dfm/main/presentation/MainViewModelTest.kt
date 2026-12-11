@@ -851,24 +851,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `onProjectPointClick opens the dialog in miles in the imperial system`() {
-        whenever(settingsRepository.getUnitSystemPreference()).thenReturn(UnitSystem.IMPERIAL)
-
-        viewModel.onProjectPointClick()
-
-        assertEquals(ProjectPointDialogUiModel("mi"), viewModel.uiState.value.projectPointDialog)
-    }
-
-    @Test
-    fun `onProjectPointDismiss closes the dialog`() {
-        viewModel.onProjectPointClick()
-
-        viewModel.onProjectPointDismiss()
-
-        assertNull(viewModel.uiState.value.projectPointDialog)
-    }
-
-    @Test
     fun `onProjectPoint draws the distance to the projected point from the last placed point`() {
         viewModel.onDistanceFromAnyPositionSet()
         viewModel.onMapClick(POINT_A)
@@ -888,114 +870,24 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `onProjectPoint takes miles in the imperial system`() {
-        whenever(settingsRepository.getUnitSystemPreference()).thenReturn(UnitSystem.IMPERIAL)
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onMapClick(POINT_A)
-
-        viewModel.onProjectPoint(3.0, 0.0)
-
-        val destination = storedPath.last()
-        assertEquals(
-            3 * 1609.344,
-            DistanceCalculator().calculateDistance(0.0, 0.0, destination.latitude, destination.longitude),
-            1e-3
-        )
-        assertEquals(0.0, destination.longitude, 1e-6)
-        assertEquals("3.00 mi", (markers.last().infoWindow as MarkerData.InfoWindow.Visible).title)
-    }
-
-    @Test
-    fun `onProjectPoint closes the dialog`() {
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onMapClick(POINT_A)
-        viewModel.onProjectPointClick()
-
-        viewModel.onProjectPoint(5.0, 45.0)
-
-        assertNull(viewModel.uiState.value.projectPointDialog)
-    }
-
-    @Test
-    fun `onProjectPoint starts from the device's location when the path is empty in current position mode`() = runTest {
+    fun `projecting a point retires the hint to long press`() = runTest {
         givenLocationTracked()
         locations.emit(LONDON)
-
         viewModel.onProjectPoint(3.0, 45.0)
 
-        assertEquals(2, storedPath.size)
-        assertEquals(LONDON, storedPath.first())
-        val destination = storedPath.last()
-        assertEquals(
-            3000.0,
-            DistanceCalculator().calculateDistance(
-                LONDON.latitude,
-                LONDON.longitude,
-                destination.latitude,
-                destination.longitude
-            ),
-            1e-3
-        )
-        assertEquals(storedPath, drawnPath)
+        viewModel.onDistanceFromCurrentPositionSet()
+
+        assertNull(viewModel.hint.value)
     }
 
     @Test
-    fun `onProjectPoint in current position mode goes on from the last placed point`() = runTest {
-        givenLocationTracked()
-        locations.emit(POINT_A)
-        viewModel.onMapClick(POINT_B)
-
-        viewModel.onProjectPoint(111.194927, 90.0)
-
-        assertEquals(3, storedPath.size)
-        assertEquals(listOf(POINT_A, POINT_B), storedPath.take(2))
-        assertEquals(2.0, storedPath.last().longitude, 1e-6)
-    }
-
-    @Test
-    fun `onProjectPoint extends a distance that is already drawn from its last point`() {
-        givenDistanceDrawn()
-
-        viewModel.onProjectPoint(111.194927, 90.0)
-
-        assertEquals(3, storedPath.size)
-        assertEquals(listOf(POINT_A, POINT_B), storedPath.take(2))
-        assertEquals(2.0, storedPath.last().longitude, 1e-6)
-        assertEquals(storedPath, drawnPath)
-    }
-
-    @Test
-    fun `onProjectPoint can finish a path that has several tapped points`() {
+    fun `projecting without a point to start from leaves the hint to start a path`() {
         viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapClick(POINT_B)
-
-        viewModel.onProjectPoint(111.194927, 90.0)
-
-        assertEquals(3, storedPath.size)
-        assertEquals(storedPath, drawnPath)
-        // The next tap starts a new path, as after a long press
-        viewModel.onMapClick(POINT_C)
-        assertEquals(listOf(POINT_C), storedPath)
-    }
-
-    @Test
-    fun `onProjectPoint does nothing without a point to start from in any position mode`() {
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onProjectPointClick()
+        assertEquals(MapHint.START_ANYWHERE, viewModel.hint.value)
 
         viewModel.onProjectPoint(5.0, 45.0)
 
-        assertEquals(emptyList<Coordinates>(), storedPath)
-        assertNull(viewModel.uiState.value.projectPointDialog)
-        assertNull(viewModel.uiState.value.errorMessage)
-    }
-
-    @Test
-    fun `onProjectPoint does nothing without a location in current position mode`() {
-        viewModel.onProjectPoint(5.0, 45.0)
-
-        assertEquals(emptyList<Coordinates>(), storedPath)
+        assertEquals(MapHint.START_ANYWHERE, viewModel.hint.value)
     }
 
     @Test
@@ -1074,19 +966,17 @@ class MainViewModelTest {
             getPositionListUseCase,
             connectionManager,
             resourceProvider,
-            settingsRepository,
             distanceModeRepository,
             LocationTracker(locationRepository, permissionChecker),
             coordinatesRepository,
             DistanceCalculator(),
-            UnitFormatter(UnitConverter()),
             buildConfigProvider,
-            MapLabelsMapper(UnitFormatter(UnitConverter()), resourceProvider),
             PathEditor(
                 coordinatesRepository,
                 distanceModeRepository,
                 DistanceCalculator(),
                 settingsRepository,
+                UnitFormatter(UnitConverter()),
                 MapStateMapper(context),
                 MapLabelsMapper(UnitFormatter(UnitConverter()), resourceProvider)
             ),

@@ -21,6 +21,7 @@ import gc.david.dfm.core.coordinates.domain.DistanceCalculator
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.core.settings.domain.SettingsRepository
 import gc.david.dfm.core.settings.domain.model.CameraAnimation
+import gc.david.dfm.core.units.presentation.UnitFormatter
 import gc.david.dfm.distance.domain.DistanceModeRepository
 import gc.david.dfm.distance.domain.model.DistanceMode
 import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
@@ -48,6 +49,7 @@ class PathEditor(
     private val distanceModeRepository: DistanceModeRepository,
     private val distanceCalculator: DistanceCalculator,
     private val settingsRepository: SettingsRepository,
+    private val unitFormatter: UnitFormatter,
     private val mapStateMapper: MapStateMapper,
     private val mapLabelsMapper: MapLabelsMapper
 ) {
@@ -72,6 +74,8 @@ class PathEditor(
     private val isShapeClosed get() = coordinatesRepository.observeClosed().value
 
     private val isDistanceDrawn get() = _state.value.mapState.polylines.isNotEmpty()
+
+    private val unitSystem get() = settingsRepository.getUnitSystemPreference()
 
     // Determines whether a multi-point distance is being marked on the map
     private var isUserSelectingPoints: Boolean = false
@@ -182,6 +186,35 @@ class PathEditor(
         pathStartsAtLocation = false
 
         plotDistances(path, name, DrawDistanceUiModel.Source.DATABASE)
+    }
+
+    fun onProjectPointClick() {
+        _state.update { it.copy(projectPointDialog = mapLabelsMapper.toProjectPointDialog(unitSystem)) }
+    }
+
+    fun onProjectPointDismiss() {
+        _state.update { it.copy(projectPointDialog = null) }
+    }
+
+    /**
+     * Triggered when the user asks to project a point: it goes [distance] away from the path's last point, or from
+     * the device's [location] when the path is still empty, on [bearingInDegrees], and finishes the path there, as a
+     * long press would. [distance] is in the unit that the dialog showed, which follows the unit setting. Closes the
+     * dialog, and tells whether there was a point to start from, so a point was projected.
+     */
+    fun projectPoint(distance: Double, bearingInDegrees: Double, location: Coordinates?): Boolean {
+        _state.update { it.copy(projectPointDialog = null) }
+
+        val start = points.lastOrNull()
+            ?: location.takeIf { distanceModeRepository.getDistanceMode() == DistanceMode.FROM_CURRENT_POINT }
+            ?: return false
+        val destination = distanceCalculator.calculateDestination(
+            start,
+            unitFormatter.toMetres(distance, unitSystem),
+            bearingInDegrees
+        )
+
+        return finishPath(destination, location) == FinishResult.FINISHED
     }
 
     /**
@@ -333,7 +366,7 @@ class PathEditor(
         source: DrawDistanceUiModel.Source,
         cameraAnimation: CameraAnimation = settingsRepository.getCameraAnimation()
     ) {
-        val unitSystem = settingsRepository.getUnitSystemPreference()
+        val unitSystem = unitSystem
         val model = DrawDistanceUiModel(
             path,
             distanceName,
