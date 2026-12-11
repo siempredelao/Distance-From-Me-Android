@@ -30,7 +30,8 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
 - [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
-- [Eighth plan](eighth-plan.md) — approved 2026-12-09: adaptive layout and back, project a point, move a point, area and perimeter, line of sight; step 0 done (f6676661), steps 1-16 pending
+- [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
+- [Ninth plan](ninth-plan.md) — approved 2026-12-11, plan committed 16678b7e: split MainViewModel and MainScreen; step 0 done, steps 1-9 pending
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 ```
 
@@ -850,6 +851,41 @@ Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-fro
 - Store screenshots to retake at the next release (eighth plan, checked 2026-12-11): top bar with the hint pill, the FAB column (chart, close shape, project, undo, location), middle-point dots, the shape with area, the chart (124 dp with the eye when a path has two points)
   - `scripts/store_screenshots.py` finds controls by text and `close_hint()` closes only ONE hint: a drawn distance now has up to two more hints after OPEN_DETAILS (ADJUST_POINTS, and LINE_OF_SIGHT while the chart shows the eye), so check the pictures for a leftover pill; not run, needs the fastlane setup
   - the Elevation API key was over quota on 2026-12-10, check before taking the elevation picture
+```
+
+## ninth-plan.md
+
+```markdown
+---
+name: ninth-plan
+description: "Ninth plan approved 2026-12-11 - split MainViewModel and MainScreen (collaborators, one buttons state, grouped screen actions); progress by step"
+metadata:
+  type: project
+---
+
+Ninth plan: split `MainViewModel` (754 lines, 16 constructor params) and `MainScreen` (468 lines, 44 params). Behaviour-preserving refactor.
+
+- Plan file: `.claude/plans/glimmering-floating-moon-of-1e6ab9e4-581a-41ff-ae54-d96901ab7223.md` (same file name as the [[eighth-plan]], whose text is only in git history at f6676661)
+- Plan committed 16678b7e "Add the ninth plan" (2026-12-11); step 0 done, steps 1-9 pending
+- Decisions by the user:
+  - ViewModel: collaborators inside one `MainViewModel`, not several ViewModels
+  - Screen: split into composables per area and group the lambdas into a stable `MainScreenActions`
+  - Not MVI: it wouldn't fix mixed responsibilities and would rewrite the 133 tests that are the safety net; step 6 gives the same effect (few parameters, stable)
+  - Out of scope: the `on...Handled` one-shot flags, splitting `MainActivity.setContent`, `AppNavigationRail`, `MapContent`, `TransparentSearchBar`
+- Steps:
+  - 1 `MapLabelsMapper` (labels out of the ViewModel)
+  - 2 one `MapButtonsUiState` for undo, close shape, project and my location
+  - 3 `LocationTracker`
+  - 4a / 4b `PathEditor` (taps, undo, reset / drag, close, project)
+  - 5 `MainViewModel` clean-up, maybe a `StoredDistances` collaborator
+  - 6 `MainScreenActions` and grouped state
+  - 7 `MapFabColumn` and `MainDialogs`
+  - 8 `MainRailState` and `MainRailHost`
+  - 9 Konsist guards (view model at most 12 constructor params, composables at most 15), docs, memory
+- Targets: `MainViewModel` about 300 lines and at most 12 params, `MainScreen` about 150 lines and at most 12 params
+
+**Why:** the user calls both files a code smell, and they grew with the eighth plan.
+**How to apply:** start with step 1 when asked; follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]] and [[commit-only-what-is-asked]]. Closes the two items about too many listeners and label formatting in [[future-plan-ideas]].
 ```
 
 ## no-tests-for-logging.md
