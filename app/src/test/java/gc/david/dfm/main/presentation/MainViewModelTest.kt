@@ -413,7 +413,7 @@ class MainViewModelTest {
     @Test
     fun `hides the my location button without location access`() {
 
-        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+        assertFalse(viewModel.buttons.value.showMyLocation)
     }
 
     @Test
@@ -421,7 +421,7 @@ class MainViewModelTest {
 
         givenLocationTracked()
 
-        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+        assertFalse(viewModel.buttons.value.showMyLocation)
     }
 
     @Test
@@ -430,7 +430,7 @@ class MainViewModelTest {
 
         locations.emit(LONDON)
 
-        assertTrue(viewModel.uiState.value.isMyLocationButtonVisible)
+        assertTrue(viewModel.buttons.value.showMyLocation)
     }
 
     @Test
@@ -441,7 +441,7 @@ class MainViewModelTest {
 
         viewModel.onLocationPermissionChanged()
 
-        assertFalse(viewModel.uiState.value.isMyLocationButtonVisible)
+        assertFalse(viewModel.buttons.value.showMyLocation)
     }
 
     @Test
@@ -667,7 +667,7 @@ class MainViewModelTest {
     @Test
     fun `undo is unavailable without points`() {
 
-        assertFalse(viewModel.isUndoAvailable.value)
+        assertFalse(viewModel.buttons.value.canUndo)
     }
 
     @Test
@@ -680,7 +680,7 @@ class MainViewModelTest {
 
         assertEquals(listOf(POINT_A), storedPath)
         assertEquals(1, markers.size)
-        assertTrue(viewModel.isUndoAvailable.value)
+        assertTrue(viewModel.buttons.value.canUndo)
     }
 
     @Test
@@ -724,7 +724,7 @@ class MainViewModelTest {
 
         assertEquals(emptyList<Coordinates>(), storedPath)
         assertEquals(0, markers.size)
-        assertFalse(viewModel.isUndoAvailable.value)
+        assertFalse(viewModel.buttons.value.canUndo)
     }
 
     @Test
@@ -761,7 +761,7 @@ class MainViewModelTest {
         assertEquals(emptyList<Coordinates>(), storedPath)
         assertEquals(0, markers.size)
         assertEquals(emptyList<Coordinates>(), drawnPath)
-        assertFalse(viewModel.isUndoAvailable.value)
+        assertFalse(viewModel.buttons.value.canUndo)
     }
 
     @Test
@@ -981,7 +981,7 @@ class MainViewModelTest {
     fun `a point can't be projected before there is a point to project from in any position mode`() {
         viewModel.onDistanceFromAnyPositionSet()
 
-        assertFalse(viewModel.canProjectPoint.value)
+        assertFalse(viewModel.buttons.value.canProjectPoint)
     }
 
     @Test
@@ -990,12 +990,12 @@ class MainViewModelTest {
 
         viewModel.onMapClick(POINT_A)
 
-        assertTrue(viewModel.canProjectPoint.value)
+        assertTrue(viewModel.buttons.value.canProjectPoint)
     }
 
     @Test
     fun `a point can't be projected without a location in current position mode`() {
-        assertFalse(viewModel.canProjectPoint.value)
+        assertFalse(viewModel.buttons.value.canProjectPoint)
     }
 
     @Test
@@ -1004,7 +1004,7 @@ class MainViewModelTest {
 
         locations.emit(LONDON)
 
-        assertTrue(viewModel.canProjectPoint.value)
+        assertTrue(viewModel.buttons.value.canProjectPoint)
     }
 
     @Test
@@ -1013,7 +1013,7 @@ class MainViewModelTest {
 
         viewModel.onDistanceFromAnyPositionSet()
 
-        assertFalse(viewModel.canProjectPoint.value)
+        assertFalse(viewModel.buttons.value.canProjectPoint)
     }
 
     @Test
@@ -1450,14 +1450,14 @@ class MainViewModelTest {
     @Test
     fun `a shape can be closed from three points on`() {
         viewModel.onDistanceFromAnyPositionSet()
-        assertFalse(viewModel.canCloseShape.value)
+        assertFalse(viewModel.buttons.value.canCloseShape)
 
         viewModel.onMapClick(POINT_A)
         viewModel.onMapClick(POINT_B)
-        assertFalse(viewModel.canCloseShape.value)
+        assertFalse(viewModel.buttons.value.canCloseShape)
 
         viewModel.onMapClick(APEX)
-        assertTrue(viewModel.canCloseShape.value)
+        assertTrue(viewModel.buttons.value.canCloseShape)
     }
 
     @Test
@@ -1477,7 +1477,7 @@ class MainViewModelTest {
             mapState.markers.last().infoWindow
         )
         assertEquals(camera, mapState.cameraUpdate)
-        assertFalse(viewModel.canCloseShape.value)
+        assertFalse(viewModel.buttons.value.canCloseShape)
     }
 
     @Test
@@ -1516,7 +1516,7 @@ class MainViewModelTest {
         assertEquals(TRIANGLE, drawnPath)
         assertNull(viewModel.uiState.value.mapState.polygon)
         assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(TRIANGLE)), markers.last().infoWindow)
-        assertTrue(viewModel.canCloseShape.value)
+        assertTrue(viewModel.buttons.value.canCloseShape)
     }
 
     @Test
@@ -1574,7 +1574,7 @@ class MainViewModelTest {
             MarkerData.InfoWindow.Visible(title = areaLabelOf(moved), snippet = perimeterLabelOf(moved)),
             markers.last().infoWindow
         )
-        assertFalse(viewModel.canCloseShape.value)
+        assertFalse(viewModel.buttons.value.canCloseShape)
     }
 
     @Test
@@ -1597,7 +1597,7 @@ class MainViewModelTest {
         viewModel.onDistanceToShowSelected(1L, "Home")
 
         assertNull(viewModel.uiState.value.mapState.polygon)
-        assertTrue(viewModel.canCloseShape.value)
+        assertTrue(viewModel.buttons.value.canCloseShape)
     }
 
     @Test

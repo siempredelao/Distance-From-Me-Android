@@ -42,6 +42,7 @@ import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MainUiState
+import gc.david.dfm.main.presentation.model.MapButtonsUiState
 import gc.david.dfm.main.presentation.model.MarkerData
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.onboarding.domain.MapHintProcessor
@@ -121,37 +122,29 @@ class MainViewModel(
             )
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
 
-    /** Whether there is a point to undo. The map draws exactly the stored points, so the two can't disagree. */
-    val isUndoAvailable: StateFlow<Boolean> =
-        coordinatesRepository
-            .observeDistance()
-            .map { it.isNotEmpty() }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
-
     /** Whether the points are a closed shape. */
     private val isShapeClosed get() = coordinatesRepository.observeClosed().value
 
-    /** Whether the points can be closed into a shape: there are enough of them and it isn't closed yet. */
-    val canCloseShape: StateFlow<Boolean> =
-        combine(
-            coordinatesRepository.observeDistance(),
-            coordinatesRepository.observeClosed()
-        ) { points, isClosed -> distanceCalculator.canEnclose(points) && !isClosed }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
-
     /**
-     * Whether a point can be projected: from the last point of the path, or in current position mode from the
-     * device's location, which starts the path. In any position mode there is nothing to project from until a point
-     * is placed.
+     * Which of the buttons over the map are shown. They follow the stored points, which the map draws exactly, so the
+     * two can't disagree. In any position mode there is nothing to project from until a point is placed, and in
+     * current position mode the device's location starts the path.
      */
-    val canProjectPoint: StateFlow<Boolean> =
+    val buttons: StateFlow<MapButtonsUiState> =
         combine(
             coordinatesRepository.observeDistance(),
+            coordinatesRepository.observeClosed(),
             _uiState.map { it.distanceMode }.distinctUntilChanged(),
+            _uiState.map { it.isLocationPermissionGranted }.distinctUntilChanged(),
             currentLocation
-        ) { points, mode, location ->
-            points.isNotEmpty() || (mode == DistanceMode.FROM_CURRENT_POINT && location != null)
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+        ) { points, isClosed, mode, isGranted, location ->
+            MapButtonsUiState(
+                canUndo = points.isNotEmpty(),
+                canCloseShape = distanceCalculator.canEnclose(points) && !isClosed,
+                canProjectPoint = points.isNotEmpty() || (mode == DistanceMode.FROM_CURRENT_POINT && location != null),
+                showMyLocation = isGranted && location != null
+            )
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = MapButtonsUiState())
 
     // The situation that the user is acting on
     private val currentSituation
@@ -325,7 +318,6 @@ class MainViewModel(
 
     private fun onLocationChanged(coordinates: Coordinates) {
         currentLocation.value = coordinates
-        _uiState.update { it.copy(isMyLocationButtonVisible = it.isLocationPermissionGranted) }
 
         if (appHasJustStarted) {
             Timber.tag(TAG).d("onLocationChanged appHasJustStarted")
@@ -670,12 +662,7 @@ class MainViewModel(
      */
     fun onLocationPermissionChanged() {
         val isGranted = permissionChecker.isLocationPermissionGranted()
-        _uiState.update {
-            it.copy(
-                isLocationPermissionGranted = isGranted,
-                isMyLocationButtonVisible = isGranted && currentLocation.value != null
-            )
-        }
+        _uiState.update { it.copy(isLocationPermissionGranted = isGranted) }
     }
 
     fun onLocationPermissionRequestHandled() {

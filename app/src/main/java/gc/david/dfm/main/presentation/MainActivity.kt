@@ -105,9 +105,7 @@ class MainActivity : FragmentActivity() {
             DfmTheme {
                 val mainUiState by mainViewModel.uiState.collectAsStateWithLifecycle()
                 val hint by mainViewModel.hint.collectAsStateWithLifecycle()
-                val isUndoAvailable by mainViewModel.isUndoAvailable.collectAsStateWithLifecycle()
-                val canCloseShape by mainViewModel.canCloseShape.collectAsStateWithLifecycle()
-                val canProjectPoint by mainViewModel.canProjectPoint.collectAsStateWithLifecycle()
+                val buttons by mainViewModel.buttons.collectAsStateWithLifecycle()
                 val elevationUiState by elevationViewModel.uiState.collectAsStateWithLifecycle()
                 val addressUiState by addressViewModel.uiState.collectAsStateWithLifecycle()
                 
@@ -239,10 +237,10 @@ class MainActivity : FragmentActivity() {
                     // The chart keeps its last drawing, which belongs to another distance, until it has a profile
                     showChart = showChart && elevationUiState.elevation != null,
                     showChartFab = elevationUiState.elevation != null && !showChart,
-                    showMyLocationFab = mainUiState.isMyLocationButtonVisible,
-                    showUndoFab = isUndoAvailable,
-                    showCloseShapeFab = canCloseShape,
-                    showProjectPointFab = canProjectPoint,
+                    showMyLocationFab = buttons.showMyLocation,
+                    showUndoFab = buttons.canUndo,
+                    showCloseShapeFab = buttons.canCloseShape,
+                    showProjectPointFab = buttons.canProjectPoint,
                     projectPointDialog = mainUiState.projectPointDialog,
                     distancesToLoad = mainUiState.selectFromDistancesLoaded,
                     addressSuggestions = addressUiState.multipleAddressesFound,

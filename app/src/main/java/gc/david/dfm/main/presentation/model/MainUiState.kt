@@ -31,7 +31,6 @@ data class MainUiState(
     val showLocationPermissionSnackbar: Boolean = false,
     val requestLocationPermission: Boolean = false,
     val isLocationPermissionGranted: Boolean = false,
-    val isMyLocationButtonVisible: Boolean = false,
     val openShowInfo: Boolean = false,
     val triggerElevationUpdate: List<Coordinates>? = null,
     /** The dialog to project a point is open while this is not null. */
