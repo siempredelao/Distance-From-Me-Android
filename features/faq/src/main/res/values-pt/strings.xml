@@ -36,4 +36,6 @@
     <string name="faq_answer_reset_map">Selecione qualquer modo de posição na barra lateral.</string>
     <string name="faq_question_gps_accuracy">Porque é que a minha posição GPS não é precisa?</string>
     <string name="faq_answer_gps_accuracy">Este problema pode estar relacionado com o sensor GPS do seu dispositivo.</string>
+    <string name="faq_question_line_of_sight">Qual é a fiabilidade da linha de visão do gráfico de elevação?</string>
+    <string name="faq_answer_line_of_sight">Só conhece o terreno. Os dados de elevação não incluem edifícios, árvores nem outras construções, pelo que numa cidade ou numa floresta pode indicar que a vista está desimpedida sem estar. A linha de visão examina 100 pontos do trajeto, pelo que uma colina estreita entre dois deles pode passar despercebida. Sobre o mar, os dados de elevação indicam a profundidade do fundo e não a superfície da água, pelo que entre costas o resultado não é fiável. Use-a como orientação em colinas, vales e na curvatura da Terra.</string>
 </resources>

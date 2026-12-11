@@ -28,4 +28,5 @@ internal val faqs = persistentListOf(
     Faq(R.string.faq_question_multiple_points, R.string.faq_answer_multiple_points),
     Faq(R.string.faq_question_reset_map, R.string.faq_answer_reset_map),
     Faq(R.string.faq_question_gps_accuracy, R.string.faq_answer_gps_accuracy),
+    Faq(R.string.faq_question_line_of_sight, R.string.faq_answer_line_of_sight),
 )

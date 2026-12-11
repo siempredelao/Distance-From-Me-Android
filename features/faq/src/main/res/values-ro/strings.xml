@@ -36,4 +36,6 @@
     <string name="faq_answer_reset_map">Selectează orice mod de poziție în bara laterală.</string>
     <string name="faq_question_gps_accuracy">De ce poziția mea GPS nu este precisă?</string>
     <string name="faq_answer_gps_accuracy">Această problemă ar putea avea legătură cu senzorul GPS al dispozitivului tău.</string>
+    <string name="faq_question_line_of_sight">Cât de fiabilă este linia de vedere din graficul de elevație?</string>
+    <string name="faq_answer_line_of_sight">Cunoaște doar terenul. Datele de elevație nu includ clădiri, copaci sau alte construcții, așa că într-un oraș sau într-o pădure poate spune că vederea este liberă fără să fie. Linia de vedere analizează 100 de puncte ale traseului, deci un deal îngust dintre două dintre ele poate trece neobservat. Deasupra mării, datele de elevație indică adâncimea fundului, nu suprafața apei, așa că între coaste rezultatul nu este fiabil. Folosește-o ca orientare pentru dealuri, văi și curbura Pământului.</string>
 </resources>
