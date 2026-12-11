@@ -36,14 +36,13 @@ import gc.david.dfm.location.domain.LocationRepository
 import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
+import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
 import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
-import gc.david.dfm.main.presentation.model.ClosedShapeUiModel
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MainUiState
 import gc.david.dfm.main.presentation.model.MarkerData
-import gc.david.dfm.main.presentation.model.ProjectPointDialogUiModel
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.onboarding.domain.MapHintProcessor
 import gc.david.dfm.onboarding.domain.model.MapHint
@@ -87,6 +86,7 @@ class MainViewModel(
     private val unitFormatter: UnitFormatter,
     private val buildConfigProvider: BuildConfigProvider,
     private val mapStateMapper: MapStateMapper,
+    private val mapLabelsMapper: MapLabelsMapper,
     private val loadDistancesMapper: LoadDistancesMapper,
     private val mapHintProcessor: MapHintProcessor
 ) : ViewModel() {
@@ -447,8 +447,7 @@ class MainViewModel(
     }
 
     fun onProjectPointClick() {
-        val distanceUnit = unitFormatter.getLargeDistanceUnitLabel(unitSystem)
-        _uiState.update { it.copy(projectPointDialog = ProjectPointDialogUiModel(distanceUnit)) }
+        _uiState.update { it.copy(projectPointDialog = mapLabelsMapper.toProjectPointDialog(unitSystem)) }
     }
 
     fun onProjectPointDismiss() {
@@ -713,11 +712,10 @@ class MainViewModel(
         source: DrawDistanceUiModel.Source,
         cameraAnimation: CameraAnimation = settingsRepository.getCameraAnimation()
     ) {
-        val distanceInMetres = distanceCalculator.calculateTotalDistance(coordinates)
         val model = DrawDistanceUiModel(
             coordinates,
             distanceName,
-            unitFormatter.formatDistance(distanceInMetres, unitSystem),
+            mapLabelsMapper.toDistanceLabel(distanceCalculator.calculateTotalDistance(coordinates), unitSystem),
             source,
             pathStartsAtLocation,
             cameraAnimation,
@@ -733,18 +731,10 @@ class MainViewModel(
     }
 
     private fun toClosedShape(coordinates: List<Coordinates>) =
-        ClosedShapeUiModel(
-            areaLabel = resourceProvider.get(
-                R.string.map_shape_area,
-                unitFormatter.formatArea(distanceCalculator.calculateArea(coordinates), unitSystem)
-            ),
-            perimeterLabel = resourceProvider.get(
-                R.string.map_shape_perimeter,
-                unitFormatter.formatDistance(
-                    distanceCalculator.calculatePerimeter(coordinates),
-                    unitSystem
-                )
-            )
+        mapLabelsMapper.toClosedShape(
+            distanceCalculator.calculateArea(coordinates),
+            distanceCalculator.calculatePerimeter(coordinates),
+            unitSystem
         )
 
     companion object {

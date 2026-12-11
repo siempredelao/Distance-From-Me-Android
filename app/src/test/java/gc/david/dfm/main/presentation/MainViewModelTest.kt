@@ -41,6 +41,7 @@ import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.domain.model.StoredDistances
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
+import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
 import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
@@ -1433,6 +1434,7 @@ class MainViewModelTest {
             UnitFormatter(UnitConverter()),
             buildConfigProvider,
             MapStateMapper(context),
+            MapLabelsMapper(UnitFormatter(UnitConverter()), resourceProvider),
             loadDistancesMapper,
             MapHintProcessor(hintRepository)
         )

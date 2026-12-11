@@ -33,9 +33,9 @@ Targets at the end: `MainViewModel` about 300 lines and at most 12 constructor p
 Only this file.
 
 ### 1. Labels out of the ViewModel: `MapLabelsMapper`
-- New `app/.../main/presentation/mapper/MapLabelsMapper.kt` (test `MapLabelsMapperTest`), with the formatting that `MainViewModel` does today: the distance label (`unitFormatter.formatDistance` in `plotDistances`, line ~720), the closed-shape labels (`toClosedShape`, line ~735, with `calculateArea`, `calculatePerimeter` and the two `map_shape_*` strings), the project dialog model (`ProjectPointDialogUiModel(unitFormatter.getLargeDistanceUnitLabel(...))`, line ~450) and the typed distance to metres (`unitFormatter.toMetres`, line ~471).
-- It reads the unit system from `SettingsRepository` itself, so the ViewModel's `unitSystem` getter disappears.
-- `MainViewModel` loses `unitFormatter` (and uses the mapper); `resourceProvider` stays for the first-point error.
+- New `app/.../main/presentation/mapper/MapLabelsMapper.kt` (test `MapLabelsMapperTest`), with the formatting that `MainViewModel` does today: the distance label (`unitFormatter.formatDistance` in `plotDistances`, line ~720), the closed-shape labels (`toClosedShape`, line ~735, with `calculateArea`, `calculatePerimeter` and the two `map_shape_*` strings) and the project dialog model (`ProjectPointDialogUiModel(unitFormatter.getLargeDistanceUnitLabel(...))`, line ~450). The typed distance to metres (`unitFormatter.toMetres`, line ~471) is a conversion, not a label: it stays in the ViewModel and moves to `PathEditor` in step 4b.
+- It depends only on `UnitFormatter` and `ResourceProvider`, not on a repository or `DistanceCalculator`: it receives the measures already calculated and the `UnitSystem` as parameters (decided 2026-12-11, so mappers don't depend on repositories). The caller reads the unit setting on every call, so the ViewModel keeps its `unitSystem` getter until `PathEditor` takes `plotDistances` in step 4a.
+- `MainViewModel` keeps `unitFormatter` only for `toMetres` until step 4b (17 constructor parameters meanwhile, one more than before); `resourceProvider` stays for the first-point error.
 - Check: the existing `MainViewModelTest` labels tests pass unchanged except for how the mapper is built.
 
 ### 2. One state for the buttons
