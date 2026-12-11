@@ -8,7 +8,9 @@ Code is organised by features in a multi-module Gradle project, following MVVM +
 * Searches places by keyboard and by voice.
 * Calculates multi-points distances.
 * Calculates distances from current position or from any position.
-* Allows to show elevation profile.
+* Allows to show elevation profile, and whether the terrain blocks the line of sight between two points (the terrain only, not buildings or trees).
+* Moves the points of a distance by dragging them, and projects a point from a distance and a bearing.
+* Closes a path into a shape and shows its area and perimeter.
 * Loads and saves distances.
 * Shares distances with friends.
 * Shortcut to Play Store to rate app.
