@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -132,7 +133,11 @@ private fun ElevationProfile(
                 Text(
                     text = lineOfSightText,
                     style = TitleStyle.copy(color = lineOfSight.color()),
-                    modifier = Modifier.clearAndSetSemantics { }
+                    // The map under the chart can be any colour, so the text has its own dark background
+                    modifier = Modifier
+                        .background(StatusBackground, RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp)
+                        .clearAndSetSemantics { }
                 )
             }
         }
@@ -242,23 +247,25 @@ private fun ProfileLine(elevation: ElevationUiModel, lineOfSightText: String?, m
                     drawPath(path, LineColor, style = Stroke(width = lineWidth, join = StrokeJoin.Round))
                 }
 
+                // The map under the chart can be any colour, so what is drawn over it has a dark halo
                 if (lineOfSight != null) {
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH_GAP.toPx()))
+                    drawPath(
+                        sightPath,
+                        HaloColor,
+                        style = Stroke(width = (SIGHT_LINE_WIDTH + HALO_WIDTH * 2).toPx(), pathEffect = dash)
+                    )
                     drawPath(
                         sightPath,
                         lineOfSight.color(),
-                        style = Stroke(
-                            width = SIGHT_LINE_WIDTH.toPx(),
-                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH_GAP.toPx()))
-                        )
+                        style = Stroke(width = SIGHT_LINE_WIDTH.toPx(), pathEffect = dash)
                     )
                 }
                 // The obstacle is where the terrain cuts the line
                 if (lineOfSight is LineOfSightUiModel.Blocked) {
-                    drawCircle(
-                        lineOfSight.color(),
-                        radius = OBSTACLE_RADIUS.toPx(),
-                        center = Offset(xOf(lineOfSight.obstacleIndex), yOf(elevations[lineOfSight.obstacleIndex]))
-                    )
+                    val obstacle = Offset(xOf(lineOfSight.obstacleIndex), yOf(elevations[lineOfSight.obstacleIndex]))
+                    drawCircle(HaloColor, radius = (OBSTACLE_RADIUS + HALO_WIDTH).toPx(), center = obstacle)
+                    drawCircle(lineOfSight.color(), radius = OBSTACLE_RADIUS.toPx(), center = obstacle)
                 }
             }
         }
@@ -280,7 +287,8 @@ private fun LineOfSightUiModel.color() =
 
 private val HEIGHT = 100.dp
 private val HEIGHT_WITH_LINE_OF_SIGHT = 124.dp
-private val SIGHT_LINE_WIDTH = 2.dp
+private val SIGHT_LINE_WIDTH = 3.dp
+private val HALO_WIDTH = 1.5.dp
 private val DASH = 8.dp
 private val DASH_GAP = 5.dp
 private val OBSTACLE_RADIUS = 4.dp
@@ -290,8 +298,10 @@ private val ChartBackground = Color(0x66191919)
 private val LineColor = Color(0xFF00FA9A)
 // The line of sight is dashed and a different green from the profile, so the two can be told apart
 private val ClearSightColor = Color(0xFFD4FF8A)
-private val BlockedSightColor = Color(0xFFFF6B6B)
+private val BlockedSightColor = Color(0xFFFF5252)
+private val HaloColor = Color.Black.copy(alpha = 0.7f)
 private val GridColor = Color.White.copy(alpha = 0.6f)
+private val StatusBackground = Color.Black.copy(alpha = 0.6f)
 private val TitleStyle = TextStyle(color = Color.White, fontSize = 15.sp)
 private val LabelStyle = TextStyle(color = Color.White, fontSize = 15.sp)
 
