@@ -21,5 +21,6 @@
     <string name="elevation_chart_description">Υψόμετρο από %1$s έως %2$s %3$s</string>
     <string name="elevation_line_of_sight_clear">Το έδαφος δεν εμποδίζει την ορατότητα</string>
     <string name="elevation_line_of_sight_blocked">Το έδαφος εμποδίζει την ορατότητα μετά από %1$s</string>
+    <string name="elevation_line_of_sight_reach">Φαίνεται μέχρι %1$s</string>
     <string name="elevation_line_of_sight_switch">Γραμμή ορατότητας</string>
 </resources>

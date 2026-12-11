@@ -36,19 +36,33 @@ class LineOfSightCalculatorTest {
     }
 
     @Test
-    fun `a hill between the two blocks the line`() {
+    fun `a hill between the two blocks the line, and the observer sees up to it`() {
         val samples = flat(11).toMutableList().also { it[5] = 150.0 }
 
         val result = calculator.calculate(samples, 10_000.0, OBSERVER_HEIGHT, TARGET_HEIGHT)
 
         val blocked = result as LineOfSight.Blocked
-        assertEquals(5, blocked.obstacleIndex)
-        assertEquals(5_000.0, blocked.obstacleDistance, TOLERANCE)
+        // The line goes under the ground before the hill, as the hill rises over its sample before
+        assertEquals(2.52318, blocked.blockedIndex, TOLERANCE)
+        assertEquals(2_523.18090, blocked.blockedDistance, TOLERANCE)
+        assertEquals(5, blocked.reachIndex)
+        assertEquals(5_000.0, blocked.reachDistance, TOLERANCE)
     }
 
     @Test
-    fun `the obstacle is the sample that cuts the line the deepest`() {
-        // The line is at about 110 m: the third sample is 10 m above it, and the seventh is 30 m above it
+    fun `the line is blocked where the terrain first gets above it, between two samples`() {
+        // The line is at about 110 m: the third sample is 10 m above it, so the crossing is halfway to it
+        val samples = flat(11).toMutableList().also { it[3] = 120.0 }
+
+        val result = calculator.calculate(samples, 1_000.0, 10.0, 10.0)
+
+        val blocked = result as LineOfSight.Blocked
+        assertEquals(2.49937, blocked.blockedIndex, TOLERANCE)
+        assertEquals(249.93685, blocked.blockedDistance, TOLERANCE)
+    }
+
+    @Test
+    fun `the first place where the line is blocked is the one that counts, not the deepest`() {
         val samples = flat(11).toMutableList().also {
             it[3] = 120.0
             it[7] = 140.0
@@ -57,18 +71,33 @@ class LineOfSightCalculatorTest {
         val result = calculator.calculate(samples, 1_000.0, 10.0, 10.0)
 
         val blocked = result as LineOfSight.Blocked
-        assertEquals(7, blocked.obstacleIndex)
-        assertEquals(700.0, blocked.obstacleDistance, TOLERANCE)
+        assertEquals(2.49937, blocked.blockedIndex, TOLERANCE)
+        // And the observer sees as far as the last of them that isn't hidden by an earlier one
+        assertEquals(7, blocked.reachIndex)
     }
 
     @Test
-    fun `the curvature of the Earth blocks flat terrain over a long distance`() {
+    fun `the observer sees the ground again past a hill when it rises over the hill's horizon`() {
+        val samples = listOf(100.0, 100.0, 100.0, 150.0, 100.0, 100.0, 100.0, 100.0, 100.0, 400.0, 100.0)
+
+        val result = calculator.calculate(samples, 10_000.0, 10.0, TARGET_HEIGHT)
+
+        val blocked = result as LineOfSight.Blocked
+        assertEquals(2.13454, blocked.blockedIndex, TOLERANCE)
+        // The ridge at 9 is seen over the hill at 3, but the ground after it isn't
+        assertEquals(9, blocked.reachIndex)
+        assertEquals(9_000.0, blocked.reachDistance, TOLERANCE)
+    }
+
+    @Test
+    fun `the curvature of the Earth blocks flat terrain over a long distance, and the horizon is where it reaches`() {
         val result = calculator.calculate(flat(11), 10_000.0, OBSERVER_HEIGHT, TARGET_HEIGHT)
 
         // Eyes at 1.7 m see about 5 km: past that, the ground itself gets in the way
         val blocked = result as LineOfSight.Blocked
-        assertEquals(6, blocked.obstacleIndex)
-        assertEquals(6_000.0, blocked.obstacleDistance, TOLERANCE)
+        assertEquals(2.52318, blocked.blockedIndex, TOLERANCE)
+        assertEquals(5, blocked.reachIndex)
+        assertEquals(5_000.0, blocked.reachDistance, TOLERANCE)
     }
 
     @Test

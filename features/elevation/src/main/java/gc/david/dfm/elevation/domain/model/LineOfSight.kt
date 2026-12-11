@@ -33,12 +33,18 @@ sealed interface LineOfSight {
     data class Clear(val clearance: Double, override val sightLine: List<Double>) : LineOfSight
 
     /**
-     * The terrain gets in the way. The obstacle is the sample that cuts the line the deepest, at [obstacleIndex] and
-     * [obstacleDistance] from the observer.
+     * The terrain gets in the way.
+     *
+     * The line goes under the terrain for the first time at [blockedIndex], a position between two samples that is
+     * [blockedDistance] from the observer. The observer can see the ground up to the sample at [reachIndex], which
+     * is [reachDistance] from them: the farthest one that has no terrain between it and their eyes. It may be
+     * beyond the blocked point, where the ground rises again.
      */
     data class Blocked(
-        val obstacleIndex: Int,
-        val obstacleDistance: Double,
+        val blockedIndex: Double,
+        val blockedDistance: Double,
+        val reachIndex: Int,
+        val reachDistance: Double,
         override val sightLine: List<Double>
     ) : LineOfSight
 }

@@ -70,6 +70,8 @@ import gc.david.dfm.elevation.presentation.model.LineOfSightUiModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlin.math.PI
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.sin
 
 @Composable
@@ -100,8 +102,8 @@ fun ElevationChart(
                 modifier = Modifier
                     .fillMaxWidth()
                     // A path with a line of sight has a switch for it, which is clear of the labels of the axis, and
-                    // the line that tells the result: both take room from the profile, shown or not
-                    .height(if (data.lineOfSight != null) HEIGHT_WITH_LINE_OF_SIGHT else HEIGHT)
+                    // the lines that tell the result: all take room from the profile, shown or not
+                    .height(HEIGHT + STATUS_LINE_HEIGHT * (data.lineOfSight?.statusLineCount() ?: 0))
                     .padding(2.dp)
             )
         }
@@ -120,25 +122,29 @@ private fun ElevationProfile(
             .background(ChartBackground)
             .padding(2.dp)
     ) {
-        val lineOfSight = elevation.shownLineOfSight
-        val lineOfSightText = lineOfSight?.statusText()
-        ProfileLine(elevation = elevation, lineOfSightText = lineOfSightText, modifier = Modifier.fillMaxSize())
+        val statusLines = elevation.shownLineOfSight?.statusLines()
+        ProfileLine(
+            elevation = elevation,
+            lineOfSightText = statusLines?.joinToString(". ") { it.text },
+            modifier = Modifier.fillMaxSize()
+        )
         Column(modifier = Modifier.align(Alignment.TopCenter), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = stringResource(R.string.elevation_chart_title, elevation.altitudeUnit),
                 style = TitleStyle
             )
-            if (lineOfSight != null && lineOfSightText != null) {
+            if (statusLines != null) {
                 // The description of the profile tells it already, so a screen reader doesn't read it twice
-                Text(
-                    text = lineOfSightText,
-                    style = TitleStyle.copy(color = lineOfSight.color()),
+                Column(
                     // The map under the chart can be any colour, so the text has its own dark background
                     modifier = Modifier
                         .background(StatusBackground, RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp)
-                        .clearAndSetSemantics { }
-                )
+                        .clearAndSetSemantics { },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    statusLines.forEach { Text(text = it.text, style = TitleStyle.copy(color = it.color)) }
+                }
             }
         }
         // Only a path with a line of sight to show has the switch to show it
@@ -204,8 +210,8 @@ private fun ProfileLine(elevation: ElevationUiModel, lineOfSightText: String?, m
         modifier = modifier.semantics { description?.let { contentDescription = it } }.drawWithCache {
             val titleHeight = textMeasurer.measure("0", TitleStyle).size.height
             val labelHeight = textMeasurer.measure("0", LabelStyle).size.height
-            // A path with a line of sight has the status of it as a second line under the title, even when it is empty
-            val top = if (elevation.lineOfSight != null) 2f * titleHeight else titleHeight.toFloat()
+            // A path with a line of sight has its status under the title, in as many lines as it needs, even when empty
+            val top = (1 + (elevation.lineOfSight?.statusLineCount() ?: 0)) * titleHeight.toFloat()
             // The lowest label is centred on the bottom line, so half of it hangs below
             val bottom = size.height - labelHeight / 2f
             // As many lines as fit without their labels overlapping
@@ -222,14 +228,31 @@ private fun ProfileLine(elevation: ElevationUiModel, lineOfSightText: String?, m
             val lineWidth = 2.5.dp.toPx()
             val path = Path()
             val stepWidth = (right - left) / (elevations.size - 1).coerceAtLeast(1)
-            fun xOf(index: Int): Float = left + index * stepWidth
+            // A position is a number of samples along the profile, which can fall between two of them
+            fun xOf(position: Double): Float = left + position.toFloat() * stepWidth
             elevations.forEachIndexed { index, elevation ->
-                if (index == 0) path.moveTo(xOf(index), yOf(elevation)) else path.lineTo(xOf(index), yOf(elevation))
+                val x = xOf(index.toDouble())
+                if (index == 0) path.moveTo(x, yOf(elevation)) else path.lineTo(x, yOf(elevation))
             }
-            val sightPath = Path()
-            lineOfSight?.sightLine?.forEachIndexed { index, height ->
-                if (index == 0) sightPath.moveTo(xOf(index), yOf(height)) else sightPath.lineTo(xOf(index), yOf(height))
-            }
+            // The line of sight in the two colours that tell what is seen: up to where it goes under the terrain,
+            // and from there
+            val sightPaths = lineOfSight?.let { sight ->
+                fun sightPath(from: Double, to: Double) = Path().apply {
+                    moveTo(xOf(from), yOf(sight.sightLine.valueAt(from)))
+                    for (index in floor(from).toInt() + 1 until ceil(to).toInt()) {
+                        lineTo(xOf(index.toDouble()), yOf(sight.sightLine[index]))
+                    }
+                    lineTo(xOf(to), yOf(sight.sightLine.valueAt(to)))
+                }
+                val last = sight.sightLine.lastIndex.toDouble()
+                when (sight) {
+                    is LineOfSightUiModel.Clear -> listOf(sightPath(0.0, last) to ClearSightColor)
+                    is LineOfSightUiModel.Blocked -> listOf(
+                        sightPath(0.0, sight.blockedIndex) to ClearSightColor,
+                        sightPath(sight.blockedIndex, last) to BlockedSightColor
+                    )
+                }
+            }.orEmpty()
 
             onDrawBehind {
                 axis.ticks.zip(labels).forEach { (tick, label) ->
@@ -248,35 +271,57 @@ private fun ProfileLine(elevation: ElevationUiModel, lineOfSightText: String?, m
                 }
 
                 // The map under the chart can be any colour, so what is drawn over it has a dark halo
-                if (lineOfSight != null) {
-                    val dash = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH_GAP.toPx()))
+                val dash = PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH_GAP.toPx()))
+                sightPaths.forEach { (sightPath, _) ->
                     drawPath(
                         sightPath,
                         HaloColor,
                         style = Stroke(width = (SIGHT_LINE_WIDTH + HALO_WIDTH * 2).toPx(), pathEffect = dash)
                     )
-                    drawPath(
-                        sightPath,
-                        lineOfSight.color(),
-                        style = Stroke(width = SIGHT_LINE_WIDTH.toPx(), pathEffect = dash)
-                    )
                 }
-                // The obstacle is where the terrain cuts the line
+                sightPaths.forEach { (sightPath, color) ->
+                    drawPath(sightPath, color, style = Stroke(width = SIGHT_LINE_WIDTH.toPx(), pathEffect = dash))
+                }
                 if (lineOfSight is LineOfSightUiModel.Blocked) {
-                    val obstacle = Offset(xOf(lineOfSight.obstacleIndex), yOf(elevations[lineOfSight.obstacleIndex]))
-                    drawCircle(HaloColor, radius = (OBSTACLE_RADIUS + HALO_WIDTH).toPx(), center = obstacle)
-                    drawCircle(lineOfSight.color(), radius = OBSTACLE_RADIUS.toPx(), center = obstacle)
+                    // Where the line goes under the terrain, on the line
+                    val blocked = Offset(
+                        xOf(lineOfSight.blockedIndex),
+                        yOf(lineOfSight.sightLine.valueAt(lineOfSight.blockedIndex))
+                    )
+                    drawCircle(HaloColor, radius = (OBSTACLE_RADIUS + HALO_WIDTH).toPx(), center = blocked)
+                    drawCircle(BlockedSightColor, radius = OBSTACLE_RADIUS.toPx(), center = blocked)
+                    // The farthest ground that is seen, on the terrain
+                    val reach = Offset(
+                        xOf(lineOfSight.reachIndex.toDouble()),
+                        yOf(elevations[lineOfSight.reachIndex])
+                    )
+                    drawCircle(HaloColor, radius = (OBSTACLE_RADIUS + HALO_WIDTH).toPx(), center = reach)
+                    drawCircle(ReachColor, radius = OBSTACLE_RADIUS.toPx(), center = reach)
                 }
             }
         }
     )
 }
 
+/** The height of the line between two samples, at a [position] that can fall between them. */
+private fun List<Double>.valueAt(position: Double): Double {
+    val index = position.toInt().coerceAtMost(lastIndex - 1)
+    return this[index] + (this[index + 1] - this[index]) * (position - index)
+}
+
+private class StatusLine(val text: String, val color: Color)
+
+/** What the line of sight says about the view, one line each: the result, and when blocked, how far it reaches. */
 @Composable
-private fun LineOfSightUiModel.statusText() =
+private fun LineOfSightUiModel.statusLines() =
     when (this) {
-        is LineOfSightUiModel.Clear -> stringResource(R.string.elevation_line_of_sight_clear)
-        is LineOfSightUiModel.Blocked -> stringResource(R.string.elevation_line_of_sight_blocked, obstacleDistance)
+        is LineOfSightUiModel.Clear -> listOf(
+            StatusLine(stringResource(R.string.elevation_line_of_sight_clear), ClearSightColor)
+        )
+        is LineOfSightUiModel.Blocked -> listOf(
+            StatusLine(stringResource(R.string.elevation_line_of_sight_blocked, blockedDistance), BlockedSightColor),
+            StatusLine(stringResource(R.string.elevation_line_of_sight_reach, reachDistance), ReachColor)
+        )
     }
 
 private fun LineOfSightUiModel.color() =
@@ -285,8 +330,14 @@ private fun LineOfSightUiModel.color() =
         is LineOfSightUiModel.Blocked -> BlockedSightColor
     }
 
+private fun LineOfSightUiModel.statusLineCount() =
+    when (this) {
+        is LineOfSightUiModel.Clear -> 1
+        is LineOfSightUiModel.Blocked -> 2
+    }
+
 private val HEIGHT = 100.dp
-private val HEIGHT_WITH_LINE_OF_SIGHT = 124.dp
+private val STATUS_LINE_HEIGHT = 24.dp
 private val SIGHT_LINE_WIDTH = 3.dp
 private val HALO_WIDTH = 1.5.dp
 private val DASH = 8.dp
@@ -299,6 +350,8 @@ private val LineColor = Color(0xFF00FA9A)
 // The line of sight is dashed and a different green from the profile, so the two can be told apart
 private val ClearSightColor = Color(0xFFD4FF8A)
 private val BlockedSightColor = Color(0xFFFF5252)
+// The farthest ground that is seen is white, like the text that tells how far it is
+private val ReachColor = Color.White
 private val HaloColor = Color.Black.copy(alpha = 0.7f)
 private val GridColor = Color.White.copy(alpha = 0.6f)
 private val StatusBackground = Color.Black.copy(alpha = 0.6f)
@@ -356,8 +409,10 @@ private fun ElevationChartBlockedLineOfSightPreview() {
                 STEEP_PROFILE,
                 "m",
                 LineOfSightUiModel.Blocked(
-                    obstacleDistance = "5.4 km",
-                    obstacleIndex = STEEP_PROFILE.indexOf(STEEP_PROFILE.max()),
+                    blockedDistance = "1.2 km",
+                    blockedIndex = 6.4,
+                    reachDistance = "5.4 km",
+                    reachIndex = STEEP_PROFILE.indexOf(STEEP_PROFILE.max()),
                     sightLine = straightSightLine(STEEP_PROFILE)
                 )
             ),

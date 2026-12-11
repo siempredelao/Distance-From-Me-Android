@@ -104,8 +104,10 @@ class ElevationViewModel(
             null -> null
             is LineOfSight.Clear -> LineOfSightUiModel.Clear(result.sightLine.toAltitudes())
             is LineOfSight.Blocked -> LineOfSightUiModel.Blocked(
-                obstacleDistance = unitFormatter.formatDistance(result.obstacleDistance, unitSystem),
-                obstacleIndex = result.obstacleIndex,
+                blockedDistance = unitFormatter.formatDistance(result.blockedDistance, unitSystem),
+                blockedIndex = result.blockedIndex,
+                reachDistance = unitFormatter.formatDistance(result.reachDistance, unitSystem),
+                reachIndex = result.reachIndex,
                 sightLine = result.sightLine.toAltitudes()
             )
         }

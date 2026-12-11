@@ -31,7 +31,8 @@ class LineOfSightCalculator {
      * @param totalDistanceInMetres The length of the path.
      * @param observerHeightInMetres The height of the eyes above the ground at the first sample.
      * @param targetHeightInMetres The height of what is looked at above the ground at the last sample.
-     * @return The result, or null when it can't be told: fewer than 2 samples, or a path with no length.
+     * @return The result, or null when it can't be told: fewer than 2 samples, or a path with no length. When the
+     * terrain is in the way it tells where, and how far the observer can see.
      */
     fun calculate(
         samples: List<Double>,
@@ -50,20 +51,54 @@ class LineOfSightCalculator {
             straightLine - curvature(totalDistanceInMetres * fraction, totalDistanceInMetres)
         }
 
-        // The ends are where the line starts and ends, so only what is between them can be in the way
-        val clearances = (1 until lastIndex).map { index -> index to sightLine[index] - samples[index] }
-        val deepest = clearances.minByOrNull { it.second }
-            ?: return LineOfSight.Clear(minOf(observerHeightInMetres, targetHeightInMetres), sightLine)
-
-        return if (deepest.second < 0.0) {
-            LineOfSight.Blocked(
-                obstacleIndex = deepest.first,
-                obstacleDistance = totalDistanceInMetres * deepest.first / lastIndex,
+        // How far the line is above the terrain at each sample. The ends are where it starts and ends, so only what
+        // is between them can be in the way
+        val clearances = samples.indices.map { index -> sightLine[index] - samples[index] }
+        val interior = 1 until lastIndex
+        val firstBlocked = interior.firstOrNull { clearances[it] < 0.0 }
+            ?: return LineOfSight.Clear(
+                clearance = interior.minOfOrNull { clearances[it] }
+                    ?: minOf(observerHeightInMetres, targetHeightInMetres),
                 sightLine = sightLine
             )
-        } else {
-            LineOfSight.Clear(clearance = deepest.second, sightLine = sightLine)
+
+        val blockedIndex = crossingBefore(firstBlocked, clearances)
+        val reachIndex = farthestVisibleIndex(samples, totalDistanceInMetres, observerHeight)
+        return LineOfSight.Blocked(
+            blockedIndex = blockedIndex,
+            blockedDistance = totalDistanceInMetres * blockedIndex / lastIndex,
+            reachIndex = reachIndex,
+            reachDistance = totalDistanceInMetres * reachIndex / lastIndex,
+            sightLine = sightLine
+        )
+    }
+
+    // Where the line goes under the terrain, between the last sample that it clears and the first one that it doesn't
+    private fun crossingBefore(blockedIndex: Int, clearances: List<Double>): Double {
+        var firstUnder = blockedIndex
+        while (clearances[firstUnder - 1] < 0.0) firstUnder--
+        val before = clearances[firstUnder - 1]
+        val after = clearances[firstUnder]
+        return firstUnder - 1 + before / (before - after)
+    }
+
+    // The farthest sample with no terrain between it and the observer's eyes: the horizon, as the slope at which the
+    // ground is seen, keeps rising for what is seen, so a sample is hidden when an earlier one is seen higher
+    private fun farthestVisibleIndex(samples: List<Double>, totalDistance: Double, observerHeight: Double): Int {
+        val lastIndex = samples.lastIndex
+        var steepestSlope = Double.NEGATIVE_INFINITY
+        var reachIndex = 1
+        for (index in 1..lastIndex) {
+            val distance = totalDistance * index / lastIndex
+            // The ground falls away from the observer's horizontal as the Earth curves
+            val ground = samples[index] - distance * distance / (2 * EFFECTIVE_EARTH_RADIUS_IN_METRES)
+            val slope = (ground - observerHeight) / distance
+            if (slope >= steepestSlope) {
+                steepestSlope = slope
+                reachIndex = index
+            }
         }
+        return reachIndex
     }
 
     /** How much the Earth rises between the observer and the target, [distance] away from the observer. */

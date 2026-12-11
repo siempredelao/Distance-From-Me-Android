@@ -21,5 +21,6 @@
     <string name="elevation_chart_description">Wysokość od %1$s do %2$s %3$s</string>
     <string name="elevation_line_of_sight_clear">Teren nie zasłania widoku</string>
     <string name="elevation_line_of_sight_blocked">Teren zasłania widok po %1$s</string>
+    <string name="elevation_line_of_sight_reach">Widać do %1$s</string>
     <string name="elevation_line_of_sight_switch">Linia widoczności</string>
 </resources>

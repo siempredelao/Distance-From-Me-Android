@@ -139,23 +139,33 @@ class ElevationViewModelTest {
     }
 
     @Test
-    fun `a blocked line of sight tells how far the obstacle is, in the units of the settings`() = runTest {
-        givenChartEnabled(UnitSystem.IMPERIAL, altitudeUnit = "ft")
-        givenElevation(PATH, SAMPLES)
-        whenever(distanceCalculator.calculateTotalDistance(PATH)).thenReturn(1_500.0)
-        whenever(lineOfSightCalculator.calculate(SAMPLES, 1_500.0, 1.7, 0.0))
-            .thenReturn(LineOfSight.Blocked(obstacleIndex = 1, obstacleDistance = 750.0, sightLine = listOf(101.7, 118.0)))
-        whenever(unitFormatter.formatDistance(750.0, UnitSystem.IMPERIAL)).thenReturn("820.21 yd")
-        whenever(unitFormatter.formatAltitude(101.7, UnitSystem.IMPERIAL)).thenReturn(333.66)
-        whenever(unitFormatter.formatAltitude(118.0, UnitSystem.IMPERIAL)).thenReturn(387.14)
+    fun `a blocked line of sight tells where it is blocked and how far it reaches, in the units of the settings`() =
+        runTest {
+            givenChartEnabled(UnitSystem.IMPERIAL, altitudeUnit = "ft")
+            givenElevation(PATH, SAMPLES)
+            whenever(distanceCalculator.calculateTotalDistance(PATH)).thenReturn(1_500.0)
+            whenever(lineOfSightCalculator.calculate(SAMPLES, 1_500.0, 1.7, 0.0))
+                .thenReturn(
+                    LineOfSight.Blocked(
+                        blockedIndex = 0.5,
+                        blockedDistance = 11.0,
+                        reachIndex = 1,
+                        reachDistance = 750.0,
+                        sightLine = listOf(101.7, 118.0)
+                    )
+                )
+            whenever(unitFormatter.formatDistance(11.0, UnitSystem.IMPERIAL)).thenReturn("12.03 yd")
+            whenever(unitFormatter.formatDistance(750.0, UnitSystem.IMPERIAL)).thenReturn("820.21 yd")
+            whenever(unitFormatter.formatAltitude(101.7, UnitSystem.IMPERIAL)).thenReturn(333.66)
+            whenever(unitFormatter.formatAltitude(118.0, UnitSystem.IMPERIAL)).thenReturn(387.14)
 
-        viewModel.onCoordinatesSelected(PATH)
+            viewModel.onCoordinatesSelected(PATH)
 
-        assertEquals(
-            LineOfSightUiModel.Blocked("820.21 yd", 1, persistentListOf(333.66, 387.14)),
-            viewModel.uiState.value.elevation?.lineOfSight
-        )
-    }
+            assertEquals(
+                LineOfSightUiModel.Blocked("12.03 yd", 0.5, "820.21 yd", 1, persistentListOf(333.66, 387.14)),
+                viewModel.uiState.value.elevation?.lineOfSight
+            )
+        }
 
     @Test
     fun `the line of sight is off until the user turns it on`() = runTest {

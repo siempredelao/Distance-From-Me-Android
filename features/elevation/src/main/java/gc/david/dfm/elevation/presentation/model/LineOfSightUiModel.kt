@@ -26,10 +26,16 @@ sealed class LineOfSightUiModel {
 
     data class Clear(override val sightLine: ImmutableList<Double>) : LineOfSightUiModel()
 
-    /** The terrain cuts the line at the sample [obstacleIndex], which is [obstacleDistance] from the observer. */
+    /**
+     * The terrain cuts the line [blockedDistance] from the observer, at a position of [blockedIndex] samples along
+     * the profile, which falls between two. The observer sees the ground up to the sample at [reachIndex], which is
+     * [reachDistance] away.
+     */
     data class Blocked(
-        val obstacleDistance: String,
-        val obstacleIndex: Int,
+        val blockedDistance: String,
+        val blockedIndex: Double,
+        val reachDistance: String,
+        val reachIndex: Int,
         override val sightLine: ImmutableList<Double>
     ) : LineOfSightUiModel()
 }
