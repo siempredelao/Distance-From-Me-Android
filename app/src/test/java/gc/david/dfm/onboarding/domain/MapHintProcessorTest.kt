@@ -120,6 +120,17 @@ class MapHintProcessorTest {
     }
 
     @Test
+    fun `tells about the line of sight first, only while its switch is on the screen`() = runTest {
+        val withSwitch = situationOf(MapHint.LINE_OF_SIGHT)
+        val withoutSwitch = withSwitch.copy(isLineOfSightSwitchVisible = false)
+
+        assertEquals(
+            listOf(MapHint.LINE_OF_SIGHT, MapHint.OPEN_DETAILS, MapHint.LINE_OF_SIGHT),
+            hintsFor(withSwitch, withoutSwitch, withSwitch)
+        )
+    }
+
+    @Test
     fun `follows the situation without repeating a hint`() = runTest {
         val empty = situation(DistanceMode.FROM_ANY_POINT)
         val selecting = empty.copy(hasPoints = true)
@@ -135,7 +146,11 @@ class MapHintProcessorTest {
     @EnumSource(MapHint::class, names = ["WAITING_FOR_LOCATION", "OPEN_DETAILS"], mode = EnumSource.Mode.EXCLUDE)
     fun `a closed hint is not shown again`(hint: MapHint) = runTest {
         // The hint for adjusting the points only follows once the one for the details has been seen
-        val closed = if (hint == MapHint.ADJUST_POINTS) setOf(MapHint.OPEN_DETAILS, hint) else setOf(hint)
+        val closed = when (hint) {
+            MapHint.ADJUST_POINTS -> setOf(MapHint.OPEN_DETAILS, hint)
+            MapHint.LINE_OF_SIGHT -> setOf(MapHint.OPEN_DETAILS, MapHint.ADJUST_POINTS, hint)
+            else -> setOf(hint)
+        }
         closed.forEach { processor.onEvent(MapHintEvent.HintClosed(it)) }
 
         assertEquals(closed, seenHints())
@@ -200,6 +215,13 @@ class MapHintProcessorTest {
     }
 
     @Test
+    fun `switching the line of sight does what its hint says`() = runTest {
+        processor.onEvent(MapHintEvent.LineOfSightSwitched)
+
+        assertEquals(setOf(MapHint.LINE_OF_SIGHT), seenHints())
+    }
+
+    @Test
     fun `moving a point does what the adjusting hint says`() = runTest {
         processor.onEvent(MapHintEvent.PointMoved)
 
@@ -216,6 +238,13 @@ class MapHintProcessorTest {
             MapHint.ADD_OR_FINISH -> situation(DistanceMode.FROM_ANY_POINT, hasPoints = true)
             MapHint.OPEN_DETAILS, MapHint.ADJUST_POINTS ->
                 situation(DistanceMode.FROM_ANY_POINT, hasPoints = true, isDistanceDrawn = true)
+            MapHint.LINE_OF_SIGHT ->
+                situation(
+                    DistanceMode.FROM_ANY_POINT,
+                    hasPoints = true,
+                    isDistanceDrawn = true,
+                    isLineOfSightSwitchVisible = true
+                )
         }
 
     // The seen hints can always change, so the hints never complete: collect them in the background
@@ -237,6 +266,14 @@ class MapHintProcessorTest {
         isLocationPermissionGranted: Boolean = true,
         hasLocation: Boolean = true,
         hasPoints: Boolean = false,
-        isDistanceDrawn: Boolean = false
-    ) = MapSituation(distanceMode, isLocationPermissionGranted, hasLocation, hasPoints, isDistanceDrawn)
+        isDistanceDrawn: Boolean = false,
+        isLineOfSightSwitchVisible: Boolean = false
+    ) = MapSituation(
+        distanceMode,
+        isLocationPermissionGranted,
+        hasLocation,
+        hasPoints,
+        isDistanceDrawn,
+        isLineOfSightSwitchVisible
+    )
 }

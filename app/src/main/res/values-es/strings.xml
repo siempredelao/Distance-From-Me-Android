@@ -68,6 +68,7 @@
     <string name="map_hint_add_or_finish">Toque para añadir puntos, o mantenga pulsado el último para terminar</string>
     <string name="map_hint_open_details">Toque la etiqueta para ver las direcciones, compartir la distancia o guardarla</string>
     <string name="map_hint_adjust_points">Mantenga pulsado un punto y arrástrelo para moverlo</string>
+    <string name="map_hint_line_of_sight">Toque el ojo del gráfico de elevación para ver si el terreno tapa la vista</string>
     <string name="map_shape_area">Área: %1$s</string>
     <string name="map_shape_perimeter">Perímetro: %1$s</string>
     <string name="map_hint_close">Cerrar consejo</string>

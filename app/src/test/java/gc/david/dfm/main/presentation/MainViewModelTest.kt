@@ -1183,6 +1183,28 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `the hint about the line of sight shows while its switch is on the screen`() {
+        givenDistanceDrawn()
+        assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)
+
+        viewModel.onLineOfSightSwitchVisibilityChanged(true)
+        assertEquals(MapHint.LINE_OF_SIGHT, viewModel.hint.value)
+
+        viewModel.onLineOfSightSwitchVisibilityChanged(false)
+        assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)
+    }
+
+    @Test
+    fun `switching the line of sight retires its hint`() {
+        givenDistanceDrawn()
+        viewModel.onLineOfSightSwitchVisibilityChanged(true)
+
+        viewModel.onLineOfSightSwitched()
+
+        assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)
+    }
+
+    @Test
     fun `moving a point retires the hint that teaches it, even before the details are opened`() {
         givenThreePointsDrawn()
         assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)

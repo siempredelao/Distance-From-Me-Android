@@ -33,4 +33,7 @@ sealed interface MapHintEvent {
 
     /** The user dropped a point somewhere else, wherever the path was. */
     data object PointMoved : MapHintEvent
+
+    /** The user switched the line of sight on the elevation chart on or off. */
+    data object LineOfSightSwitched : MapHintEvent
 }

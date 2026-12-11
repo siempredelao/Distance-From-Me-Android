@@ -104,14 +104,21 @@ class MainViewModel(
     // The device's last known position, or null until the first location arrives
     private val currentLocation = MutableStateFlow<Coordinates?>(null)
 
+    // Whether the elevation chart is on the screen with the switch for its line of sight
+    private val isLineOfSightSwitchVisible = MutableStateFlow(false)
+
     /** What the map can tell the user about its next step, or null when there is nothing to say. */
     val hint: StateFlow<MapHint?> =
         mapHintProcessor
             .observeHint(
                 combine(
                     _uiState,
-                    currentLocation
-                ) { state, location -> state.toMapSituation(location) })
+                    currentLocation,
+                    isLineOfSightSwitchVisible
+                ) { state, location, isSwitchVisible ->
+                    state.toMapSituation(location, isSwitchVisible)
+                }
+            )
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
 
     /** Whether there is a point to undo. The map draws exactly the stored points, so the two can't disagree. */
@@ -147,7 +154,11 @@ class MainViewModel(
         }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
 
     // The situation that the user is acting on
-    private val currentSituation get() = _uiState.value.toMapSituation(currentLocation.value)
+    private val currentSituation
+        get() = _uiState.value.toMapSituation(
+            currentLocation.value,
+            isLineOfSightSwitchVisible.value
+        )
 
     // Determines whether a multi-point distance is being marked on the map
     private var isUserSelectingPoints: Boolean = false
@@ -617,6 +628,14 @@ class MainViewModel(
         mapHintProcessor.onEvent(MapHintEvent.HintClosed(hint))
     }
 
+    fun onLineOfSightSwitchVisibilityChanged(isVisible: Boolean) {
+        isLineOfSightSwitchVisible.value = isVisible
+    }
+
+    fun onLineOfSightSwitched() {
+        mapHintProcessor.onEvent(MapHintEvent.LineOfSightSwitched)
+    }
+
     fun onInfoWindowClick() {
         mapHintProcessor.onEvent(MapHintEvent.DetailsOpened)
         _uiState.update { it.copy(openShowInfo = true) }
@@ -664,13 +683,17 @@ class MainViewModel(
         _uiState.update { it.copy(requestLocationPermission = false) }
     }
 
-    private fun MainUiState.toMapSituation(location: Coordinates?) =
+    private fun MainUiState.toMapSituation(
+        location: Coordinates?,
+        isLineOfSightSwitchVisible: Boolean
+    ) =
         MapSituation(
             distanceMode = distanceMode,
             isLocationPermissionGranted = isLocationPermissionGranted,
             hasLocation = location != null,
             hasPoints = mapState.markers.isNotEmpty(),
-            isDistanceDrawn = mapState.polylines.isNotEmpty()
+            isDistanceDrawn = mapState.polylines.isNotEmpty(),
+            isLineOfSightSwitchVisible = isLineOfSightSwitchVisible
         )
 
     // Simple markers, with no distance info yet

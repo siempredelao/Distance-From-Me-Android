@@ -121,6 +121,12 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
+                // The hint about the line of sight only makes sense while its switch is on the screen
+                val isLineOfSightSwitchVisible = showChart && elevationUiState.elevation?.lineOfSight != null
+                LaunchedEffect(isLineOfSightSwitchVisible) {
+                    mainViewModel.onLineOfSightSwitchVisibilityChanged(isLineOfSightSwitchVisible)
+                }
+
                 // Chart visibility is still to be decided. Until then this keeps what the app does today: a new profile
                 // and every Activity creation close the chart, also right after the effect above has opened it, so only
                 // the chart button opens it.
@@ -316,6 +322,7 @@ class MainActivity : FragmentActivity() {
                     },
                     onLineOfSightToggle = {
                         elevationViewModel.onLineOfSightToggled()
+                        mainViewModel.onLineOfSightSwitched()
                     },
                     onDistanceSelected = { id, name ->
                         mainViewModel.onDistanceToShowSelected(id, name)

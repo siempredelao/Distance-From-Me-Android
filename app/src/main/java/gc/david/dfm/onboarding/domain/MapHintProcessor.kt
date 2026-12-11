@@ -45,6 +45,7 @@ class MapHintProcessor(private val hintRepository: HintRepository) {
             is MapHintEvent.MapLongPressed -> retireHint(event.situation, LONG_PRESS_HINTS)
             MapHintEvent.DetailsOpened -> retire(MapHint.OPEN_DETAILS)
             MapHintEvent.PointMoved -> retire(MapHint.ADJUST_POINTS)
+            MapHintEvent.LineOfSightSwitched -> retire(MapHint.LINE_OF_SIGHT)
         }
     }
 
@@ -62,7 +63,12 @@ class MapHintProcessor(private val hintRepository: HintRepository) {
     // The hints that fit the situation, in the order in which they are worth showing: the first one not seen wins
     private fun MapSituation.toHints(): List<MapHint> =
         when {
-            isDistanceDrawn -> listOf(MapHint.OPEN_DETAILS, MapHint.ADJUST_POINTS)
+            isDistanceDrawn -> listOfNotNull(
+                // What is on the screen right now comes first
+                MapHint.LINE_OF_SIGHT.takeIf { isLineOfSightSwitchVisible },
+                MapHint.OPEN_DETAILS,
+                MapHint.ADJUST_POINTS
+            )
             hasPoints -> listOf(MapHint.ADD_OR_FINISH)
             else -> when (distanceMode) {
                 DistanceMode.FROM_ANY_POINT -> listOf(MapHint.START_ANYWHERE)
