@@ -49,18 +49,18 @@ Only this file.
 - The `isLocationPermissionGranted` field of `MainUiState` becomes a derived value, still collected by the ViewModel so `MainActivity` doesn't change.
 - New `LocationTrackerTest`. Check: the location tests of `MainViewModelTest` (given `givenLocationTracked`) keep passing.
 
-### 4a. The path editor: taps, long press, search, undo, reset
-- New `PathEditor` in `app/.../main/presentation/path/` (Koin `factory`), owner of the path-drawing state that is not UI: `isUserSelectingPoints`, `pathStartsAtLocation`, and of the `mapState` slice: markers, polylines, polygon, `clearMap`, camera, plus `triggerElevationUpdate`. It exposes them as a `StateFlow` that `MainViewModel` combines into `MainUiState`, so `MainActivity` still reads `mainUiState.mapState`.
-- Moves in: `onMapClick`, `onPositionByNameResolved`, `finishPath`, `onUndoClick`, `resetMap`, `plotDistances`, `toMarkers`, `isDistanceDrawn`, `isPointMovable`.
-- The editor takes what it needs as arguments, so it doesn't depend on `LocationTracker` or the hint: `onMapClick(coordinates, location)`. The hint events (`MapTapped`, `MapLongPressed`) and the `currentSituation` stay in `MainViewModel`, which calls the editor after sending them. The first-point error is returned as a result and the ViewModel turns it into `errorMessage`.
-- Dependencies that leave the ViewModel for the editor: `coordinatesRepository` (still read for `buttons`), `distanceCalculator`, `mapStateMapper`, `settingsRepository` (camera animation), `MapLabelsMapper`.
-- New `PathEditorTest`: the tap, long press, search, undo and reset tests move out of `MainViewModelTest`; the ViewModel keeps one test per delegate that proves the wiring (events sent, state combined).
-- Risk and check: ordering of state updates (the tests read `uiState` right after each call), and the elevation trigger. Emulator: draw 3 points and a long press, undo until empty, switch distance mode.
+### 4a. The path editor: taps, long press, search, undo, reset, move and close
+- New `PathEditor` in `app/.../main/presentation/path/` (Koin `factory`), owner of the path-drawing state that is not UI: `isUserSelectingPoints`, `pathStartsAtLocation`, and of the `mapState` slice: markers, polylines, polygon, `clearMap`, camera, plus `triggerElevationUpdate`. It exposes them as one `StateFlow<PathState>` (so the two change together) that `MainViewModel` combines with the rest into `MainUiState`, so `MainActivity` still reads `mainUiState.mapState`.
+- Moves in: `onMapClick`, `onPositionByNameResolved`, `finishPath`, `onUndoClick`, `resetMap`, `plotDistances`, `toMarkers`, `isDistanceDrawn`, `isPointMovable`, and (changed from the first version of this plan, where they were 4b) `onMarkerDrag`, `onMarkerDragEnd` and `onCloseShapeClick`: they only need the editor's inside, so leaving them in the ViewModel would have meant making six members public for one commit. The camera updates and the `...Handled` flags of the map move in too, because the editor owns that slice.
+- The editor takes what it needs as arguments, so it doesn't depend on `LocationTracker` or the hint: `onMapClick(coordinates, location)`. The hint events (`MapTapped`, `MapLongPressed`, `PointMoved`) and the `currentSituation` stay in `MainViewModel`, which calls the editor after sending them. The first-point error is returned as a `FinishResult` and the ViewModel turns it into `errorMessage`.
+- Dependencies that leave the ViewModel for the editor: `mapStateMapper`; the editor takes `coordinatesRepository`, `distanceModeRepository`, `distanceCalculator`, `settingsRepository`, `mapStateMapper` and `MapLabelsMapper`. The ViewModel keeps what project a point and the buttons still use.
+- New `PathEditorTest`: the tap, long press, search, undo, reset, drag, shape and marker tests move out of `MainViewModelTest`; the ViewModel keeps one test per delegate that proves the wiring (events sent, state combined, buttons), and the hint and button tests.
+- Risk and check: ordering of state updates (the tests read `uiState` right after each call), and the elevation trigger. Emulator: draw 3 points and a long press, drag a middle point, close the shape, undo until empty, switch distance mode.
 
-### 4b. The path editor: move, close shape, project
-- Move `onMarkerDrag`, `onMarkerDragEnd`, `onCloseShapeClick`, `onProjectPoint` (and the dialog dismiss) into `PathEditor`. The `PointMoved` and `MapLongPressed` hint events stay in the ViewModel.
-- Tests for dragging, closing and projecting move to `PathEditorTest`.
-- Check on the emulator: long press and drag a middle point, close a shape and read area and perimeter, project 0.1 mi at 90°, undo a closed shape.
+### 4b. The path editor: project a point
+- Move `onProjectPointClick`, `onProjectPointDismiss` and `onProjectPoint` (with `toMetres`, `unitFormatter` and `calculateDestination`) into the editor, or decide with the dialog state where they fit best. The `MapLongPressed` hint event stays in the ViewModel.
+- Tests for projecting move to `PathEditorTest`.
+- Check on the emulator: project 0.1 mi at 90°, undo a projected point.
 
 ### 5. MainViewModel clean-up
 - Whatever is left: stored distances (`onLoadDistancesClick`, `onDistanceToShowSelected`), side rail and distance mode, the hint, the permission handlers and the `Handled` flags. Fix the leftovers: the repeated "clear the map" `copy(...)` in `onMapClick`, `onUndoClick` and `resetMap` is now one editor method.

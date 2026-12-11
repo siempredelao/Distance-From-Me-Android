@@ -50,6 +50,7 @@ import gc.david.dfm.main.presentation.model.DistanceSelectionUiModel
 import gc.david.dfm.main.presentation.model.MarkerData
 import gc.david.dfm.main.presentation.model.PolylineData
 import gc.david.dfm.main.presentation.model.ProjectPointDialogUiModel
+import gc.david.dfm.main.presentation.path.PathEditor
 import gc.david.dfm.onboarding.data.BaseHintRepository
 import gc.david.dfm.onboarding.data.HintDiskDataSource
 import gc.david.dfm.onboarding.domain.MapHintProcessor
@@ -70,7 +71,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -491,15 +491,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `onMapClick does nothing without a location when mode is current position`() {
-        val coordinates = Coordinates(40.7128, -74.0060)
-
-        viewModel.onMapClick(coordinates)
-
-        assertEquals(emptyList<Coordinates>(), storedPath)
-    }
-
-    @Test
     fun `onPositionByNameResolved appends first point and moves camera in any position mode`() {
         val coordinates = Coordinates(40.0, -3.0)
         viewModel.onDistanceFromAnyPositionSet()
@@ -511,17 +502,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `a tap after a search keeps the searched place as the start in any position mode`() {
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onPositionByNameResolved(POINT_A)
-
-        viewModel.onMapClick(POINT_B)
-
-        assertEquals(listOf(POINT_A, POINT_B), storedPath)
-        assertEquals(listOf(MarkerData(POINT_A.toUiModel(), 0), MarkerData(POINT_B.toUiModel(), 1)), markers)
-    }
-
-    @Test
     fun `onMapLongClick with empty coordinates in any position mode shows missing start point error`() {
         viewModel.onDistanceFromAnyPositionSet()
         val message = "Start point needed"
@@ -530,13 +510,6 @@ class MainViewModelTest {
         viewModel.onMapLongClick(Coordinates(40.0, -3.0))
 
         assertEquals(message, viewModel.uiState.value.errorMessage)
-        assertEquals(emptyList<Coordinates>(), storedPath)
-    }
-
-    @Test
-    fun `onMapLongClick without a location in current-position mode does nothing`() {
-        viewModel.onMapLongClick(Coordinates(40.0, -3.0))
-
         assertEquals(emptyList<Coordinates>(), storedPath)
     }
 
@@ -558,16 +531,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `onPositionByNameResolved without a location in current-position mode moves camera only`() {
-        val coordinates = Coordinates(40.4168, -3.7038)
-
-        viewModel.onPositionByNameResolved(coordinates)
-
-        assertEquals(CameraUpdate.MoveTo(coordinates.toUiModel()), viewModel.uiState.value.mapState.cameraUpdate)
-        assertEquals(emptyList<Coordinates>(), storedPath)
-    }
-
-    @Test
     fun `a long press draws the distance from the tapped point in any position mode`() {
         viewModel.onDistanceFromAnyPositionSet()
         viewModel.onMapClick(POINT_A)
@@ -585,40 +548,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `a long press draws the distance from the current location in current position mode`() = runTest {
-        givenLocationTracked()
-        locations.emit(POINT_A)
-
-        viewModel.onMapLongClick(POINT_B)
-
-        assertEquals(listOf(POINT_A, POINT_B), drawnPath)
-        assertEquals(listOf(MarkerData(POINT_B.toUiModel(), 1, MarkerData.InfoWindow.Visible("111.19 km"))), markers)
-    }
-
-    @Test
-    fun `taps add points that a long press joins into one path`() {
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapClick(POINT_B)
-
-        viewModel.onMapLongClick(POINT_C)
-
-        assertEquals(listOf(POINT_A, POINT_B, POINT_C), drawnPath)
-        assertEquals(MarkerData.InfoWindow.Visible("222.39 km"), markers.last().infoWindow)
-    }
-
-    @Test
-    fun `a tap after a drawn distance starts a new path`() {
-        givenDistanceDrawn()
-
-        viewModel.onMapClick(POINT_C)
-
-        assertEquals(listOf(POINT_C), storedPath)
-        assertEquals(emptyList<Coordinates>(), drawnPath)
-        assertEquals(listOf(MarkerData(POINT_C.toUiModel(), 0)), markers)
-    }
-
-    @Test
     fun `onDistanceFromAnyPositionSet clears map state and hides chart`() {
         givenDistanceDrawn()
 
@@ -628,16 +557,6 @@ class MainViewModelTest {
         assertTrue(viewModel.uiState.value.mapState.markers.isEmpty())
         assertTrue(viewModel.uiState.value.mapState.polylines.isEmpty())
         // An empty profile is what hides the chart
-        assertEquals(emptyList<Coordinates>(), viewModel.uiState.value.triggerElevationUpdate)
-    }
-
-    @Test
-    fun `a tap after a drawn distance drops its elevation profile`() {
-        givenDistanceDrawn()
-        viewModel.onElevationUpdateHandled()
-
-        viewModel.onMapClick(POINT_C)
-
         assertEquals(emptyList<Coordinates>(), viewModel.uiState.value.triggerElevationUpdate)
     }
 
@@ -685,38 +604,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `undo after a long press reopens the path without its distance`() {
-        givenDistanceDrawn()
-
-        viewModel.onUndoClick()
-
-        assertEquals(listOf(POINT_A), storedPath)
-        assertEquals(emptyList<Coordinates>(), drawnPath)
-        assertEquals(listOf(MarkerData.InfoWindow.None), markers.map(MarkerData::infoWindow))
-        assertEquals(emptyList<Coordinates>(), viewModel.uiState.value.triggerElevationUpdate)
-    }
-
-    @Test
-    fun `a tap after undo adds to the reopened path`() {
-        givenDistanceDrawn()
-        viewModel.onUndoClick()
-
-        viewModel.onMapClick(POINT_C)
-
-        assertEquals(listOf(POINT_A, POINT_C), storedPath)
-    }
-
-    @Test
-    fun `a long press after undo finishes the reopened path`() {
-        givenDistanceDrawn()
-        viewModel.onUndoClick()
-
-        viewModel.onMapLongClick(POINT_C)
-
-        assertEquals(listOf(POINT_A, POINT_C), drawnPath)
-    }
-
-    @Test
     fun `undoing the last point clears the map in any position mode`() {
         viewModel.onDistanceFromAnyPositionSet()
         viewModel.onMapClick(POINT_A)
@@ -726,29 +613,6 @@ class MainViewModelTest {
         assertEquals(emptyList<Coordinates>(), storedPath)
         assertEquals(0, markers.size)
         assertFalse(viewModel.buttons.value.canUndo)
-    }
-
-    @Test
-    fun `undo removes a searched starting point in any position mode`() {
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onPositionByNameResolved(POINT_A)
-
-        viewModel.onUndoClick()
-
-        assertEquals(emptyList<Coordinates>(), storedPath)
-    }
-
-    @Test
-    fun `undo keeps the location as the start in current position mode`() = runTest {
-        givenLocationTracked()
-        locations.emit(LONDON)
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapClick(POINT_B)
-
-        viewModel.onUndoClick()
-
-        assertEquals(listOf(LONDON, POINT_A), storedPath)
-        assertEquals(2, markers.size)
     }
 
     @Test
@@ -763,44 +627,6 @@ class MainViewModelTest {
         assertEquals(0, markers.size)
         assertEquals(emptyList<Coordinates>(), drawnPath)
         assertFalse(viewModel.buttons.value.canUndo)
-    }
-
-    @Test
-    fun `undoing a searched place clears the map in current position mode`() = runTest {
-        givenLocationTracked()
-        locations.emit(LONDON)
-        viewModel.onPositionByNameResolved(POINT_A)
-
-        viewModel.onUndoClick()
-
-        assertEquals(emptyList<Coordinates>(), storedPath)
-    }
-
-    @Test
-    fun `undo treats every point of a loaded distance as the user's`() = runTest {
-        givenLocationTracked()
-        locations.emit(LONDON)
-        viewModel.onMapLongClick(POINT_C)
-        val positions = listOf(Position(0.0, 0.0), Position(0.0, 1.0))
-        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
-        viewModel.onDistanceToShowSelected(1L, "Home")
-
-        viewModel.onUndoClick()
-
-        assertEquals(listOf(POINT_A), storedPath)
-        assertEquals(emptyList<Coordinates>(), drawnPath)
-    }
-
-    @Test
-    fun `undo on a loaded distance leaves the stored distance whole`() = runTest {
-        val positions = listOf(Position(0.0, 0.0), Position(0.0, 1.0))
-        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
-        viewModel.onDistanceToShowSelected(1L, "Home")
-        viewModel.onUndoClick()
-
-        viewModel.onDistanceToShowSelected(1L, "Home")
-
-        assertEquals(listOf(POINT_A, POINT_B), drawnPath)
     }
 
     @Test
@@ -1218,114 +1044,13 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `onMarkerDragEnd moves the last point of a drawn distance`() {
-        givenDistanceDrawn()
+    fun `dropping the marker of a point that is not there leaves the hint that teaches moving it`() {
+        givenThreePointsDrawn()
+        assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)
 
-        viewModel.onMarkerDragEnd(1, MOVED)
+        viewModel.onMarkerDragEnd(5, MOVED)
 
-        assertEquals(listOf(POINT_A, MOVED), storedPath)
-        assertEquals(storedPath, drawnPath)
-        assertEquals(MovedUiModel, markers.last().position)
-        assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(storedPath)), markers.last().infoWindow)
-    }
-
-    @Test
-    fun `onMarkerDragEnd moves the first point of a drawn distance in any position mode`() {
-        givenDistanceDrawn()
-
-        viewModel.onMarkerDragEnd(0, MOVED)
-
-        assertEquals(listOf(MOVED, POINT_B), storedPath)
-        assertEquals(storedPath, drawnPath)
-    }
-
-    @Test
-    fun `onMarkerDragEnd keeps the camera where it is`() {
-        whenever(settingsRepository.getCameraAnimation()).thenReturn(CameraAnimation.Animate.Centre)
-        givenDistanceDrawn()
-        assertNotNull(viewModel.uiState.value.mapState.cameraUpdate)
-
-        viewModel.onMarkerDragEnd(1, MOVED)
-
-        assertNull(viewModel.uiState.value.mapState.cameraUpdate)
-    }
-
-    @Test
-    fun `onMarkerDragEnd only redraws the markers while the user is still placing points`() {
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapClick(POINT_B)
-        val elevationBefore = viewModel.uiState.value.triggerElevationUpdate
-
-        viewModel.onMarkerDragEnd(0, MOVED)
-
-        assertEquals(listOf(MOVED, POINT_B), storedPath)
-        assertEquals(listOf(MovedUiModel, POINT_B.toUiModel()), markers.map { it.position })
-        assertEquals(emptyList<Coordinates>(), drawnPath)
-        assertEquals(elevationBefore, viewModel.uiState.value.triggerElevationUpdate)
-        // The next tap goes on with the same path
-        viewModel.onMapClick(POINT_C)
-        assertEquals(listOf(MOVED, POINT_B, POINT_C), storedPath)
-    }
-
-    @Test
-    fun `onMarkerDragEnd turns a distance loaded from the database into a manual one`() = runTest {
-        val positions = listOf(Position(0.0, 1.0), Position(0.0, 2.0))
-        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
-        viewModel.onDistanceToShowSelected(1L, "Home")
-
-        viewModel.onMarkerDragEnd(0, MOVED)
-
-        assertEquals(listOf(MOVED, POINT_C), storedPath)
-        assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(storedPath)), markers.last().infoWindow)
-        assertTrue(viewModel.uiState.value.mapState.polylines.all { it.color == PolylineData.LineColor.GREEN })
-    }
-
-    @Test
-    fun `onMarkerDragEnd moves a point that the user placed in current position mode`() = runTest {
-        givenLocationTracked()
-        locations.emit(LONDON)
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapLongClick(POINT_B)
-
-        viewModel.onMarkerDragEnd(1, MOVED)
-
-        assertEquals(listOf(LONDON, MOVED, POINT_B), storedPath)
-        assertEquals(storedPath, drawnPath)
-    }
-
-    @Test
-    fun `onMarkerDragEnd leaves the device's location where it is in current position mode`() = runTest {
-        givenLocationTracked()
-        locations.emit(LONDON)
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapLongClick(POINT_B)
-        val mapState = viewModel.uiState.value.mapState
-
-        viewModel.onMarkerDragEnd(0, MOVED)
-        viewModel.onMarkerDrag(0, MOVED)
-
-        assertEquals(listOf(LONDON, POINT_A, POINT_B), storedPath)
-        assertEquals(mapState, viewModel.uiState.value.mapState)
-    }
-
-    @Test
-    fun `onMarkerDragEnd ignores a point that is not there`() {
-        givenDistanceDrawn()
-        val mapState = viewModel.uiState.value.mapState
-
-        viewModel.onMarkerDragEnd(2, MOVED)
-        viewModel.onMarkerDragEnd(-1, MOVED)
-
-        assertEquals(listOf(POINT_A, POINT_B), storedPath)
-        assertEquals(mapState, viewModel.uiState.value.mapState)
-    }
-
-    @Test
-    fun `onMarkerDragEnd does nothing when there are no points`() {
-        viewModel.onMarkerDragEnd(0, MOVED)
-
-        assertEquals(emptyList<Coordinates>(), storedPath)
+        assertEquals(MapHint.OPEN_DETAILS, viewModel.hint.value)
     }
 
     @Test
@@ -1342,83 +1067,6 @@ class MainViewModelTest {
         assertEquals(elevationBefore, viewModel.uiState.value.triggerElevationUpdate)
     }
 
-    @Test
-    fun `onMarkerDrag draws no lines while the user is still placing points`() {
-        viewModel.onDistanceFromAnyPositionSet()
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapClick(POINT_B)
-
-        viewModel.onMarkerDrag(1, MOVED)
-
-        assertEquals(emptyList<Coordinates>(), drawnPath)
-        assertEquals(listOf(POINT_A, POINT_B), storedPath)
-    }
-
-    @Test
-    fun `onMarkerDrag ignores a point that is not there`() {
-        givenDistanceDrawn()
-        val mapState = viewModel.uiState.value.mapState
-
-        viewModel.onMarkerDrag(5, MOVED)
-
-        assertEquals(mapState, viewModel.uiState.value.mapState)
-    }
-
-    @Test
-    fun `every tapped point has a draggable marker with the index of its point`() {
-        viewModel.onDistanceFromAnyPositionSet()
-
-        viewModel.onMapClick(POINT_A)
-        viewModel.onMapClick(POINT_B)
-
-        assertEquals(listOf(0, 1), markers.map { it.index })
-        assertEquals(listOf(true, true), markers.map { it.isDraggable })
-    }
-
-    @Test
-    fun `the marker of the device's location can't be dragged in current position mode`() = runTest {
-        givenLocationTracked()
-        locations.emit(LONDON)
-
-        viewModel.onMapClick(POINT_A)
-
-        assertEquals(listOf(0, 1), markers.map { it.index })
-        assertEquals(listOf(false, true), markers.map { it.isDraggable })
-    }
-
-    @Test
-    fun `a finished path marks its ends with a pin and the points in between with a dot`() {
-        givenThreePointsDrawn()
-
-        assertEquals(listOf(0, 1, 2), markers.map { it.index })
-        assertEquals(
-            listOf(MarkerData.Icon.PIN, MarkerData.Icon.DOT, MarkerData.Icon.PIN),
-            markers.map { it.icon }
-        )
-    }
-
-    @Test
-    fun `a loaded distance keeps its first marker after a point is moved in current position mode`() = runTest {
-        val positions = listOf(Position(0.0, 1.0), Position(0.0, 2.0))
-        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
-        viewModel.onDistanceToShowSelected(1L, "Home")
-
-        viewModel.onMarkerDragEnd(1, MOVED)
-
-        assertEquals(listOf(0, 1), markers.map { it.index })
-        assertEquals(listOf(POINT_B, MOVED), storedPath)
-    }
-
-    @Test
-    fun `onUndoClick after a point was moved removes the last point and keeps the moved one`() {
-        givenThreePointsDrawn()
-        viewModel.onMarkerDragEnd(1, MOVED)
-
-        viewModel.onUndoClick()
-
-        assertEquals(listOf(POINT_A, MOVED), storedPath)
-    }
-
     private fun createViewModel() =
         MainViewModel(
             getDistancesUseCase,
@@ -1433,8 +1081,15 @@ class MainViewModelTest {
             DistanceCalculator(),
             UnitFormatter(UnitConverter()),
             buildConfigProvider,
-            MapStateMapper(context),
             MapLabelsMapper(UnitFormatter(UnitConverter()), resourceProvider),
+            PathEditor(
+                coordinatesRepository,
+                distanceModeRepository,
+                DistanceCalculator(),
+                settingsRepository,
+                MapStateMapper(context),
+                MapLabelsMapper(UnitFormatter(UnitConverter()), resourceProvider)
+            ),
             loadDistancesMapper,
             MapHintProcessor(hintRepository)
         )
@@ -1481,30 +1136,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `onCloseShapeClick does nothing with fewer than three points`() {
-        givenDistanceDrawn()
-        val mapState = viewModel.uiState.value.mapState
-
-        viewModel.onCloseShapeClick()
-
-        assertNull(viewModel.uiState.value.mapState.polygon)
-        assertEquals(mapState, viewModel.uiState.value.mapState)
-    }
-
-    @Test
-    fun `onCloseShapeClick draws the lines too when the points are still being placed`() {
-        givenShapeLabels()
-        viewModel.onDistanceFromAnyPositionSet()
-        TRIANGLE.forEach(viewModel::onMapClick)
-        assertEquals(emptyList<Coordinates>(), drawnPath)
-
-        viewModel.onCloseShapeClick()
-
-        assertEquals(TRIANGLE, drawnPath)
-        assertNotNull(viewModel.uiState.value.mapState.polygon)
-    }
-
-    @Test
     fun `onUndoClick on a closed shape opens it again and keeps all its points`() {
         givenShapeLabels()
         givenTriangleDrawn()
@@ -1517,43 +1148,6 @@ class MainViewModelTest {
         assertNull(viewModel.uiState.value.mapState.polygon)
         assertEquals(MarkerData.InfoWindow.Visible(distanceLabelOf(TRIANGLE)), markers.last().infoWindow)
         assertTrue(viewModel.buttons.value.canCloseShape)
-    }
-
-    @Test
-    fun `onUndoClick after reopening a shape removes the last point`() {
-        givenShapeLabels()
-        givenTriangleDrawn()
-        viewModel.onCloseShapeClick()
-        viewModel.onUndoClick()
-
-        viewModel.onUndoClick()
-
-        assertEquals(listOf(POINT_A, POINT_B), storedPath)
-    }
-
-    @Test
-    fun `a long press on a closed shape adds a point and opens it`() {
-        givenShapeLabels()
-        givenTriangleDrawn()
-        viewModel.onCloseShapeClick()
-
-        viewModel.onMapLongClick(POINT_C)
-
-        assertEquals(TRIANGLE + POINT_C, storedPath)
-        assertNull(viewModel.uiState.value.mapState.polygon)
-    }
-
-    @Test
-    fun `a tap after closing a shape starts a new path`() {
-        givenShapeLabels()
-        givenTriangleDrawn()
-        viewModel.onCloseShapeClick()
-
-        viewModel.onMapClick(POINT_C)
-
-        assertEquals(listOf(POINT_C), storedPath)
-        assertNull(viewModel.uiState.value.mapState.polygon)
-        assertEquals(emptyList<Coordinates>(), drawnPath)
     }
 
     @Test
@@ -1578,15 +1172,6 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `a corner dragged while the shape is open does not close it`() {
-        givenTriangleDrawn()
-
-        viewModel.onMarkerDrag(2, MOVED)
-
-        assertNull(viewModel.uiState.value.mapState.polygon)
-    }
-
-    @Test
     fun `a stored distance replaces a closed shape and is open`() = runTest {
         givenShapeLabels()
         givenTriangleDrawn()
@@ -1598,20 +1183,6 @@ class MainViewModelTest {
 
         assertNull(viewModel.uiState.value.mapState.polygon)
         assertTrue(viewModel.buttons.value.canCloseShape)
-    }
-
-    @Test
-    fun `closing a stored distance makes it a manual one`() = runTest {
-        givenShapeLabels()
-        val positions = listOf(Position(0.0, 0.0), Position(0.0, 1.0), Position(1.0, 0.5))
-        whenever(getPositionListUseCase(1L)).thenReturn(PositionListResult.Found(positions))
-        viewModel.onDistanceToShowSelected(1L, "Home")
-
-        viewModel.onCloseShapeClick()
-
-        val mapState = viewModel.uiState.value.mapState
-        assertEquals(PolylineData.LineColor.GREEN, mapState.polygon?.color)
-        assertEquals(PolylineData.LineColor.GREEN, mapState.polylines.first().color)
     }
 
     @Test

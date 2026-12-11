@@ -38,6 +38,7 @@ import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
+import gc.david.dfm.main.presentation.path.PathEditor
 import gc.david.dfm.onboarding.data.BaseHintRepository
 import gc.david.dfm.onboarding.data.HintDiskDataSource
 import gc.david.dfm.onboarding.domain.HintRepository
@@ -67,6 +68,8 @@ val appModule = module {
     factory { MapHintProcessor(get()) }
     // One per map screen, like the hint processor: it remembers the location and whether the screen has started
     factory { LocationTracker(get(), get()) }
+    // One per map screen too: the path it edits is the screen's
+    factory { PathEditor(get(), get(), get(), get(), get(), get()) }
     single { GetStoredDistancesUseCase(get()) }
     viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }
