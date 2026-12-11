@@ -228,7 +228,8 @@ Progress:
     - the reach is not the crest: a hill seen from eye height hides its top, so it ends where the view touches it (55 yd vs crest 122 yd in the test data)
     - I did NOT add the 1 m margin I had suggested: it made flat ground at 10 km read as clear while the reach was 5 km (the bulge over the line is only 0.96 m)
     - the user said "if you don't like it we will iterate": the visual design (two dots, two tones, 148 dp) may be redone
-  - owed: a FAQ entry (user asked 2026-12-10, "más tarde") explaining that the line of sight uses terrain only (no buildings or trees), 10 locales, in `:features:faq` (`Faqs.kt` + `faq_question_*`/`faq_answer_*`); EN/ES first; document the 100-sample limit in step 16
+  - FAQ committed 04c19a99 (2026-12-11): `faq_question/answer_line_of_sight` in 10 locales, last entry of `Faqs.kt`; terrain only (no buildings or trees), 100 samples, and over the sea the data is the depth of the sea floor, so between coasts the result is not reliable; the Spanish text uses "línea de visión" like the eye switch
+  - sea decision (2026-12-11): the user does NOT want the sea treated as 0 m for now ("voy a ver cómo evoluciona esta feature"); the user confirmed a route over the sea shows the sea-floor relief; the FAQ describes today's behaviour; if it changes later (negative elevations as 0 m in the calculator and the chart while the eye is on), the FAQ sentence must change in all 10 locales
 - Step 16 (docs + final check): committed bad6f7cc (CLAUDE.md, README.md) on 2026-12-11; all tests (759), Konsist and lint green; walkthrough on the emulator with canned elevation (drag, close shape, project) 0 FATAL; BRANCH_COVERAGE_REPORT.md not touched (coverage not re-measured)
 - Tip: in test-result greps never run `grep` over an empty `find` result (it reads stdin and hangs); add `< /dev/null`, and never `pkill -f` a pattern that appears in your own command
 - Emulator tip for back gestures: `cmd overlay enable com.android.internal.systemui.navbar.gestural`, then `input motionevent DOWN 2 1200`, `MOVE x 1200`, screencap, `UP`; with a focused text field the keyboard takes the first gesture (needs `settings put secure show_ime_with_hard_keyboard 1` to show it on the emulator). I restored threebutton and ime=0 at the end, but `cmd overlay list` showed both gestural and threebutton enabled: check at the next boot
@@ -346,6 +347,9 @@ Ideas the user wants in a future plan (not approved as steps yet):
   - `MainActivity` needs an `ActivityResultLauncher`, an `InstallStateUpdatedListener` and a check in `onResume`; the prompt must not stack with `MapHintPill`
   - new strings in all 10 locales; tests with `FakeAppUpdateManager` (`play-app-update-testing`)
   - only works with a build installed from Play (internal testing track, lower version first); fail silently without Play Store
+- Line of sight over the sea: negative elevations are sea-floor depth, so a path between two coasts reads as clear when the Earth's curvature really hides it (e.g. 40 km: the line is about 26 m below the water surface but above the floor)
+  - idea: treat negative elevations as 0 m for the line of sight, in the calculator and in the chart while the eye is on; the user postponed it on 2026-12-11 to see how the feature evolves
+  - then change the sea sentence of the FAQ in 10 locales
 
 **Why:** the user raises ideas while a release is going out and wants them kept for the next plan.
 **How to apply:** when the user asks for a new plan, offer these as candidate steps; don't start one unasked. See [[next-release-notes]] for the screenshot side (take them on the API 36 AVD).
