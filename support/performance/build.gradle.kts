@@ -26,5 +26,6 @@ android {
 dependencies {
 
     implementation(libs.firebase.perf)
+    implementation(libs.koin)
     implementation(libs.okhttp)
 }

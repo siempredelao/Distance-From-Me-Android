@@ -32,6 +32,7 @@ import gc.david.dfm.settings.di.settingsModule
 import gc.david.dfm.showinfo.di.showInfoModule
 import gc.david.dfm.support.android.di.supportAndroidModule
 import gc.david.dfm.support.coroutines.coroutinesModule
+import gc.david.dfm.support.performance.performanceModule
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -60,6 +61,7 @@ open class DFMApplication : Application() {
                 elevationModule,
                 geocodingModule,
                 openSourceModule,
+                performanceModule,
                 settingsModule,
                 showInfoModule,
                 supportAndroidModule

@@ -29,5 +29,6 @@ data class MapActions(
     val onMarkerDrag: (index: Int, position: LatLng) -> Unit,
     val onMarkerDragEnd: (index: Int, position: LatLng) -> Unit,
     val onCameraUpdateHandled: () -> Unit,
-    val onMapClearHandled: () -> Unit
+    val onMapClearHandled: () -> Unit,
+    val onMapLoaded: () -> Unit
 )

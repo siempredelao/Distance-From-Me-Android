@@ -124,7 +124,10 @@ fun MapContent(
         contentPadding = WindowInsets.navigationBars.asPaddingValues(),
         onMapClick = actions.onMapClick,
         onMapLongClick = actions.onMapLongClick,
-        onMapLoaded = { isMapLoaded = true },
+        onMapLoaded = {
+            isMapLoaded = true
+            actions.onMapLoaded()
+        },
     ) {
         // Render the shape under the lines and the markers
         mapState.polygon?.let { Polygon(it) }
@@ -350,7 +353,8 @@ private fun MapContentPreview() {
             onMarkerDrag = { _, _ -> },
             onMarkerDragEnd = { _, _ -> },
             onCameraUpdateHandled = {},
-            onMapClearHandled = {}
+            onMapClearHandled = {},
+            onMapLoaded = {}
         ),
         properties = MapProperties(),
         uiSettings = MapUiSettings(zoomControlsEnabled = false),

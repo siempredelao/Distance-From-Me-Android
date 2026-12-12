@@ -64,6 +64,7 @@ import gc.david.dfm.support.android.collectOnStarted
 import gc.david.dfm.support.android.tryStartActivity
 import gc.david.dfm.support.navigation.Navigator
 import gc.david.dfm.support.navigation.Route
+import gc.david.dfm.support.performance.PerformanceTracer
 import org.koin.android.ext.android.inject
 import org.koin.core.parameter.parametersOf
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -76,7 +77,7 @@ class MainActivity : FragmentActivity() {
     private val mainViewModel: MainViewModel by viewModel()
     private val elevationViewModel: ElevationViewModel by viewModel()
     private val addressViewModel: AddressViewModel by viewModel()
-
+    private val performanceTracer: PerformanceTracer by inject()
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -99,6 +100,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Timber.tag(TAG).d("onCreate savedInstanceState=%s", savedInstanceState)
+        // Only a new screen is timed: after a recreation, as on a theme change, the map loads from its cache
+        if (savedInstanceState == null) performanceTracer.start(MAP_LOAD_TRACE)
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -277,7 +280,8 @@ class MainActivity : FragmentActivity() {
             onMarkerDrag = { index, latLng -> mainViewModel.onMarkerDrag(index, latLng.toCoordinates()) },
             onMarkerDragEnd = { index, latLng -> mainViewModel.onMarkerDragEnd(index, latLng.toCoordinates()) },
             onCameraUpdateHandled = { mainViewModel.onCameraUpdateHandled() },
-            onMapClearHandled = { mainViewModel.onMapClearHandled() }
+            onMapClearHandled = { mainViewModel.onMapClearHandled() },
+            onMapLoaded = { performanceTracer.stop(MAP_LOAD_TRACE) }
         ),
         buttons = ButtonActions(
             onMyLocationClick = { mainViewModel.onMyLocationButtonClick() },
@@ -334,6 +338,7 @@ class MainActivity : FragmentActivity() {
     companion object {
 
         private const val TAG = "MainActivity"
+        private const val MAP_LOAD_TRACE = "map_load"
         private val PERMISSIONS = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
     }
 }
