@@ -71,10 +71,11 @@ Only this file.
 - Check on the emulator: the rail shows "Load distance", the dialog lists the saved distance, choosing it draws it on the map.
 
 ### 6. `MainScreenActions` and grouped state
-- `MainScreenActions` (`@Immutable`, in `screen/`), grouped by area so each composable takes only its own: `MapActions` (click, long click, marker click, drag, drag end, camera and clear handled), `ButtonActions` (my location, undo, close shape, project, chart), `RailActions` (item click) and `DialogActions` (distance selection, address suggestions, project point).
-- State follows: `MainScreen` receives `mapState`, `sideNavigationState`, `buttons`, `showChartFab`/`showChart`, the dialog models, `hint` and the actions, about 12 parameters in all.
-- `MainActivity` builds the actions with `remember(mainViewModel, elevationViewModel)` so they stay stable across recompositions. Check `ComposeStabilityKonsistTest` still passes (it only constrains collections).
-- Check: previews of `MainScreen` still build in light and dark; emulator: every button still does what it did.
+- `MainScreenActions` (`@Immutable`, in `screen/`) holds five groups, so each part of the screen takes only its own: `MapActions` (click, long click, marker click, drag, drag end, camera and clear handled), `ButtonActions` (my location, undo, close shape, project, show chart), `TopActions` (search query, hint close, close chart, line of sight: the search bar, its hint and the chart under it), `RailActions` (item click) and `DialogActions` (distance selection, rate app, address suggestions, project point).
+- State follows: `MainScreen` receives `mapState`, `sideNavigationState`, `snackbarHostState`, `isLoading`, `chart` (`MapChartUiState`: profile, visible, button), `buttons` (the existing `MapButtonsUiState`), `dialogs` (`MainDialogsUiState`: project point, distances to load, address suggestions), `isMyLocationEnabled`, `hint` and `actions`: 11 parameters with `modifier`, from 44.
+- `MainActivity` builds the actions in `mainScreenActions(...)` inside `remember(mainViewModel, elevationViewModel, addressViewModel)`, so they stay stable across recompositions; the rail's `when` moves to `onNavigationItemClick`. The chart's show and hide are the only lambdas that reach the Activity's `showChart` state, so they come in as two arguments.
+- `MapContent` keeps its own lambdas: its `MapActions` would live in `screen/`, which imports `components/`, not the other way round. It is a step 7 decision.
+- `MainScreen` has no previews, so there are none to check. Check: Konsist (`ComposeStabilityKonsistTest` only constrains collections) and the unit tests; emulator: every button, the rail items, search with suggestions, load distance, marker drag and the info window still do what they did.
 
 ### 7. Buttons and dialogs out of `MainScreen`
 - `components/MapFabColumn.kt`: the five buttons, `MapFab`, the low-window rule and the offset. `components/MainDialogs.kt`: the three dialogs.

@@ -75,14 +75,11 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.window.core.layout.WindowSizeClass
-import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.MapUiSettings
 import gc.david.dfm.R
-import gc.david.dfm.address.presentation.model.AddressUiModel
 import gc.david.dfm.elevation.presentation.components.ElevationChart
-import gc.david.dfm.elevation.presentation.model.ElevationUiModel
 import gc.david.dfm.main.presentation.components.AddressSuggestionsDialog
 import gc.david.dfm.main.presentation.components.AppNavigationRail
 import gc.david.dfm.main.presentation.components.CollapsedNavigationRailWidth
@@ -92,14 +89,13 @@ import gc.david.dfm.main.presentation.components.MapContent
 import gc.david.dfm.main.presentation.components.NavigationRailWidth
 import gc.david.dfm.main.presentation.components.ProjectPointDialog
 import gc.david.dfm.main.presentation.components.TransparentSearchBar
-import gc.david.dfm.main.presentation.model.DistanceSelectionUiModel
+import gc.david.dfm.main.presentation.model.MainDialogsUiState
+import gc.david.dfm.main.presentation.model.MapButtonsUiState
+import gc.david.dfm.main.presentation.model.MapChartUiState
 import gc.david.dfm.main.presentation.model.MapUiState
-import gc.david.dfm.main.presentation.model.MarkerData
-import gc.david.dfm.main.presentation.model.ProjectPointDialogUiModel
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.main.presentation.model.SideNavigationUiState
 import gc.david.dfm.onboarding.domain.model.MapHint
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.flow.collectLatest
 
 /**
@@ -112,42 +108,12 @@ fun MainScreen(
     sideNavigationState: SideNavigationUiState,
     snackbarHostState: SnackbarHostState,
     isLoading: Boolean,
-    elevationData: ElevationUiModel?,
-    showChart: Boolean,
-    showChartFab: Boolean,
-    showMyLocationFab: Boolean,
-    showUndoFab: Boolean,
-    showCloseShapeFab: Boolean,
-    showProjectPointFab: Boolean,
-    projectPointDialog: ProjectPointDialogUiModel?,
-    distancesToLoad: ImmutableList<DistanceSelectionUiModel>?,
-    addressSuggestions: ImmutableList<AddressUiModel>?,
+    chart: MapChartUiState,
+    buttons: MapButtonsUiState,
+    dialogs: MainDialogsUiState,
     isMyLocationEnabled: Boolean,
     hint: MapHint?,
-    onHintClose: (MapHint) -> Unit,
-    onSearchQuery: (String) -> Unit,
-    onMapClick: (LatLng) -> Unit,
-    onMapLongClick: (LatLng) -> Unit,
-    onMarkerClick: (MarkerData) -> Unit,
-    onMarkerDrag: (index: Int, position: LatLng) -> Unit,
-    onMarkerDragEnd: (index: Int, position: LatLng) -> Unit,
-    onNavigationItemClick: (SideNavigationItemId) -> Unit,
-    onMyLocationClick: () -> Unit,
-    onUndoClick: () -> Unit,
-    onCloseShapeClick: () -> Unit,
-    onProjectPointClick: () -> Unit,
-    onProjectPoint: (distance: Double, bearingInDegrees: Double) -> Unit,
-    onProjectPointDismiss: () -> Unit,
-    onShowChartClick: () -> Unit,
-    onElevationChartClose: () -> Unit,
-    onLineOfSightToggle: () -> Unit,
-    onDistanceSelected: (id: Long, name: String) -> Unit,
-    onRateAppClick: () -> Unit,
-    onDistanceSelectionDismiss: () -> Unit,
-    onAddressSelected: (AddressUiModel) -> Unit,
-    onAddressSuggestionsDismiss: () -> Unit,
-    onCameraUpdateHandled: () -> Unit,
-    onMapClearHandled: () -> Unit,
+    actions: MainScreenActions,
     modifier: Modifier = Modifier,
 ) {
     // From medium widths on, a collapsed rail stays beside the map and expands over it;
@@ -219,13 +185,13 @@ fun MainScreen(
             // Map as background
             MapContent(
                 mapState = mapState,
-                onMapClick = onMapClick,
-                onMapLongClick = onMapLongClick,
-                onMarkerClick = onMarkerClick,
-                onMarkerDrag = onMarkerDrag,
-                onMarkerDragEnd = onMarkerDragEnd,
-                onCameraUpdateHandled = onCameraUpdateHandled,
-                onMapClearHandled = onMapClearHandled,
+                onMapClick = actions.map.onMapClick,
+                onMapLongClick = actions.map.onMapLongClick,
+                onMarkerClick = actions.map.onMarkerClick,
+                onMarkerDrag = actions.map.onMarkerDrag,
+                onMarkerDragEnd = actions.map.onMarkerDragEnd,
+                onCameraUpdateHandled = actions.map.onCameraUpdateHandled,
+                onMapClearHandled = actions.map.onMapClearHandled,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(besideRailModifier),
@@ -252,16 +218,16 @@ fun MainScreen(
                     onSearchActiveChange = { isSearchActive = it },
                     // A permanent rail has its own toggle
                     onMenuClick = if (hasPermanentRail) null else ({ isRailExpanded = !isRailExpanded }),
-                    onSearchQuery = onSearchQuery,
+                    onSearchQuery = actions.top.onSearchQuery,
                     hint = hint,
-                    onHintClose = onHintClose
+                    onHintClose = actions.top.onHintClose
                 )
 
                 ElevationChart(
-                    isVisible = showChart,
-                    elevationData = elevationData,
-                    onClose = onElevationChartClose,
-                    onLineOfSightToggle = onLineOfSightToggle
+                    isVisible = chart.isVisible,
+                    elevationData = chart.elevation,
+                    onClose = actions.top.onElevationChartClose,
+                    onLineOfSightToggle = actions.top.onLineOfSightToggle
                 )
             }
 
@@ -290,7 +256,7 @@ fun MainScreen(
 
             // Navigation rail, on top of the scrim
             val onRailItemClick = { itemId: SideNavigationItemId ->
-                onNavigationItemClick(itemId)
+                actions.rail.onItemClick(itemId)
                 isRailExpanded = false
             }
             val onRailToggle = { isRailExpanded = !isRailExpanded }
@@ -344,76 +310,76 @@ fun MainScreen(
                 // button that is tapped again and again while a path is drawn
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                if (showChartFab) {
+                if (chart.showButton) {
                     MapFab(
                         icon = Icons.AutoMirrored.Filled.ShowChart,
                         description = stringResource(R.string.fab_show_chart_description),
                         isSmall = isLowWindow,
-                        onClick = onShowChartClick
+                        onClick = actions.buttons.onShowChartClick
                     )
                 }
 
-                if (showCloseShapeFab) {
+                if (buttons.canCloseShape) {
                     MapFab(
                         icon = Icons.Default.Pentagon,
                         description = stringResource(R.string.fab_close_shape_description),
                         isSmall = isLowWindow,
-                        onClick = onCloseShapeClick
+                        onClick = actions.buttons.onCloseShapeClick
                     )
                 }
 
-                if (showProjectPointFab) {
+                if (buttons.canProjectPoint) {
                     MapFab(
                         icon = Icons.Default.AddLocationAlt,
                         description = stringResource(R.string.fab_project_point_description),
                         isSmall = isLowWindow,
-                        onClick = onProjectPointClick
+                        onClick = actions.buttons.onProjectPointClick
                     )
                 }
 
-                if (showUndoFab) {
+                if (buttons.canUndo) {
                     MapFab(
                         icon = Icons.AutoMirrored.Filled.Undo,
                         description = stringResource(R.string.fab_undo_description),
                         isSmall = isLowWindow,
-                        onClick = onUndoClick
+                        onClick = actions.buttons.onUndoClick
                     )
                 }
 
-                if (showMyLocationFab) {
+                if (buttons.showMyLocation) {
                     MapFab(
                         icon = Icons.Default.MyLocation,
                         description = stringResource(R.string.fab_my_location_description),
                         isSmall = isLowWindow,
-                        onClick = onMyLocationClick
+                        onClick = actions.buttons.onMyLocationClick
                     )
                 }
             }
         }
 
         // Dialogs
-        distancesToLoad?.let { items ->
+        dialogs.distancesToLoad?.let { items ->
             DistanceSelectionDialog(
                 list = items,
-                onDistanceSelected = onDistanceSelected,
-                onRateAppClick = onRateAppClick,
-                onDismiss = onDistanceSelectionDismiss
+                onDistanceSelected = actions.dialogs.onDistanceSelected,
+                onRateAppClick = actions.dialogs.onRateAppClick,
+                onDismiss = actions.dialogs.onDistanceSelectionDismiss
             )
         }
 
-        projectPointDialog?.let {
+        dialogs.projectPoint?.let {
             ProjectPointDialog(
                 distanceUnit = it.distanceUnit,
-                onConfirm = onProjectPoint,
-                onDismiss = onProjectPointDismiss
+                onConfirm = actions.dialogs.onProjectPoint,
+                onDismiss = actions.dialogs.onProjectPointDismiss
             )
         }
 
-        addressSuggestions?.let { items ->
+        dialogs.addressSuggestions?.let { items ->
             AddressSuggestionsDialog(
                 addresses = items,
-                onAddressSelected = onAddressSelected,
-                onDismiss = onAddressSuggestionsDismiss
+                onAddressSelected = actions.dialogs.onAddressSelected,
+                onDismiss = actions.dialogs.onAddressSuggestionsDismiss
             )
         }
     }
