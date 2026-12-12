@@ -32,7 +32,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
 - [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
 - [Ninth plan](ninth-plan.md) — approved 2026-12-11, completed 2026-12-12: split MainViewModel and MainScreen; Konsist limits view model and composable params
-- [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), step 2 committed, steps 3-5 pending
+- [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), step 3 committed, steps 4-5 pending
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 ```
 
@@ -1195,7 +1195,7 @@ metadata:
 Tenth plan: add Firebase Performance Monitoring to measure load times on real devices before optimising.
 
 - Plan file: `.claude/plans/iterative-tumbling-book-of-c580f17b-7d36-418f-8530-ed984791c0d0.md`
-- Approved 2026-12-12; plan committed ae52464d "Add the tenth plan"; steps 0-2 committed, steps 3-5 pending
+- Approved 2026-12-12; plan committed ae52464d "Add the tenth plan"; steps 0-3 committed, steps 4-5 pending
 - Why: emulator cold start 2.6-3.1 s (debug); `MapInitializer` about 230 ms on the main thread, `startKoin` about 35 ms, the rest is activities, composition and map
 - Steps:
   - 0 commit the plan alone
@@ -1213,6 +1213,9 @@ Tenth plan: add Firebase Performance Monitoring to measure load times on real de
   - manifests deactivate collection; `PerformanceKonsistTest` guards them
   - SDK logcat needs meta-data `firebase_performance_logcat_enabled` (`setprop` is not enough): added to the debug manifest only for the check
   - emulator: traces dropped, "HttpMetric feature is disabled" for geocode and elevation URLs, without query
+- Step 3 committed on 2026-12-12
+  - `PerformanceTracer`, `performanceModule`, `MapActions.onMapLoaded`, trace `map_load`; checked with collection off (start and stop log lines): 2.5 s and 2.1 s on the emulator, debug
+  - `MainActivity` handles rotation itself (`configChanges`); theme or language changes and process death recreate it and aren't timed
 - Open question for the user: run a release build once (sends events to production Firebase) or trust the debug logcat
 - Out of scope until real data: `MapsInitializer` off the main thread, Baseline Profile, index on `POSITION.DISTANCE_ID`
 
