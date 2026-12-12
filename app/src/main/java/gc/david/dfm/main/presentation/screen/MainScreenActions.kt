@@ -17,9 +17,9 @@
 package gc.david.dfm.main.presentation.screen
 
 import androidx.compose.runtime.Immutable
-import com.google.android.gms.maps.model.LatLng
-import gc.david.dfm.address.presentation.model.AddressUiModel
-import gc.david.dfm.main.presentation.model.MarkerData
+import gc.david.dfm.main.presentation.components.ButtonActions
+import gc.david.dfm.main.presentation.components.DialogActions
+import gc.david.dfm.main.presentation.components.MapActions
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.onboarding.domain.model.MapHint
 
@@ -36,28 +36,6 @@ data class MainScreenActions(
     val dialogs: DialogActions
 )
 
-/** What the user does on the map itself. */
-@Immutable
-data class MapActions(
-    val onMapClick: (LatLng) -> Unit,
-    val onMapLongClick: (LatLng) -> Unit,
-    val onMarkerClick: (MarkerData) -> Unit,
-    val onMarkerDrag: (index: Int, position: LatLng) -> Unit,
-    val onMarkerDragEnd: (index: Int, position: LatLng) -> Unit,
-    val onCameraUpdateHandled: () -> Unit,
-    val onMapClearHandled: () -> Unit
-)
-
-/** The buttons at the bottom right. */
-@Immutable
-data class ButtonActions(
-    val onMyLocationClick: () -> Unit,
-    val onUndoClick: () -> Unit,
-    val onCloseShapeClick: () -> Unit,
-    val onProjectPointClick: () -> Unit,
-    val onShowChartClick: () -> Unit
-)
-
 /** The search bar, its hint and the chart under it. */
 @Immutable
 data class TopActions(
@@ -71,16 +49,4 @@ data class TopActions(
 @Immutable
 data class RailActions(
     val onItemClick: (SideNavigationItemId) -> Unit
-)
-
-/** The dialogs over the map. */
-@Immutable
-data class DialogActions(
-    val onDistanceSelected: (id: Long, name: String) -> Unit,
-    val onRateAppClick: () -> Unit,
-    val onDistanceSelectionDismiss: () -> Unit,
-    val onAddressSelected: (AddressUiModel) -> Unit,
-    val onAddressSuggestionsDismiss: () -> Unit,
-    val onProjectPoint: (distance: Double, bearingInDegrees: Double) -> Unit,
-    val onProjectPointDismiss: () -> Unit
 )

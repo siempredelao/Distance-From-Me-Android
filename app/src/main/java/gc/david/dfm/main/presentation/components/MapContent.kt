@@ -69,13 +69,7 @@ import kotlinx.coroutines.ensureActive
 @Composable
 fun MapContent(
     mapState: MapUiState,
-    onMapClick: (LatLng) -> Unit,
-    onMapLongClick: (LatLng) -> Unit,
-    onMarkerClick: (MarkerData) -> Unit,
-    onMarkerDrag: (index: Int, position: LatLng) -> Unit,
-    onMarkerDragEnd: (index: Int, position: LatLng) -> Unit,
-    onCameraUpdateHandled: () -> Unit,
-    onMapClearHandled: () -> Unit,
+    actions: MapActions,
     properties: MapProperties,
     uiSettings: MapUiSettings,
     modifier: Modifier = Modifier,
@@ -97,14 +91,14 @@ fun MapContent(
                 // effect itself is cancelled, and the newer update must not be marked as handled.
                 currentCoroutineContext().ensureActive()
             }
-            onCameraUpdateHandled()
+            actions.onCameraUpdateHandled()
         }
     }
 
     // Handle map clear
     LaunchedEffect(mapState.clearMap) {
         if (mapState.clearMap) {
-            onMapClearHandled()
+            actions.onMapClearHandled()
         }
     }
 
@@ -128,8 +122,8 @@ fun MapContent(
         properties = properties,
         uiSettings = uiSettings,
         contentPadding = WindowInsets.navigationBars.asPaddingValues(),
-        onMapClick = onMapClick,
-        onMapLongClick = onMapLongClick,
+        onMapClick = actions.onMapClick,
+        onMapLongClick = actions.onMapLongClick,
         onMapLoaded = { isMapLoaded = true },
     ) {
         // Render the shape under the lines and the markers
@@ -142,9 +136,9 @@ fun MapContent(
         Markers(
             markers = mapState.markers,
             markerToShowInfoWindow = markerToShowInfoWindow,
-            onMarkerClick = onMarkerClick,
-            onMarkerDrag = onMarkerDrag,
-            onMarkerDragEnd = onMarkerDragEnd
+            onMarkerClick = actions.onMarkerClick,
+            onMarkerDrag = actions.onMarkerDrag,
+            onMarkerDragEnd = actions.onMarkerDragEnd
         )
     }
 }
@@ -349,13 +343,15 @@ private fun MapContentPreview() {
             clearMap = false,
             cameraUpdate = CameraUpdate.ZoomTo(position = position)
         ),
-        onMapClick = {},
-        onMapLongClick = {},
-        onMarkerClick = {},
-        onMarkerDrag = { _, _ -> },
-        onMarkerDragEnd = { _, _ -> },
-        onCameraUpdateHandled = {},
-        onMapClearHandled = {},
+        actions = MapActions(
+            onMapClick = {},
+            onMapLongClick = {},
+            onMarkerClick = {},
+            onMarkerDrag = { _, _ -> },
+            onMarkerDragEnd = { _, _ -> },
+            onCameraUpdateHandled = {},
+            onMapClearHandled = {}
+        ),
         properties = MapProperties(),
         uiSettings = MapUiSettings(zoomControlsEnabled = false),
     )

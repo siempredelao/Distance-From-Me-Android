@@ -78,8 +78,9 @@ Only this file.
 - `MainScreen` has no previews, so there are none to check. Check: Konsist (`ComposeStabilityKonsistTest` only constrains collections) and the unit tests; emulator: every button, the rail items, search with suggestions, load distance, marker drag and the info window still do what they did.
 
 ### 7. Buttons and dialogs out of `MainScreen`
-- `components/MapFabColumn.kt`: the five buttons, `MapFab`, the low-window rule and the offset. `components/MainDialogs.kt`: the three dialogs.
-- Check: emulator on a phone portrait, landscape and a tablet (low window shrinks the buttons, the column keeps Undo in place).
+- `components/MapFabColumn.kt`: the five buttons, `MapFab` and the low-window rule (the buttons shrink in a window that is not tall enough). The caller passes the alignment and the rail offset in `modifier`, since the offset follows the rail's transition. `components/MainDialogs.kt`: the three dialogs.
+- The action groups that a component defines move to `components/`, next to it, so that `components/` never imports from `screen/`: `MapActions` (taken by `MapContent`, which now has 5 parameters instead of 11), `ButtonActions` (taken by `MapFabColumn`) and `DialogActions` (taken by `MainDialogs`). `MainScreenActions`, `TopActions` and `RailActions` stay in `screen/`: no component takes the last two yet, and `RailActions` moves with the rail in step 8.
+- Check: tests, Konsist and lint; emulator on a phone portrait, landscape (small buttons, column in place) and a tablet-sized display (permanent rail, normal buttons), with the display settings put back afterwards.
 
 ### 8. The rail out of `MainScreen`
 - `MainRailState` (a `remember`ed holder in `components/`): `isExpanded`, `railState`/`transition`, `fabOffsetX`, `hasPermanentRail`, `toggle()` and `collapse()`. `MainRailHost` composable: the scrim, the permanent or sliding rail, `MainNavigationRail`, the `NavigationBackHandler` and the seekable transition with the progress effect, moved as they are.
