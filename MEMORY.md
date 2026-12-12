@@ -334,14 +334,7 @@ Ideas the user wants in a future plan (not approved as steps yet):
   - the About screen's contact link (`AboutActivity.kt:68`, mailto) also uses the new address: done by the user, commit 01d8e62b "Update email in about screen"; it ships with the next release (4.2.0 still has the old one)
   - not in the repo, the user's to check: the contact email in Play Console
 - Geocoding sends no `language` parameter (found during the 4.2.0 work)
-- MainScreen has too many action listeners (23 `on...` parameters by step 6 of the [[eighth-plan]]); the user calls it a code smell and wants a fix figured out
-  - noted 2026-12-10; ideas to weigh: one stable actions object or interface, or smaller screens/state holders per area (rail, FABs, dialogs)
-  - related: MainActivity collects `uiState`, `hint`, `isUndoAvailable` and `canProjectPoint` as separate flows; the user asked whether `canProjectPoint` could live in `MainUiState`
-  - don't mix it into a feature step; propose it as its own step, after the eighth plan or when the user says
-  - by step 11 it is 26 `on...` parameters, and `canCloseShape` is one more separate flow
-  - same step, noted 2026-12-10 (the user agreed): move the label formatting out of `MainViewModel` (731 lines, 16 constructor params) into one mapper, i.e. `formattedDistance`, the closed-shape labels (`toClosedShape`) and the projected-distance one, together
-    - decided not to extract only `toClosedShape` in step 11: 10 lines, same pattern as `formattedDistance`, no reuse (Show info is another module), and it would cost a 17th constructor param, an `AppModule` `get()`, a class and its tests
-    - it can't go into `MapStateMapper` (only has a `Context`; the labels need `UnitFormatter` and `DistanceCalculator`)
+- DONE in the [[ninth-plan]] (2026-12-12): too many `MainScreen` listeners (now `MainScreenActions` groups, 11 params) and the label formatting out of `MainViewModel` (`MapLabelsMapper`); the separate flows became `MapButtonsUiState`; Konsist limits the sizes now
 - In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10; the user only wants it kept as an idea
   - flexible update (background download, then a "Restart" prompt calling `completeUpdate()`); immediate only for high `updatePriority`
   - where: new `:features:app-update` like `:features:feedback` (which wraps `play-review`), or a thin wrapper in `:support:android` with state and UI in `:app`; undecided
@@ -858,7 +851,7 @@ Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-fro
 ```markdown
 ---
 name: ninth-plan
-description: "Ninth plan approved 2026-12-11 - split MainViewModel and MainScreen (collaborators, one buttons state, grouped screen actions); progress by step"
+description: "Ninth plan approved 2026-12-11, completed 2026-12-12 - split MainViewModel and MainScreen (collaborators, one buttons state, grouped screen actions); progress by step"
 metadata:
   type: project
 ---
@@ -876,7 +869,8 @@ Ninth plan: split `MainViewModel` (754 lines, 16 constructor params) and `MainSc
 - Step 6 committed (2026-12-12): `MainScreenActions` (map, buttons, top, rail, dialogs) plus `MapChartUiState` and `MainDialogsUiState`; `MainScreen` at 434 lines and 11 params (was 44), `MainActivity` at 343; `MapContent` keeps its own lambdas (step 7 decision); `MainScreen` has no previews
 - Step 7 committed (2026-12-12): `MapFabColumn` and `MainDialogs` in `components/`; `MapActions`, `ButtonActions`, `DialogActions` moved to `components/` (user's idea: actions belong to the component that defines them, no `components` -> `screen` import); `TopActions` and `RailActions` stay in `screen/`; `MapContent` at 5 params, `MainScreen` at 321 lines
 - Step 8 committed 1d34109e (2026-12-12): `MainRailState` + `rememberMainRailState()` (effects live with the state, a small deviation from the plan), `MainRailHost` (extension of `BoxScope`), `RailActions` moved to `components/`; `MainScreen` at 161 lines and 11 params; checked on the API 36 emulator (button, scrim, back gesture with progress and cancel, rotation, tablet display); step 9 pending
-  - open idea: a distance mode and side rail collaborator would cut about 60 more lines (`MainViewModel` at 439 lines); decide it in step 9 when fixing the Konsist limits
+- Step 9 committed 8b2c45b6 (2026-12-12): Konsist limits (view models 12 constructor params, composables 15), `CLAUDE.md` section "The map screen's pieces", full pass with `--rerun-tasks` (815 tests, 0 failures); plan complete
+  - open idea: a distance mode and side rail collaborator would cut about 60 more lines (`MainViewModel` at 439 lines); decided in step 9 not to extract it (the plan was about params and mixed responsibilities, already solved); no line-count guard
 - Decisions by the user:
   - ViewModel: collaborators inside one `MainViewModel`, not several ViewModels
   - Screen: split into composables per area and group the lambdas into a stable `MainScreenActions`
