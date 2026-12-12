@@ -32,8 +32,9 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
 - [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
 - [Ninth plan](ninth-plan.md) — approved 2026-12-11, completed 2026-12-12: split MainViewModel and MainScreen; Konsist limits view model and composable params
-- [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), step 3 committed, steps 4-5 pending
+- [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
+- [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
 ```
 
 ## check-long-device-runs.md
@@ -345,6 +346,10 @@ Ideas the user wants in a future plan (not approved as steps yet):
 - Line of sight over the sea: negative elevations are sea-floor depth, so a path between two coasts reads as clear when the Earth's curvature really hides it (e.g. 40 km: the line is about 26 m below the water surface but above the floor)
   - idea: treat negative elevations as 0 m for the line of sight, in the calculator and in the chart while the eye is on; the user postponed it on 2026-12-11 to see how the feature evolves
   - then change the sea sentence of the FAQ in 10 locales
+- Waiting for real data from Firebase Performance ([[tenth-plan]]), before optimising the start:
+  - move `MapsInitializer.initialize` off the main thread (about 230 ms on the emulator; its reference doesn't say which thread it must run on)
+  - a Baseline Profile
+  - an index on `POSITION.DISTANCE_ID`
 
 **Why:** the user raises ideas while a release is going out and wants them kept for the next plan.
 **How to apply:** when the user asks for a new plan, offer these as candidate steps; don't start one unasked. See [[next-release-notes]] for the screenshot side (take them on the API 36 AVD).
@@ -812,7 +817,7 @@ Keep memory files scannable: group progress under headings and use unordered lis
 ```markdown
 ---
 name: next-release-notes
-description: "Release 4.2.0 (version code 37, the first with Polish, Greek and Romanian): what was done, what is still the user's, and the screenshot lesson (use the API 36 emulator)"
+description: "Release 4.2.0 (version code 37, the first with Polish, Greek and Romanian): what was done, the screenshot lesson (use the API 36 emulator), and what the next release needs (Play Console Data safety for Firebase Performance)"
 metadata:
   node_type: memory
   type: project
@@ -845,6 +850,22 @@ Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-fro
 - Store screenshots to retake at the next release (eighth plan, checked 2026-12-11): top bar with the hint pill, the FAB column (chart, close shape, project, undo, location), middle-point dots, the shape with area, the chart (124 dp with the eye when a path has two points)
   - `scripts/store_screenshots.py` finds controls by text and `close_hint()` closes only ONE hint: a drawn distance now has up to two more hints after OPEN_DETAILS (ADJUST_POINTS, and LINE_OF_SIGHT while the chart shows the eye), so check the pictures for a leftover pill; not run, needs the fastlane setup
   - the Elevation API key was over quota on 2026-12-10, check before taking the elevation picture
+
+## Next release: the first with Firebase Performance ([[tenth-plan]])
+
+Remind the user of these at the next release; Play Console is theirs.
+
+- Play Console > the app > App content > Data safety > Start (or manage), then check these data types
+  - Location > Approximate location (Google derives the country from the IP)
+  - App info and performance > Diagnostics (and Crash logs, already there with Crashlytics)
+  - Device or other IDs (Firebase installation ID)
+  - for each: collected, not shared (Firebase is a service provider), not ephemeral, required, purpose Analytics; keep the other purposes already marked
+  - encrypted in transit: yes
+- Preview, Submit, and check Publishing overview that the change went to review
+- App content > Privacy policy: the URL stays `PRIVACY_POLICY.md` on `master`; the new text is public once `develop` is merged there
+- No change: advertising ID declaration and permissions (no `AD_ID`, no new permission)
+- After the release: Firebase console > Performance, check `map_load`, app start and the two Google requests; data under 4.2.0 is from the 2026-12-12 emulator test
+
 ```
 
 ## ninth-plan.md
@@ -984,6 +1005,23 @@ For every change I report, include steps to reproduce what it fixes: how to trig
 **Why:** the user asked for this on 2026-11-20 while reviewing step 1 of the skill-audit plan (the Show info crash after process death), so they can confirm each fix themselves before committing it.
 
 **How to apply:** add a "How to reproduce" section to the summary of each plan step or fix, split per fix when a step has several. Related: [[konsist-cleanup-series]], [[commit-only-what-is-asked]].
+```
+
+## run-release-after-dependency-changes.md
+
+```markdown
+---
+name: run-release-after-dependency-changes
+description: After adding or upgrading a dependency, run the minified release on a device; R8 crashes pass the build, tests and lint
+metadata:
+  type: project
+---
+
+Run the `release` build on the emulator after adding or upgrading a dependency, and let it run for a few seconds.
+
+**Why:** on 2026-12-12 `firebase-perf` passed the three builds, tests, lint and a check of the R8 mapping, but the release crashed a few seconds after launch (`UnsatisfiedLinkError`, a transitive DataStore upgrade). Only running it showed it. The app loads none of AGP's default R8 rules, only `app/proguard/*.pro`.
+
+**How to apply:** ask first, because a release run reports to the production Firebase project. Use `-read-only` on the emulator so nothing installed there changes. Related: [[tenth-plan]], [[emulator-and-build-not-together]].
 ```
 
 ## sealed-interface-or-class.md
@@ -1195,7 +1233,7 @@ metadata:
 Tenth plan: add Firebase Performance Monitoring to measure load times on real devices before optimising.
 
 - Plan file: `.claude/plans/iterative-tumbling-book-of-c580f17b-7d36-418f-8530-ed984791c0d0.md`
-- Approved 2026-12-12; plan committed ae52464d "Add the tenth plan"; steps 0-3 committed, steps 4-5 pending
+- Approved 2026-12-12; plan committed ae52464d "Add the tenth plan"; steps 0-5 committed: plan complete
 - Why: emulator cold start 2.6-3.1 s (debug); `MapInitializer` about 230 ms on the main thread, `startKoin` about 35 ms, the rest is activities, composition and map
 - Steps:
   - 0 commit the plan alone
@@ -1216,11 +1254,17 @@ Tenth plan: add Firebase Performance Monitoring to measure load times on real de
 - Step 3 committed on 2026-12-12
   - `PerformanceTracer`, `performanceModule`, `MapActions.onMapLoaded`, trace `map_load`; checked with collection off (start and stop log lines): 2.5 s and 2.1 s on the emulator, debug
   - `MainActivity` handles rotation itself (`configChanges`); theme or language changes and process death recreate it and aren't timed
-- Open question for the user: run a release build once (sends events to production Firebase) or trust the debug logcat
+- Step 4 committed on 2026-12-12: privacy policy (effective date 2026-12-12, live once merged into master); Data safety form is the user's
+- Step 5 committed on 2026-12-12
+  - the user authorised running a release on the emulator (`-read-only`, logcat meta-data only for that build)
+  - it crashed: `firebase-perf` 23.0.2 raises `firebase-sessions` 2.1.2 to 4.0.0, whose DataStore has native methods that R8 renamed; fixed by `app/proguard/proguard-native.pro`
+  - then no crash, data sent (HTTP 200): `_as` 346 ms, `map_load` 1951 ms, geocode 222 ms, elevation 171 ms
+  - those emulator events, and maybe the crashes, show in the production Firebase console under version 4.2.0; they aren't from users
+  - Play Console steps for the next release are in [[next-release-notes]]
 - Out of scope until real data: `MapsInitializer` off the main thread, Baseline Profile, index on `POSITION.DISTANCE_ID`
 
 **Why:** the user wants real-device numbers before optimising the start.
-**How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; comes after the [[ninth-plan]].
+**How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; comes after the [[ninth-plan]]. See [[run-release-after-dependency-changes]].
 ```
 
 ## translate-latin-from-spanish.md
