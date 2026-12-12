@@ -10,7 +10,7 @@ If you choose to use my Service, then you agree to the collection and use of inf
 
 **Information Collection and Use**
 
-The app has no user accounts and no server of mine. Most of the information below stays on your device or goes directly from it to Google. I receive only the error reports described under Log Data and, if you contact me by email, your email address and what you write.
+The app has no user accounts and no server of mine. Most of the information below stays on your device or goes directly from it to Google. I receive only the error reports and performance measurements described under Log Data and, if you contact me by email, your email address and what you write.
 
 *Location*
 
@@ -40,13 +40,15 @@ The app uses these services, which handle information under their own privacy po
 
 *   Google Maps Platform (maps, search, addresses and elevation) and Google Play services (location): [Google Privacy Policy](https://policies.google.com/privacy) and [Google Maps/Google Earth Additional Terms of Service](https://maps.google.com/help/terms_maps/)
 *   Google Play (app reviews): [Google Privacy Policy](https://policies.google.com/privacy)
-*   Firebase Crashlytics (error reports): [Privacy and Security in Firebase](https://firebase.google.com/support/privacy)
+*   Firebase Crashlytics (error reports) and Firebase Performance Monitoring (performance measurements): [Privacy and Security in Firebase](https://firebase.google.com/support/privacy)
 
 **Log Data**
 
 When an error happens in the app, Firebase Crashlytics sends a report to Google, which I can read and use only to find and fix errors. The report includes details of the error, the state of the app, information about your device such as its model and operating system version, the date and time, and identifiers generated for this installation of the app. It can include log messages and, if a response from Google couldn't be read, part of that response, such as an address or coordinates. I don't add your name, your email address or any other identifier to the reports.
 
-Firebase also receives basic information about the sessions of the app, such as when one starts, and about the device, to measure how often errors happen.
+The app also uses Firebase Performance Monitoring to measure how fast it works. It sends Google how long the app takes to start and the map to appear, how long the app is in the foreground and in the background, how smoothly its screens are drawn, and how much processor and memory it uses. For each request to search, find an address or get an elevation profile, it sends how long the request took, its size and type, the response code and the address of the Google service without its parameters, so without what you searched for or any coordinates. These measurements go with information about your device (such as its model, operating system version, orientation, memory and storage size, language, mobile carrier and type of network), the version of the app, your country, which Google works out from your IP address, and identifiers generated for this installation and session of the app. I can see the measurements in Firebase and use them only to make the app work better.
+
+Firebase also receives basic information about the sessions of the app, such as when one starts, and about the device, to measure how often errors happen and to group the performance measurements.
 
 **Cookies**
 
@@ -70,6 +72,7 @@ These third parties are Google services, listed under Information Collection and
 *   On your device: the information stays until you delete it. "Delete distances" in the app's settings deletes all your saved distances. Clearing the app's data in the Android settings, or uninstalling the app, deletes everything it stored on the device.
 *   In an Android backup: you can delete it from your Google account.
 *   Error reports: Firebase Crashlytics keeps them, with their identifiers, for 90 days before starting to remove them.
+*   Performance measurements: Firebase Performance Monitoring keeps those linked to an IP address for 30 days, and those linked to this installation of the app, or to no one, for 60 days, before starting to remove them.
 *   Other information sent to Google: Google keeps and deletes it as its [Privacy Policy](https://policies.google.com/privacy) describes.
 *   Emails: you can ask me at any time to delete the emails you sent me.
 
@@ -89,7 +92,7 @@ These Services do not address anyone under the age of 13. I do not knowingly col
 
 I may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. I will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2026-11-24
+This policy is effective as of 2026-12-12
 
 **Contact Us**
 
