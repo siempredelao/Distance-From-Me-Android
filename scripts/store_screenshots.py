@@ -42,7 +42,9 @@ OTHER_SAVED = "Maspalomas"
 LOADED_NAME = "Las Canteras"
 LOADED_ENDS = ("Auditorio Alfredo Kraus", "La Puntilla")
 ELEVATION_DESTINATION = "Santa Maria de Guia"  # `input text` takes only ASCII.
-PICTURES = ("distance", "start", "points", "elevation", "details", "saved-distances", "loaded-distance")
+# Around the centre of Santa María de Guía. The last one carries the label, so it is the top one.
+SHAPE_CORNERS = ("Guia east", "Guia southeast", "Guia southwest", "Guia west", "Guia north")
+PICTURES = ("distance", "area", "elevation", "points", "details", "saved-distances", "loaded-distance", "start")
 UNLOADED_TILE = (222, 215, 214)
 STREET_DETAIL = 2.0  # Bytes per pixel as PNG: streets take 2.2 or more, the whole world 1.5.
 MARKER = re.compile(r"\d\S* (mi|yd|ft|km|m)\.? *$")
@@ -260,14 +262,15 @@ def save(name):
 
 
 def show_elevation():
-    """Opens the chart. The screenshots build only has a profile for this destination."""
+    """Opens the chart with its line of sight. The screenshots build only has a profile for this destination."""
     reset()
     search(ELEVATION_DESTINATION)
     close = string("features/elevation", "elevation_chart_close")
     if not is_shown(close):
         tap_text(string("app", "fab_show_chart_description"))
         wait_for_text(close)
-    close_hint()  # The open chart brings a hint about its line of sight.
+    tap_text(string("features/elevation", "elevation_line_of_sight_switch"))  # Also retires its hint.
+    close_hint()
 
 
 def take_all():
@@ -322,6 +325,20 @@ def take_all():
     close_hint()
     reveal_label()
     picture("points")
+
+    reset()
+    choose(string("app", "navigation_drawer_starting_point_any_position_item"))
+    for corner in SHAPE_CORNERS:
+        start_search(corner)  # The camera frames the whole path after each one.
+        time.sleep(3)
+    wait_for(MARKER.search, "the shape's sides")
+    close_hint()
+    tap_text(string("app", "fab_close_shape_description"))
+    area = string("app", "map_shape_area").split("%")[0]
+    wait_for(lambda text: text.startswith(area), "the shape's area")
+    close_hint()
+    reveal_label()
+    picture("area")
 
 
 if __name__ == "__main__":
