@@ -1,0 +1,7 @@
+- Przytrzymaj punkt i przeciągnij go, aby go przesunąć
+- Dodaj punkt na podstawie odległości i azymutu
+- Zamknij punkty w figurę, aby zobaczyć jej pole i obwód
+- Sprawdź, czy teren zasłania widok między dwoma punktami
+- Wskazówki zostawiają więcej miejsca na mapę
+- Lepsze działanie na tabletach i składanych telefonach
+- Przycisk Cofnij nie przesuwa się już podczas używania

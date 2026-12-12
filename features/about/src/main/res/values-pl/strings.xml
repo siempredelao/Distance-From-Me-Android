@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">Zobacz licencje open source</string>
     <string name="link_privacy_policy">Polityka prywatności</string>
     <string name="whats_new_title">Co nowego</string>
-    <string name="whats_new_message">Aplikacja jest teraz dostępna po polsku, grecku i rumuńsku i dopasowuje się do ciemnego motywu telefonu. Na Androidzie 13 i nowszym możesz wybrać jej język w ustawieniach telefonu. Przycisk Cofnij usuwa ostatni punkt, profil wysokości jest czytelniejszy, aplikacja lepiej współpracuje z TalkBack, a wiele drobnych poprawek zwiększa jej niezawodność.</string>
+    <string name="whats_new_message">Przytrzymaj punkt i przeciągnij go, aby go przesunąć, dodaj punkt na podstawie odległości i azymutu oraz zamknij co najmniej trzy punkty w figurę, aby zobaczyć jej pole i obwód. Przy dwóch punktach wykres wysokości może pokazać, czy teren zasłania widok. Wskazówki zostawiają teraz więcej miejsca na mapę.</string>
     <string name="translations_title">Tłumaczenia</string>
     <string name="translations_message">Ta aplikacja jest dostępna w wielu językach. Jeśli znajdziesz błąd lub chcesz zaproponować lepsze tłumaczenie, dotknij tutaj, aby napisać do mnie e-mail.</string>
     <string name="translations_email_subject">Uwagi do tłumaczenia Distance From Me</string>

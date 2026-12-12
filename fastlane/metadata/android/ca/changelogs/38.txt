@@ -1,0 +1,7 @@
+- Fes una pressió llarga en un punt i arrossega'l per moure'l
+- Afegeix un punt a partir d'una distància i un rumb
+- Tanca els punts en una figura per veure'n l'àrea i el perímetre
+- Comprova si el terreny tapa la vista entre dos punts
+- Els consells deixen més espai al mapa
+- Funciona millor en tauletes i telèfons plegables
+- El botó Desfés ja no es mou mentre el fas servir

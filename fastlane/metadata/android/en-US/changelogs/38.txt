@@ -1,0 +1,7 @@
+- Long press a point and drag it to move it
+- Add a point from a distance and a bearing
+- Close your points into a shape to see its area and perimeter
+- See whether the terrain blocks the view between two points
+- Hints now leave more room for the map
+- Better on tablets and foldable phones
+- The Undo button no longer moves while you use it

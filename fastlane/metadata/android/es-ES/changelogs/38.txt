@@ -1,0 +1,7 @@
+- Mantén pulsado un punto y arrástralo para moverlo
+- Añade un punto a partir de una distancia y un rumbo
+- Cierra tus puntos en una figura para ver su área y perímetro
+- Comprueba si el terreno tapa la vista entre dos puntos
+- Los consejos dejan más sitio al mapa
+- Funciona mejor en tabletas y teléfonos plegables
+- El botón Deshacer ya no se mueve mientras lo usas

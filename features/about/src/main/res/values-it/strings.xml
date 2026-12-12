@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">Vedi le licenze open source</string>
     <string name="link_privacy_policy">Informativa sulla privacy</string>
     <string name="whats_new_title">Novità</string>
-    <string name="whats_new_message">L\'app ora è disponibile in polacco, greco e rumeno e segue il tema scuro del tuo telefono. Su Android 13 e versioni successive, puoi scegliere la sua lingua nelle impostazioni del telefono. Un pulsante Annulla rimuove l\'ultimo punto, il profilo elevazione è più chiaro, l\'app funziona meglio con TalkBack e tante piccole correzioni la rendono più affidabile.</string>
+    <string name="whats_new_message">Tieni premuto un punto e trascinalo per spostarlo, aggiungi un punto a partire da una distanza e una direzione e chiudi tre o più punti in una figura per vederne l\'area e il perimetro. Con due punti, il grafico di elevazione può mostrare se il terreno ostruisce la vista. I suggerimenti ora lasciano più spazio alla mappa.</string>
     <string name="translations_title">Traduzioni</string>
     <string name="translations_message">Questa app è disponibile in più lingue. Se trovi un errore o vuoi suggerire una traduzione migliore, tocca qui per scrivermi.</string>
     <string name="translations_email_subject">Feedback sulle traduzioni di Distance From Me</string>

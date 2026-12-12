@@ -1,0 +1,7 @@
+- Mantenha premido um ponto e arraste-o para o mover
+- Adicione um ponto a partir de uma distância e de um rumo
+- Feche os pontos numa figura para ver a área e o perímetro
+- Veja se o terreno tapa a vista entre dois pontos
+- As dicas deixam mais espaço para o mapa
+- Funciona melhor em tablets e telemóveis dobráveis
+- O botão Desfazer já não se move enquanto o usa

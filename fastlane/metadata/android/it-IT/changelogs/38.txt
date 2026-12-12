@@ -1,0 +1,7 @@
+- Tieni premuto un punto e trascinalo per spostarlo
+- Aggiungi un punto a partire da una distanza e una direzione
+- Chiudi i punti in una figura per vederne area e perimetro
+- Scopri se il terreno ostruisce la vista tra due punti
+- I suggerimenti lasciano più spazio alla mappa
+- Funziona meglio su tablet e telefoni pieghevoli
+- Il pulsante Annulla non si sposta più mentre lo usi
