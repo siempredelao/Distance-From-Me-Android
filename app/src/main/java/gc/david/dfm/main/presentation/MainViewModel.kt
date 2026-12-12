@@ -23,14 +23,10 @@ import gc.david.dfm.R
 import gc.david.dfm.core.coordinates.domain.CoordinatesRepository
 import gc.david.dfm.core.coordinates.domain.DistanceCalculator
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
-import gc.david.dfm.core.distances.domain.GetDistancesUseCase
-import gc.david.dfm.core.distances.domain.GetPositionListUseCase
-import gc.david.dfm.core.distances.domain.model.PositionListResult
 import gc.david.dfm.distance.domain.DistanceModeRepository
 import gc.david.dfm.distance.domain.model.DistanceMode
-import gc.david.dfm.main.domain.GetStoredDistancesUseCase
+import gc.david.dfm.main.presentation.distances.StoredDistancesLoader
 import gc.david.dfm.main.presentation.location.LocationTracker
-import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.MainUiState
@@ -45,25 +41,19 @@ import gc.david.dfm.support.android.domain.ConnectionManager
 import gc.david.dfm.support.android.presentation.ResourceProvider
 import gc.david.dfm.support.coroutines.launchCatching
 import gc.david.dfm.support.coroutines.logUnexpectedFailure
-import gc.david.dfm.toCoordinates
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import timber.log.Timber
 
 class MainViewModel(
-    private val getDistancesUseCase: GetDistancesUseCase,
-    private val getStoredDistancesUseCase: GetStoredDistancesUseCase,
-    private val getPositionListUseCase: GetPositionListUseCase,
     private val connectionManager: ConnectionManager,
     private val resourceProvider: ResourceProvider,
     private val distanceModeRepository: DistanceModeRepository,
@@ -72,7 +62,7 @@ class MainViewModel(
     private val distanceCalculator: DistanceCalculator,
     private val buildConfigProvider: BuildConfigProvider,
     private val pathEditor: PathEditor,
-    private val loadDistancesMapper: LoadDistancesMapper,
+    private val storedDistancesLoader: StoredDistancesLoader,
     private val mapHintProcessor: MapHintProcessor
 ) : ViewModel() {
 
@@ -194,8 +184,7 @@ class MainViewModel(
 
     // Shows the "Show distances" menu item only while there are distances to load
     private fun observeStoredDistances() {
-        getDistancesUseCase()
-            .map { it.isNotEmpty() }
+        storedDistancesLoader.observeHasDistances()
             .onEach { hasDistances ->
                 _uiState.update {
                     it.copy(
@@ -205,8 +194,6 @@ class MainViewModel(
                     )
                 }
             }
-            // A database that can't be read leaves the item hidden instead of crashing the app
-            .catch { logUnexpectedFailure(TAG, it) }
             .launchIn(viewModelScope)
     }
 
@@ -214,10 +201,7 @@ class MainViewModel(
      * Triggered when the user taps on the "Show distances" menu item.
      */
     fun onLoadDistancesClick() {
-        getStoredDistancesUseCase()
-            .map(loadDistancesMapper::map)
-            .catch { Timber.tag(TAG).e(it) }
-            .take(1)
+        storedDistancesLoader.loadForSelection()
             .onEach {
                 _uiState.update { state -> state.copy(selectFromDistancesLoaded = it) }
             }
@@ -229,14 +213,8 @@ class MainViewModel(
      */
     fun onDistanceToShowSelected(id: Long, name: String) {
         launchCatching(onError = { logUnexpectedFailure(TAG, it) }) {
-            when (val result = getPositionListUseCase(id)) {
-                is PositionListResult.Found -> {
-                    pathEditor.showStoredPath(result.positions.toCoordinates(), name)
-                }
-
-                // Keep the current drawing instead of clearing the map for a distance with nothing to show
-                PositionListResult.NotFound -> Timber.tag(TAG).w("Distance $id has no positions")
-            }
+            // Keep the current drawing instead of clearing the map for a distance with nothing to show
+            storedDistancesLoader.findPath(id)?.let { pathEditor.showStoredPath(it, name) }
         }
     }
 

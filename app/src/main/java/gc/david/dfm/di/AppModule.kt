@@ -34,6 +34,7 @@ import gc.david.dfm.location.domain.LocationRepository
 import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.presentation.MainViewModel
+import gc.david.dfm.main.presentation.distances.StoredDistancesLoader
 import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
@@ -71,5 +72,6 @@ val appModule = module {
     // One per map screen too: the path it edits is the screen's
     factory { PathEditor(get(), get(), get(), get(), get(), get(), get()) }
     single { GetStoredDistancesUseCase(get()) }
-    viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { StoredDistancesLoader(get(), get(), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }

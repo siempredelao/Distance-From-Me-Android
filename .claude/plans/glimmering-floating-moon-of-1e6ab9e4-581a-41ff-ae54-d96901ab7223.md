@@ -64,9 +64,11 @@ Only this file.
 - Tests for projecting move to `PathEditorTest`; the ViewModel keeps two for the wiring and two for the hint.
 - Check on the emulator: project 0.1 km at 90°, undo the projected point.
 
-### 5. MainViewModel clean-up
-- Whatever is left: stored distances (`onLoadDistancesClick`, `onDistanceToShowSelected`), side rail and distance mode, the hint, the permission handlers and the `Handled` flags. Fix the leftovers: the repeated "clear the map" `copy(...)` in `onMapClick`, `onUndoClick` and `resetMap` is now one editor method.
-- Check the targets: about 300 lines, at most 12 constructor parameters (`AppModule.kt:66` updated). If the stored distances (four dependencies: `getDistancesUseCase`, `getStoredDistancesUseCase`, `getPositionListUseCase`, `loadDistancesMapper`) still make it too big, extract them as a `StoredDistances` collaborator in this step and say so before starting.
+### 5. The stored distances out of MainViewModel
+- `StoredDistances` is already a domain model, so the collaborator is `StoredDistancesLoader` (in `presentation/distances`, a `single`, stateless): `observeHasDistances()` (menu item), `loadForSelection()` (the dialog's list, read once) and `findPath(id)` (null when the distance has no positions). It takes the four dependencies (`getDistancesUseCase`, `getStoredDistancesUseCase`, `getPositionListUseCase`, `loadDistancesMapper`), so `MainViewModel` goes from 13 to 10 constructor parameters (target: at most 12).
+- Line target: it was an estimate made before reading the block, which is about 40 lines, so `MainViewModel` ends near 440 lines, not 300. What is left is mostly one-line delegations, the `Handled` flags and the permission handlers. Reducing it further would be a separate decision (for example a collaborator for the distance mode and the side rail), not part of this step.
+- `StoredDistancesLoaderTest` covers the three functions; `MainViewModelTest` keeps its stored-distance tests as wiring, now with a real loader.
+- Check on the emulator: the rail shows "Load distance", the dialog lists the saved distance, choosing it draws it on the map.
 
 ### 6. `MainScreenActions` and grouped state
 - `MainScreenActions` (`@Immutable`, in `screen/`), grouped by area so each composable takes only its own: `MapActions` (click, long click, marker click, drag, drag end, camera and clear handled), `ButtonActions` (my location, undo, close shape, project, chart), `RailActions` (item click) and `DialogActions` (distance selection, address suggestions, project point).

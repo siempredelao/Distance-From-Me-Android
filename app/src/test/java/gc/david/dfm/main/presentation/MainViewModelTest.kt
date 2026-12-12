@@ -40,6 +40,7 @@ import gc.david.dfm.location.domain.LocationRepository
 import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.domain.model.StoredDistances
+import gc.david.dfm.main.presentation.distances.StoredDistancesLoader
 import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
 import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
@@ -961,9 +962,6 @@ class MainViewModelTest {
 
     private fun createViewModel() =
         MainViewModel(
-            getDistancesUseCase,
-            getStoredDistancesUseCase,
-            getPositionListUseCase,
             connectionManager,
             resourceProvider,
             distanceModeRepository,
@@ -980,7 +978,12 @@ class MainViewModelTest {
                 MapStateMapper(context),
                 MapLabelsMapper(UnitFormatter(UnitConverter()), resourceProvider)
             ),
-            loadDistancesMapper,
+            StoredDistancesLoader(
+                getDistancesUseCase,
+                getStoredDistancesUseCase,
+                getPositionListUseCase,
+                loadDistancesMapper
+            ),
             MapHintProcessor(hintRepository)
         )
 
