@@ -16,14 +16,13 @@ One step at a time, each explained before its first edit, shown with its diff an
 ### 0. Commit this plan
 - This file alone, before step 1.
 
-### 1. Add the SDK and the plugin, and check that the build works
-- `gradle/libs.versions.toml`: `firebasePerf = "23.0.2"`, `firebasePerfPlugin = "2.0.2"`, the library `firebase-perf` and the plugin `com.google.firebase.firebase-perf`. Root `build.gradle.kts`: `apply false`, as for Crashlytics. `app/build.gradle.kts`: apply the plugin and add the dependency.
-- Check: `assembleDebug`, `assembleRelease -x uploadCrashlyticsMappingFileRelease` and `assembleScreenshots`, then `testDebugUnitTest :tools:konsist:test lint`. Also check that R8 keeps what the SDK needs: `firebase-perf` 23.0.1 fixed an R8 crash.
-- If the plugin doesn't work with AGP 9.3.3, stop and report. The fallback is the SDK without the plugin, which keeps the app start and the screen traces but loses the automatic HTTP traces. That is the user's call.
+### 1. Add the SDK and measure the HTTP requests
+- Changed on 2026-12-12: the Gradle plugin was tried first. It builds on AGP 9.3.3, but it skips every `okhttp3/` class, and the app's only call is `executeAsync`, in `okhttp3.coroutines`, so no request was measured. The user chose an interceptor instead, without the plugin.
+- New module `:support:performance` with `firebase-perf` 23.0.2: `PerformanceInterceptor` creates an `HttpMetric` per request, without the query of the URL. `:core:geocoding` adds `PerformanceInterceptor()` to `GOOGLE_API_CLIENT`, ahead of the key interceptor.
+- Check: the interceptor's unit tests, `assembleDebug`, `assembleRelease -x uploadCrashlyticsMappingFileRelease`, `assembleScreenshots`, then `testDebugUnitTest :tools:konsist:test lint`. The app isn't run until step 2, so a debug build sends nothing.
 
 ### 2. No data from debug and screenshots builds
 - `app/src/debug/AndroidManifest.xml` and `app/src/screenshots/AndroidManifest.xml`: meta-data `firebase_performance_collection_deactivated` = `true`. The screenshots manifest already does the same for Crashlytics.
-- `app/build.gradle.kts`: plugin instrumentation off for `debug`, with the plugin's extension, next to the `CrashlyticsExtension` block. That keeps debug builds as fast as now. The exact Kotlin DSL name is confirmed against the plugin in this step.
 - Konsist: a guard reading both manifests, in the style of `StoreListingKonsistTest` (`File(Konsist.projectRootPath)`), so a later change doesn't send debug or screenshots data.
 - Check:
   - A debug build with `adb shell setprop log.tag.FirebasePerformance DEBUG` should log that collection is deactivated and send nothing.
@@ -31,9 +30,9 @@ One step at a time, each explained before its first edit, shown with its diff an
 
 ### 3. A custom trace for the map
 - The time from the start of `MainActivity` to the first `onMapLoaded`. That is when the user sees the map, which the automatic traces don't mark.
-- A thin wrapper in `:app` (for example `performance/PerformanceTracer`: `start(name)`, `stop(name)`), so `MainActivity` doesn't call Firebase directly and the trace can be turned into a no-op. It is a Koin `single`, registered in `appModule`.
+- A thin wrapper in `:support:performance` (for example `PerformanceTracer`: `start(name)`, `stop(name)`), so `MainActivity` doesn't call Firebase directly and the trace can be turned into a no-op. It is a Koin `single`, in a new `performanceModule` added to `startKoin`.
 - `MapContent` already handles `onMapLoaded` (`isMapLoaded = true`). A new `MapActions.onMapLoaded` reports it to `MainActivity`, which stops the trace once. That is one more lambda in `MapActions`; `MapContent` stays within the Konsist limit.
-- Check: with collection temporarily on in a debug build, logcat shows the trace with its duration. Then put the flag back.
+- Check: with collection temporarily on in a debug build, logcat shows the trace with its duration, and the request of a search. Then put the flag back.
 
 ### 4. Privacy policy (the user approves the text)
 - `PRIVACY_POLICY.md` (English only):

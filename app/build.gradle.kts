@@ -156,4 +156,5 @@ dependencies {
     implementation(project(":support:android"))
     implementation(project(":support:coroutines"))
     implementation(project(":support:navigation"))
+	implementation(project(":support:performance"))
 }

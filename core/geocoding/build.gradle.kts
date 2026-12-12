@@ -25,6 +25,8 @@ android {
 
 dependencies {
 
+    implementation(project(":support:performance"))
+
     implementation(libs.coroutines)
     implementation(libs.koin)
     implementation(libs.kotlinx.serialization.json)

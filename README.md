@@ -45,6 +45,7 @@ Modules are grouped by role, and each group only depends inwards: features on co
 | `:support:android` | Thin wrappers over the Android framework (resources, connectivity, toasts) |
 | `:support:coroutines` | Coroutine error handling and the IO dispatcher |
 | `:support:navigation` | Routes and the navigator interface for opening screens in other modules |
+| `:support:performance` | Firebase Performance Monitoring of network requests |
 | `:support:test` | Shared test utilities |
 | **Tools** | |
 | `:tools:konsist` | Konsist guards that enforce architecture and code conventions |
@@ -78,7 +79,7 @@ For detailed branch coverage analysis, see [BRANCH_COVERAGE_REPORT.md](BRANCH_CO
 
 ```bash
 # Run all module tests with visual progress feedback, from the root of the repository
-printf "=== RUNNING ALL UNIT TESTS ===\n\n" && for module in core:address core:coordinates core:distances core:geocoding core:settings core:units features:address features:elevation features:opensource features:settings features:show-info support:android support:coroutines app; do printf "📦 Testing: %s\n" "$module"; ./gradlew :"$module":testDebugUnitTest --quiet 2>&1 > /dev/null && printf "✅ PASSED\n\n" || printf "❌ FAILED\n\n"; done && printf "=== TESTS COMPLETED ===\n"
+printf "=== RUNNING ALL UNIT TESTS ===\n\n" && for module in core:address core:coordinates core:distances core:geocoding core:settings core:units features:address features:elevation features:opensource features:settings features:show-info support:android support:coroutines support:performance app; do printf "📦 Testing: %s\n" "$module"; ./gradlew :"$module":testDebugUnitTest --quiet 2>&1 > /dev/null && printf "✅ PASSED\n\n" || printf "❌ FAILED\n\n"; done && printf "=== TESTS COMPLETED ===\n"
 
 # Or run tests for all modules at once (debug variant; plain Kotlin modules run their `test` task)
 ./gradlew testDebugUnitTest
@@ -97,6 +98,7 @@ printf "=== RUNNING ALL UNIT TESTS ===\n\n" && for module in core:address core:c
 ./gradlew :features:show-info:testDebugUnitTest
 ./gradlew :support:android:testDebugUnitTest
 ./gradlew :support:coroutines:testDebugUnitTest
+./gradlew :support:performance:testDebugUnitTest
 ./gradlew :app:testDebugUnitTest
 
 # Run the Konsist architecture and convention guards
