@@ -5,6 +5,10 @@ Características:
 - Añada todos los puntos que necesite para medir un recorrido hecho de líneas rectas
 - Busque un lugar por su nombre o dirección
 - Consulte el perfil de elevación de la distancia
+- Mueva cualquier punto que haya añadido arrastrándolo, o deshaga el último
+- Añada un punto a partir de una distancia y un rumbo
+- Cierre una figura para ver su área y su perímetro
+- Compruebe si el terreno tapa la vista entre dos puntos
 - Vea las direcciones y las coordenadas del primer y el último punto
 - Guarde sus distancias con un nombre y cárguelas de nuevo más adelante
 - Comparta una distancia con sus amigos

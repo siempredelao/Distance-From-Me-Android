@@ -5,6 +5,10 @@ Funkcje:
 - Dodaj tyle punktów, ile potrzebujesz, aby zmierzyć trasę złożoną z odcinków prostych
 - Szukaj miejsca po nazwie lub adresie
 - Zobacz profil wysokości dla odległości
+- Przesuwaj dodane punkty, przeciągając je, lub cofnij ostatni
+- Dodaj punkt na podstawie odległości i azymutu
+- Zamknij figurę, aby zobaczyć jej pole i obwód
+- Sprawdź, czy teren zasłania widok między dwoma punktami
 - Zobacz adresy i współrzędne pierwszego i ostatniego punktu
 - Zapisuj odległości pod nazwą i wczytuj je później
 - Udostępniaj odległość znajomym

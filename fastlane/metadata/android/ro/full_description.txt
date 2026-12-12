@@ -5,6 +5,10 @@ Caracteristici:
 - Adăugați câte puncte aveți nevoie pentru a măsura un traseu format din linii drepte
 - Căutați un loc după nume sau adresă
 - Consultați profilul de altitudine al distanței
+- Mutați orice punct adăugat trăgându-l sau anulați-l pe ultimul
+- Adăugați un punct pornind de la o distanță și un azimut
+- Închideți o formă pentru a-i vedea suprafața și perimetrul
+- Verificați dacă terenul blochează vederea dintre două puncte
 - Vedeți adresele și coordonatele primului și ultimului punct
 - Salvați distanțele cu un nume și încărcați-le din nou mai târziu
 - Partajați o distanță cu prietenii dvs.

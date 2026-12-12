@@ -5,6 +5,10 @@ Fonctionnalités :
 - Ajoutez autant de points que nécessaire pour mesurer un parcours fait de lignes droites
 - Recherchez un lieu par son nom ou son adresse
 - Consultez le profil d'élévation de la distance
+- Déplacez n'importe quel point ajouté en le faisant glisser, ou annulez le dernier
+- Ajoutez un point à partir d'une distance et d'un cap
+- Fermez une figure pour voir son aire et son périmètre
+- Vérifiez si le terrain bloque la vue entre deux points
 - Voyez les adresses et les coordonnées du premier et du dernier point
 - Enregistrez vos distances avec un nom et rechargez-les plus tard
 - Partagez une distance avec vos amis

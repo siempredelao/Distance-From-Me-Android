@@ -5,6 +5,10 @@ Funcionalidades:
 - Adicione todos os pontos de que precisar para medir um percurso feito de linhas retas
 - Pesquise um local pelo nome ou endereço
 - Consulte o perfil de elevação da distância
+- Mova qualquer ponto que tenha adicionado arrastando-o, ou desfaça o último
+- Adicione um ponto a partir de uma distância e de um rumo
+- Feche uma figura para ver a área e o perímetro
+- Verifique se o terreno tapa a vista entre dois pontos
 - Veja os endereços e as coordenadas do primeiro e do último ponto
 - Guarde as suas distâncias com um nome e volte a carregá-las mais tarde
 - Partilhe uma distância com os seus amigos
