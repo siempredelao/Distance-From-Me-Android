@@ -866,17 +866,29 @@ metadata:
 Ninth plan: split `MainViewModel` (754 lines, 16 constructor params) and `MainScreen` (468 lines, 44 params). Behaviour-preserving refactor.
 
 - Plan file: `.claude/plans/glimmering-floating-moon-of-1e6ab9e4-581a-41ff-ae54-d96901ab7223.md` (same file name as the [[eighth-plan]], whose text is only in git history at f6676661)
-- Plan committed 16678b7e "Add the ninth plan" (2026-12-11); step 0 done, steps 1-9 pending
+- Plan committed 16678b7e "Add the ninth plan" (2026-12-11); step 0 done
+- Step 1 committed 7bafe5dd (2026-12-11)
+- Step 2 committed (2026-12-11): `MapButtonsUiState` and `buttons` flow, `showMyLocation` derived
+- Step 3 committed (2026-12-11): `LocationTracker`, `MainViewModel` at 715 lines and 16 params
+- Step 4a committed (2026-12-11): `PathEditor` with taps, long press, search, undo, reset, drag and close shape (re-split: 4b is now only project a point); `MainViewModel` at 477 lines and 16 params; 160 tests
+- Step 4b committed (2026-12-11): project a point moved into `PathEditor` (dialog state in `PathState`); `MainViewModel` at 461 lines and 13 params; 164 tests
+- Step 5 committed (2026-12-12): `StoredDistancesLoader` (stateless `single`, name avoids the `StoredDistances` model); `MainViewModel` at 439 lines and 10 params (line target of 300 not reached, estimate was wrong); 172 tests
+- Step 6 committed (2026-12-12): `MainScreenActions` (map, buttons, top, rail, dialogs) plus `MapChartUiState` and `MainDialogsUiState`; `MainScreen` at 434 lines and 11 params (was 44), `MainActivity` at 343; `MapContent` keeps its own lambdas (step 7 decision); `MainScreen` has no previews
+- Step 7 committed (2026-12-12): `MapFabColumn` and `MainDialogs` in `components/`; `MapActions`, `ButtonActions`, `DialogActions` moved to `components/` (user's idea: actions belong to the component that defines them, no `components` -> `screen` import); `TopActions` and `RailActions` stay in `screen/`; `MapContent` at 5 params, `MainScreen` at 321 lines
+- Step 8 committed 1d34109e (2026-12-12): `MainRailState` + `rememberMainRailState()` (effects live with the state, a small deviation from the plan), `MainRailHost` (extension of `BoxScope`), `RailActions` moved to `components/`; `MainScreen` at 161 lines and 11 params; checked on the API 36 emulator (button, scrim, back gesture with progress and cancel, rotation, tablet display); step 9 pending
+  - open idea: a distance mode and side rail collaborator would cut about 60 more lines (`MainViewModel` at 439 lines); decide it in step 9 when fixing the Konsist limits
 - Decisions by the user:
   - ViewModel: collaborators inside one `MainViewModel`, not several ViewModels
   - Screen: split into composables per area and group the lambdas into a stable `MainScreenActions`
   - Not MVI: it wouldn't fix mixed responsibilities and would rewrite the 133 tests that are the safety net; step 6 gives the same effect (few parameters, stable)
+  - Mappers don't depend on repositories: `MapLabelsMapper` takes the measures and the `UnitSystem` as parameters, the caller reads the setting on every call
+  - `toMetres` is a conversion, not a label: it stays in `MainViewModel` (17 constructor params until step 4b moves it to `PathEditor`)
   - Out of scope: the `on...Handled` one-shot flags, splitting `MainActivity.setContent`, `AppNavigationRail`, `MapContent`, `TransparentSearchBar`
 - Steps:
   - 1 `MapLabelsMapper` (labels out of the ViewModel)
   - 2 one `MapButtonsUiState` for undo, close shape, project and my location
   - 3 `LocationTracker`
-  - 4a / 4b `PathEditor` (taps, undo, reset / drag, close, project)
+  - 4a / 4b `PathEditor` (taps, undo, reset, drag, close / project a point)
   - 5 `MainViewModel` clean-up, maybe a `StoredDistances` collaborator
   - 6 `MainScreenActions` and grouped state
   - 7 `MapFabColumn` and `MainDialogs`
