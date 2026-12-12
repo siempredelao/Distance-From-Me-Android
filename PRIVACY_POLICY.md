@@ -32,7 +32,7 @@ The app stores on your device the distances you save (their name, length, date a
 
 *Information you share*
 
-When you share a distance, the app passes its addresses, coordinates and length to the app you choose.
+When you share a distance or a shape, the app passes its addresses, coordinates and length, or its area and perimeter, to the app you choose.
 
 *Third-party services*
 
