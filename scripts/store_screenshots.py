@@ -194,8 +194,10 @@ def reset():
 
 
 def close_hint():
-    if is_shown(string("app", "map_hint_close")):
-        tap_text(string("app", "map_hint_close"))
+    """Closes every hint on the map, as closing one can make way for the next."""
+    close = string("app", "map_hint_close")
+    while is_shown(close):
+        tap_text(close)
 
 
 def dp(value):
@@ -265,6 +267,7 @@ def show_elevation():
     if not is_shown(close):
         tap_text(string("app", "fab_show_chart_description"))
         wait_for_text(close)
+    close_hint()  # The open chart brings a hint about its line of sight.
 
 
 def take_all():
