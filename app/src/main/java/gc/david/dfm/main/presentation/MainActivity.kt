@@ -52,12 +52,12 @@ import gc.david.dfm.main.presentation.components.ButtonActions
 import gc.david.dfm.main.presentation.components.DialogActions
 import gc.david.dfm.main.presentation.components.MapActions
 import gc.david.dfm.main.presentation.components.PermissionRationaleDialog
+import gc.david.dfm.main.presentation.components.RailActions
 import gc.david.dfm.main.presentation.model.MainDialogsUiState
 import gc.david.dfm.main.presentation.model.MapChartUiState
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 import gc.david.dfm.main.presentation.screen.MainScreen
 import gc.david.dfm.main.presentation.screen.MainScreenActions
-import gc.david.dfm.main.presentation.screen.RailActions
 import gc.david.dfm.main.presentation.screen.TopActions
 import gc.david.dfm.support.android.UiUtils
 import gc.david.dfm.support.android.collectOnStarted

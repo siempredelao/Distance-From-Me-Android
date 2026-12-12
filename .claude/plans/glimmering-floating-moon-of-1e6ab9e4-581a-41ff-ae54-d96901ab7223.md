@@ -83,9 +83,10 @@ Only this file.
 - Check: tests, Konsist and lint; emulator on a phone portrait, landscape (small buttons, column in place) and a tablet-sized display (permanent rail, normal buttons), with the display settings put back afterwards.
 
 ### 8. The rail out of `MainScreen`
-- `MainRailState` (a `remember`ed holder in `components/`): `isExpanded`, `railState`/`transition`, `fabOffsetX`, `hasPermanentRail`, `toggle()` and `collapse()`. `MainRailHost` composable: the scrim, the permanent or sliding rail, `MainNavigationRail`, the `NavigationBackHandler` and the seekable transition with the progress effect, moved as they are.
-- `MainScreen` is left with the `Scaffold`, the map, the top column and the calls to those pieces, about 150 lines.
-- Check on the emulator, with the gesture navigation overlay (tips in `eighth-plan`): open the rail, back gesture with progress and cancel, tap on the scrim, rotation with the rail open.
+- `components/MainRailState.kt`: `MainRailState` (a `@Stable` holder: `isExpanded`, `hasPermanentRail`, `fabOffsetX`, `toggle()`, `collapse()`, the `transition` and a composable `besideRailModifier()`) and `rememberMainRailState()`, which also holds what keeps it alive: the saved flag, the seekable transition, the progress effect for the back gesture and the `NavigationBackHandler`, moved as they are. That differs from the first idea, where the host held them: they belong to the state, not to what it draws.
+- `components/MainRailHost.kt`: `BoxScope.MainRailHost(state, sideNavigationState, actions)` draws the scrim and the permanent or sliding rail, with `MainNavigationRail`, moved as it is. It is an extension of `BoxScope` so the rail keeps its `align` and `zIndex` among the other children of the screen's box. `components/RailActions.kt`: `RailActions` moves here, as the other groups did in step 7.
+- `MainScreen` is left with the `Scaffold`, the map, the top column and the calls to those pieces: 161 lines and 11 parameters.
+- Check on the emulator, with the gesture navigation overlay (tips in `eighth-plan`): the rail opens and closes with the button, the scrim closes it, the back gesture drives it with progress and a gesture returned to the edge cancels it, the rail survives a rotation, and on a tablet-sized display the scrim and the back gesture close it. The navigation mode and the display settings are put back afterwards.
 
 ### 9. Guards, docs and memory
 - Konsist guards so it doesn't grow back, with the sizes decided at the end of step 8: view models take at most 12 constructor parameters and composables at most 15 parameters, no exceptions listed unless something existing breaks it.

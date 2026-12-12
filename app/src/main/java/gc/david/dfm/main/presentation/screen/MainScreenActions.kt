@@ -20,7 +20,7 @@ import androidx.compose.runtime.Immutable
 import gc.david.dfm.main.presentation.components.ButtonActions
 import gc.david.dfm.main.presentation.components.DialogActions
 import gc.david.dfm.main.presentation.components.MapActions
-import gc.david.dfm.main.presentation.model.SideNavigationItemId
+import gc.david.dfm.main.presentation.components.RailActions
 import gc.david.dfm.onboarding.domain.model.MapHint
 
 /**
@@ -43,10 +43,4 @@ data class TopActions(
     val onHintClose: (MapHint) -> Unit,
     val onElevationChartClose: () -> Unit,
     val onLineOfSightToggle: () -> Unit
-)
-
-/** The navigation rail. */
-@Immutable
-data class RailActions(
-    val onItemClick: (SideNavigationItemId) -> Unit
 )
