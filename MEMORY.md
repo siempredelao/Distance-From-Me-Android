@@ -31,7 +31,8 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
 - [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
-- [Ninth plan](ninth-plan.md) — approved 2026-12-11, plan committed 16678b7e: split MainViewModel and MainScreen; step 0 done, steps 1-9 pending
+- [Ninth plan](ninth-plan.md) — approved 2026-12-11, completed 2026-12-12: split MainViewModel and MainScreen; Konsist limits view model and composable params
+- [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, steps 1-5 pending
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 ```
 
@@ -1176,6 +1177,38 @@ metadata:
     - seen: screenshots 3-4 s after Undo on a loaded distance still show the old path while the accessibility tree already doesn't (both builds); looks like the known "map's late redraw", not verified
 
 **How to apply:** same working rules as [[leftovers-plan]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]], [[visual-evidence-for-changes]], [[show-diff-after-each-change]]).
+```
+
+## tenth-plan.md
+
+```markdown
+---
+name: tenth-plan
+description: "Tenth plan approved 2026-12-12 - Firebase Performance Monitoring (SDK and plugin, off in debug and screenshots, map load trace, privacy policy); progress by step"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: c580f17b-7d36-418f-8530-ed984791c0d0
+  modified: 2026-12-12T10:44:18.808Z
+---
+
+Tenth plan: add Firebase Performance Monitoring to measure load times on real devices before optimising.
+
+- Plan file: `.claude/plans/iterative-tumbling-book-of-c580f17b-7d36-418f-8530-ed984791c0d0.md`
+- Approved 2026-12-12; plan committed ae52464d "Add the tenth plan"; step 0 done, steps 1-5 pending
+- Why: emulator cold start 2.6-3.1 s (debug); `MapInitializer` about 230 ms on the main thread, `startKoin` about 35 ms, the rest is activities, composition and map
+- Steps:
+  - 0 commit the plan alone
+  - 1 SDK `firebase-perf` 23.0.2 and plugin 2.0.2; check the build on AGP 9.3.3 first (AGP 9 support unverified); fallback without the plugin is the user's call
+  - 2 off in debug and screenshots (manifest `firebase_performance_collection_deactivated`, instrumentation off in debug), Konsist guard on both manifests
+  - 3 `PerformanceTracer` wrapper and a map load trace (`MainActivity` start to first `onMapLoaded`, through `MapActions.onMapLoaded`)
+  - 4 `PRIVACY_POLICY.md` (English only), committed alone after the user approves the text; Data safety form is the user's
+  - 5 `CLAUDE.md`, memory, final check
+- Open question for the user: run a release build once (sends events to production Firebase) or trust the debug logcat
+- Out of scope until real data: `MapsInitializer` off the main thread, Baseline Profile, index on `POSITION.DISTANCE_ID`
+
+**Why:** the user wants real-device numbers before optimising the start.
+**How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; comes after the [[ninth-plan]].
 ```
 
 ## translate-latin-from-spanish.md
