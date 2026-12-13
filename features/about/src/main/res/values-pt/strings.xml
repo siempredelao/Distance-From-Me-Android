@@ -23,6 +23,8 @@
     <string name="version_title">Versão da app</string>
     <string name="version_unknown">Versão desconhecida</string>
     <string name="links_title">Links</string>
+    <string name="link_video_tutorial">Tutorial em vídeo em espanhol</string>
+    <string name="link_video_tutorial_url">@string/video_tutorial_url_es</string>
     <string name="link_github">Perfil no GitHub</string>
     <string name="link_google_play">Abrir na Google Play</string>
     <string name="link_open_source_licenses">Ver licenças de código aberto</string>

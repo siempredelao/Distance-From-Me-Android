@@ -23,6 +23,8 @@
     <string name="version_title">Versiunea aplicației</string>
     <string name="version_unknown">Versiune necunoscută</string>
     <string name="links_title">Linkuri</string>
+    <string name="link_video_tutorial">Tutorial video în spaniolă</string>
+    <string name="link_video_tutorial_url">@string/video_tutorial_url_es</string>
     <string name="link_github">Profil GitHub</string>
     <string name="link_google_play">Deschide în Google Play</string>
     <string name="link_open_source_licenses">Vezi licențele de cod deschis</string>

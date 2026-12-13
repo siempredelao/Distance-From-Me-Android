@@ -239,6 +239,13 @@ private fun LinksCard(
             onClick = { onOpenLink(GITHUB_PROFILE_URL) },
         )
 
+        // The label says the video's language, and each translation picks its video
+        val videoTutorialUrl = stringResource(R.string.link_video_tutorial_url)
+        LinkAction(
+            label = stringResource(R.string.link_video_tutorial),
+            onClick = { onOpenLink(videoTutorialUrl) },
+        )
+
         LinkAction(
             label = stringResource(R.string.link_google_play),
             onClick = { onOpenLink(GOOGLE_PLAY_URL) },

@@ -23,6 +23,11 @@
     <string name="version_title">App version</string>
     <string name="version_unknown">Unknown version</string>
     <string name="links_title">Links</string>
+    <!-- The same videos as the store listing's, in fastlane/metadata -->
+    <string name="video_tutorial_url_en" translatable="false">https://www.youtube.com/watch?v=P9448GgzVvE</string>
+    <string name="video_tutorial_url_es" translatable="false">https://www.youtube.com/watch?v=pV0SJrWY9Fc</string>
+    <string name="link_video_tutorial">Video tutorial in English</string>
+    <string name="link_video_tutorial_url">@string/video_tutorial_url_en</string>
     <string name="link_github">GitHub profile</string>
     <string name="link_google_play">Open on Google Play</string>
     <string name="link_open_source_licenses">See open source licenses</string>

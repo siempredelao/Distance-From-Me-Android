@@ -23,6 +23,8 @@
     <string name="version_title">Έκδοση εφαρμογής</string>
     <string name="version_unknown">Άγνωστη έκδοση</string>
     <string name="links_title">Σύνδεσμοι</string>
+    <string name="link_video_tutorial">Βίντεο οδηγιών στα Αγγλικά</string>
+    <string name="link_video_tutorial_url">@string/video_tutorial_url_en</string>
     <string name="link_github">Προφίλ στο GitHub</string>
     <string name="link_google_play">Άνοιγμα στο Google Play</string>
     <string name="link_open_source_licenses">Δείτε τις άδειες ανοιχτού κώδικα</string>
