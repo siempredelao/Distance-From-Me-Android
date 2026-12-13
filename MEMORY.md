@@ -35,6 +35,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
+- [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 (commit the link) next
 - [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
 ```
 
@@ -242,6 +243,35 @@ Progress:
 
 **Why:** the user picked these from a feature brainstorm to make the app shine.
 **How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]] and [[show-diff-after-each-change]]; translations as in [[translate-latin-from-spanish]]; emulator rules in [[emulator-and-build-not-together]]. Retake the store screenshots at the next release.
+```
+
+## eleventh-plan.md
+
+```markdown
+---
+name: eleventh-plan
+description: "Eleventh plan approved 2026-12-13 - Firebase Remote Config gate for the About video tutorial link, AboutViewModel; progress by step"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 7dae9ff8-5fd4-4248-a3c7-c840f947e94b
+  modified: 2026-12-13T19:21:44.292Z
+---
+
+Eleventh plan: show or hide the About screen's video tutorial link remotely.
+
+- Plan file: `.claude/plans/squishy-roaming-zebra-of-7dae9ff8-5fd4-4248-a3c7-c840f947e94b.md`
+- Approved 2026-12-13; plan committed 74e7e875 "Add the eleventh plan"
+- Decisions by the user:
+  - Firebase Remote Config, parameter `about_video_tutorial_enabled`
+  - link hidden until Remote Config gives a value (first start, offline)
+  - the uncommitted link (GitHub first, tutorial second) is committed first, as step 1
+  - About gets an `AboutViewModel` holding all the business logic (added after the first draft)
+- Steps: 0 plan; 1 commit the link; 2 `:support:remote-config`; 3 `AboutViewModel` and the gate; 4 privacy policy; 5 docs, memory, final check
+- Link and gate ship together in the next release; the parameter in the Firebase console is the user's
+
+**Why:** the user wants to toggle the link without publishing a version.
+**How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; see [[promo-video]] and [[next-release-notes]].
 ```
 
 ## emulator-and-build-not-together.md
@@ -979,6 +1009,8 @@ metadata:
   - `video.txt` set with them and committed (aeccb310, not pushed)
   - listing uploaded 2026-12-13 and checked with `supply init`: texts and videos match the repository
   - Claude ran that upload (`--skip-images`, simulated terminal for the version prompt) on the user's yes for that one time
+- The About screen links them too (added 2026-12-13, uncommitted): `video_tutorial_url_en`/`_es` in `features/about/.../values/strings.xml`; new videos mean changing those and every `video.txt`
+  - same split by language as the listing; for the next release's notes
 - Recorded on the API 36 emulator with the 10" tablet window (1920x1080 @240), `screenshots` build
 - Line of sight with a long green part: from Roque Nublo (27.9703,-15.6130) to Agaete, green 3.66 mi of 10.42 mi
   - needs real elevation: the canned profile to Guía is blocked after 60 yd
