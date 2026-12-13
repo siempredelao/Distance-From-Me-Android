@@ -35,7 +35,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
-- [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 next
+- [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 committed; plan completed 2026-12-13
 - [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
 ```
 
@@ -266,6 +266,8 @@ Eleventh plan: show or hide the About screen's video tutorial link remotely.
 - Step 2 committed 5d18d747 (`:support:remote-config`); release interval 1 h, chosen by the user; minified release run still to do (ask first, final check)
 - Step 3 committed 45a60850 (`AboutViewModel`, gate); checked en and es with the parameter `true`; the user set it up in the console
 - Step 4 committed 44f9c20e (privacy policy, text approved); the country sent is the device's setting, not from the IP as the plan says; Data safety to check at the next release
+- Step 5 committed 55710abb: full check passed; minified release ran on the emulator with no crash, link shown
+- Plan completed 2026-12-13; nothing pushed
 - Before it, 1254b388 relaxed the use case rule (user approved): only `suspend` + `Flow` is forbidden
 - Parameter still `true` in the console on 2026-12-13
 - Decisions by the user:
@@ -885,6 +887,13 @@ Screenshot lessons:
 
 Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]], [[check-long-device-runs]], [[develop-recreated-after-release]], [[future-plan-ideas]].
 
+## Next release: video tutorial link behind Remote Config ([[eleventh-plan]])
+
+- Before promoting, the user checks `about_video_tutorial_enabled` in the Firebase console (it was `true` on 2026-12-13): `true` shows the About screen's video link from the start
+- Mention the video tutorial in "What's new"
+- Privacy policy already updated (effective 2026-12-13); it is public once merged into `master`
+- Data safety: check that "Device or other IDs" covers Remote Config's installation ID
+
 ## 4.3.0 is the first with Firebase Performance ([[tenth-plan]])
 
 The user sent the Data safety form on 2026-12-13; and confirmed that the privacy policy URL is right. Play Console is theirs.
@@ -1015,7 +1024,7 @@ metadata:
   - `video.txt` set with them and committed (aeccb310, not pushed)
   - listing uploaded 2026-12-13 and checked with `supply init`: texts and videos match the repository
   - Claude ran that upload (`--skip-images`, simulated terminal for the version prompt) on the user's yes for that one time
-- The About screen links them too (added 2026-12-13, uncommitted): `video_tutorial_url_en`/`_es` in `features/about/.../values/strings.xml`; new videos mean changing those and every `video.txt`
+- The About screen links them too (added 2026-12-13, shown only when the Remote Config parameter `about_video_tutorial_enabled` is on, so it can be hidden remotely): `video_tutorial_url_en`/`_es` in `features/about/.../values/strings.xml`; new videos mean changing those and every `video.txt`
   - same split by language as the listing; for the next release's notes
 - Recorded on the API 36 emulator with the 10" tablet window (1920x1080 @240), `screenshots` build
 - Line of sight with a long green part: from Roque Nublo (27.9703,-15.6130) to Agaete, green 3.66 mi of 10.42 mi
