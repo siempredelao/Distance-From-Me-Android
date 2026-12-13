@@ -38,5 +38,7 @@
     <string name="faq_answer_reset_map">Select any position mode in the side bar.</string>
     <string name="faq_question_gps_accuracy">Why is my GPS position not accurate?</string>
     <string name="faq_answer_gps_accuracy">This issue could be related to your device GPS sensor.</string>
+    <string name="faq_question_line_of_sight">How reliable is the line of sight on the elevation chart?</string>
+    <string name="faq_answer_line_of_sight">It only knows the ground. The elevation data has no buildings, trees or other structures, so in a city or a forest it can say the view is clear when it isn\'t. The line of sight looks at 100 points along the path, so a narrow hill between two of them can be missed. Over the sea the elevation data gives the depth of the sea floor, not the water surface, so between coasts the result is not reliable. Use it as a guide for hills, valleys and the curve of the Earth.</string>
 
 </resources>

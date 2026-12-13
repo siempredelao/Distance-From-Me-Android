@@ -40,4 +40,10 @@ enum class MapHint(
 
     /** The label of a drawn distance opens its details. */
     OPEN_DETAILS,
+
+    /** A long press on a point of a drawn distance, then a drag, moves it. */
+    ADJUST_POINTS,
+
+    /** The switch on the elevation chart of a path of two points shows whether the terrain blocks the view. */
+    LINE_OF_SIGHT,
 }

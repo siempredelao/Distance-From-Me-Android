@@ -26,10 +26,13 @@
             android:name="com.google.android.maps.v2.API_KEY"
             android:value="@string/maps_api_key"/>
 
-        <!-- The pictures aren't a release, so they don't report to the production Crashlytics project -->
+        <!-- The pictures aren't a release, so they don't report to the production Firebase project -->
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="false"/>
+        <meta-data
+            android:name="firebase_performance_collection_deactivated"
+            android:value="true"/>
 
     </application>
 

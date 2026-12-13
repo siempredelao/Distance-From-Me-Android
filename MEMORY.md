@@ -20,16 +20,21 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
-- [Next release notes](next-release-notes.md) — version 37 is the first with pl/el/ro: screenshots for all 10 languages, notes in 14 locales, new listings to upload
+- [Next release notes](next-release-notes.md) — 4.2.0 (code 37) released and published on Google Play (user confirmed 2026-12-11): tagged, merged, GitHub release done; take screenshots on the API 36 emulator
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
 - [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
 - [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
-- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 committed (24beb3ae); final verification done, dark search field fixed (7ee98aa2); plan complete
+- [Seventh plan](seventh-plan.md) — approved 2026-12-01: accessibility, per-app language, dark theme (green, no dynamic colour), Compose hygiene; steps 0-11 done (1 dropped; groups 1-3 complete); step 12 dropped (findings in docs/map-recomposition-investigation.md); step 13 committed; step 14 committed; step 15 committed (9c734a90); step 16 committed (24beb3ae); final verification done, dark search field fixed (7ee98aa2); plan complete; release 4.2.0 done: tagged, merged into master, pushed; listing upload and production promotion are the user's
 - [Check long device runs](check-long-device-runs.md) — timeout every device wait, read the emulator log for FATAL, and look at a slow background run instead of waiting
 - [Commit plan first](commit-plan-first.md) — an approved plan's file is committed alone, before step 1 starts
 - [Coverage measurement](coverage-measurement.md) — JaCoCo by init script; nested classes counted, percentages floored; which classes the report covers
+- [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
+- [Ninth plan](ninth-plan.md) — approved 2026-12-11, completed 2026-12-12: split MainViewModel and MainScreen; Konsist limits view model and composable params
+- [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
+- [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
+- [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
 ```
 
 ## check-long-device-runs.md
@@ -48,7 +53,7 @@ metadata:
 - Emulator script lessons (2026-12-08):
   - the Bash tool runs zsh: `set -- $var` doesn't split words, so put loops with word splitting in a `bash` script
   - Google Maps marker nodes keep stale bounds after the camera moves: tap the label ~60 px above the red pin found in a screenshot (`final/pin.sh`)
-  - Gboard autocorrects injected text when the app locale adds a language (EN·PL): turn off Gboard's Auto-correction before searching canned queries
+  - Gboard changes injected text even with Auto-correction off: with the app in Portuguese it typed "Auditório" for "Auditorio" and stopped the store screenshots (2026-12-08; before that "Las Puntilla" for "La Puntilla" in German). Fix: `adb shell ime disable com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME` before scripted typing (Android falls back to the voice keyboard, which types the text as it is), then `ime enable` + `ime set` the same id afterwards, in a trap (`scratchpad/release/shots.sh`)
   - `cmd locale set-app-locales gc.david.dfm --locales pl-PL` sets the per-app language; `pm clear` may reset it, so set it after clearing
 
 **Why:** on 2026-12-08 the emulator exited at launch (disk 99% full) and step 15's capture waited on `adb wait-for-device` for well over 10 minutes. I only answered "still running", and the user had to ask why it was taking so long.
@@ -66,12 +71,17 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 48899b67-0df0-47ef-a9fb-e0767c19cb40
-  modified: 2026-11-20T21:52:41.823Z
+  modified: 2026-12-10T07:42:31.343Z
 ---
 
 Only create the commits the user explicitly asks for. Leave all other work in the working tree, uncommitted, for the user to review, even when the wording ("commit X before the Y changes") seems to imply Y gets committed too.
 
 **Why:** in Nov 2026 the user asked me to commit a transaction fix "as a separate commit before the use cases changes". I committed the use-case changes too. The user said they never asked for that, and had me soft-reset it so they could examine it first.
+
+**Review before every commit (2026-12-10, eighth plan):** I committed the pill refinement of step 2 right after the emulator checks, without the user seeing the diff. The user said "I should always review the changes before committing and you should always show me the changes". An approved plan, or "commit step N", does not cover later refinements. Any follow-up or fix needs its own review first.
+- Do the work, verify it, then stop with the diff in the reply (see [[show-diff-after-each-change]]).
+- Commit only after the user says so (for example "commit and continue"), even when the plan says one commit per step.
+- Never put the question and the commit in the same turn.
 
 **How to apply:** when a request names one commit, make that one only, then ask before committing anything else. The same goes for squashes and rebases: rewrite only what was named. Related: [[konsist-cleanup-series]].
 ```
@@ -126,17 +136,111 @@ metadata:
 ```markdown
 ---
 name: develop-recreated-after-release
-description: "After a release is merged into master, the user deletes develop on origin and creates it again locally from master; that's intended, not a problem to report"
+description: "After a release is merged into master, develop is brought back to its merge commit (the user did it by hand for 4.1.0; since 4.2.0 Claude does it in Phase 2); that's intended, not a problem to report"
 metadata:
   type: project
 ---
 
 - 2026-11-27, after 4.1.0 was merged: the user deleted `develop` on origin and checked it out again from `master` locally ("I did it myself").
 - So right after a release, `origin/develop` may not exist and local `develop` starts at the merge commit. Don't flag it.
+- 2026-12-09: the user asked for this to be part of RELEASING Phase 2 (step 4: `git merge --ff-only master` on develop, push it) and for step 5: Claude asks whether to create a GitHub release (previous `v*` tag to this one) and, if yes, creates it with `gh release create`; Claude also does the develop part itself after the master push
 - `upload_release.sh` fetches `origin develop`, and RELEASING Phase 1 step 10 pushes it: the next release recreates it with that push.
 
 **Why:** the user's own branch routine; I flagged it as unexpected once.
 **How to apply:** continue work on local `develop`; push it only when asked or when a release step says so. Related: [[commit-only-what-is-asked]].
+```
+
+## eighth-plan.md
+
+```markdown
+---
+name: eighth-plan
+description: "Eighth plan approved 2026-12-09 - adaptive layout and back, project a point, move a point, area and perimeter, line of sight; progress by step"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 1e6ab9e4-581a-41ff-ae54-d96901ab7223
+  modified: 2026-12-10T12:05:20.953Z
+---
+
+Plan file: `.claude/plans/glimmering-floating-moon-of-1e6ab9e4-581a-41ff-ae54-d96901ab7223.md` (committed alone as f6676661, step 0 done).
+
+Decisions the user made:
+- Area and perimeter: a "Close shape" button with 3+ points; not saved as closed (no Room migration)
+- Line of sight: only exactly 2 points, fixed heights (observer 1.7 m, target 0 m), no new settings
+- Project a point: a button on the map, shown with at least one point
+- Move a point: long press a marker and drag (added while reviewing the plan)
+- Show info capped at 600 dp; map hint moves into the top bar; fold must not recreate MainActivity; back gesture with progress
+- Out of scope: side panel for saved distances; width caps on the chart, licence detail and Settings
+- The plan is written in English; the user wants chat replies in Spanish
+
+Progress:
+- Step 0 (commit the plan): done
+- Step 1 (Show info within 600 dp): committed bc26482d
+- Workflow: never commit before the user has reviewed the diff shown in the reply, see [[commit-only-what-is-asked]]; the pill commit (now 188b5caf, amended) was first committed without that review; the user then approved it
+- Step 2 (hint in the top bar): committed 5dd8addc; the user asked to keep the pill look, so 188b5caf put text and close button in one dark pill (MapHintPill, replaces MapHintBanner/MapHintTitle), centred in the bar with CenterAlignedTopAppBar (the search field stays at the start); autoSize 11-14 sp, line height 1.3 em, pill max 56 dp, max 3 lines; all 10 locales checked
+- Step 3 (fold without recreation): manifest configChanges + smallestScreenSize|screenLayout, committed c3f608c8 after the user's review; test with `wm size` only (not `wm density`, which relaunches anyway) and read `adb logcat -b events` for MainActivity performDestroy/performCreate: before 6 events, after 0
+- Step 4 (back gesture with progress): committed 119f9f66 after the user's review; NavigationBackHandler (navigationevent-compose 1.0.2, comes with activity-compose, no new dependency) in MainScreen (SeekableTransitionState for rail, scrim, FAB offset) and TransparentSearchBar (field fades and shrinks)
+- Step 5 (project a point: domain): DistanceCalculator.calculateDestination + public EARTH_RADIUS_IN_METRES, UnitConverter.toMetres, tests; committed 2132f999 after the user's review; verified with independent vector math
+- Step 6 (project a point: screen): committed c92217cd on 2026-12-10 after the user's "déjalo como está y continúa"; all 10 locales translated (pl "Wyznacz punkt"/Azymut, ro Azimut, fr Cap, de Richtung, el Διεύθυνση, pt Rumo, it Direzione, ca Rumb); lint clean; tests 62/219/53 green
+  - Design questions the user raised, answered and left as is: no own ViewModel for the dialog (needs MainViewModel's last point, location, mode), `canProjectPoint` stays a separate flow like `isUndoAvailable`; both go in the listeners cleanup in [[future-plan-ideas]]
+  - Deviation from the plan: the ViewModel converts with the injected UnitFormatter (toMetres, getLargeDistanceUnitLabel), so no new Koin dependency
+  - Dialog fields scroll; in landscape with the keyboard open the buttons are hidden, the keyboard's check key confirms
+  - The user approved the EN/ES strings on 2026-12-10 ("Strings are correct"); the diff is not approved yet: he asked two design questions first (own ViewModel for the dialog; canProjectPoint inside MainUiState)
+  - Then: add ca, de, el, fr, it, pl, pt, ro, then commit
+  - The navigation mode was back to three-button at this boot
+- Step 7 (move a point: repository and ViewModel): committed 2026-12-10 after the user's "Sí" (core/coordinates 66, app 235, Konsist 53, all green; emulator smoke test fine)
+  - `replaceAt` throws IllegalArgumentException for a bad index; the ViewModel ignores bad indices; `MapStateMapper.toPolylines` is public; `plotDistances` takes an optional cameraAnimation (None for moves)
+  - the index of `onMarkerDrag`/`onMarkerDragEnd` is the index in the stored points; step 8 must give MarkerData that index
+  - a drag while still placing points only redraws markers (no elevation trigger)
+- Step 8 (move a point: markers on the map): code, tests and emulator check done 2026-12-10 (core/coordinates 66, app 242, Konsist 53 green), committed 366c7b5a after the user's review
+  - MarkerData gained `index`, `isDraggable`, `icon` (PIN/DOT); DrawDistanceUiModel swapped `distanceMode` for `startsAtLocation` (fixes the loaded-path-then-moved case in current position mode, a gap left by step 7)
+  - MapContent: keyed by index, own MarkerState (not rememberUpdatedMarkerState, which fights the finger), `DragEffect` with snapshotFlow on isDragging/position, dot icon drawn with Canvas
+  - emulator: drag with `input motionevent DOWN`, sleep 1.6 s, MOVE steps, UP (long press then drag works); the info window of the last marker stays while another point is dragged
+  - MainScreen now has 25 `on...` parameters: argument for the listeners cleanup in [[future-plan-ideas]]
+- Step 9 (hint ADJUST_POINTS): code, tests and emulator check done 2026-12-10 (app tests, Konsist green); committed db3f7274 after the user's review, with strings for all 10 locales
+  - `MapHintProcessor.toHint()` became `toHints()` (candidates in order, first unseen wins): drawn distance gives OPEN_DETAILS then ADJUST_POINTS
+  - `MapHintEvent.PointMoved` is sent from `MainViewModel.onMarkerDragEnd` and retires ADJUST_POINTS even if OPEN_DETAILS was never seen
+  - EN "Long press a point and drag it to move it"; ES "Mantenga pulsado un punto y arrástrelo para moverlo"
+  - for a before/after screenshot of an old build: stash the step files, build, copy the APK to scratchpad, pop the stash
+- Step 10 (area and perimeter: domain): code and tests done 2026-12-10 (core/coordinates 78, core/units 83, Konsist 53 green), committed 62fed064 after the user's review (convertArea split into convertImperialArea/convertMetricArea at the user's request)
+  - `calculateArea` does NOT use the plan's lat/lon formula: the first version (Chamberlain-Duquette) was 0.6% off a great-circle triangle of 1 degree, so it became a fan of signed spherical-excess triangles (Van Oosterom and Strackee) from the first point: great-circle sides, works across the antimeridian and over a pole, below a hemisphere
+  - `calculatePerimeter` and `calculateArea` return 0 under 3 points; `UnitConverter.convertArea` (m2/ha/km2, ft2/ac/mi2) and `UnitFormatter.formatArea`
+  - expected values were worked out apart with vectors in Python; no UI change, so no screenshots
+- Step 11 (closed shape: state, map, button): committed 8f5ae589 on 2026-12-10 (728 -> 727 tests green after the move below)
+  - plan deviations the user approved: `replaceAt` keeps the shape closed; closing a loaded distance makes it manual; the repository `setClosed` does not validate, `DistanceCalculator.canEnclose` is the rule (ViewModel asks it), `MIN_POINTS_OF_A_SHAPE` and `EARTH_RADIUS_IN_METRES` are private again (step 13 must expose the radius again or own one)
+  - the user considered closing by repeating the first point at the end: decided to keep the flag (drag sync, markers, what is saved and shared)
+  - toClosedShape stays in MainViewModel; the mapper extraction is noted in [[future-plan-ideas]]
+- Step 12 (Show info: area and perimeter): committed 2cbe1ca3 on 2026-12-10 (show-info 38 tests, Konsist 53)
+  - the user found "Distance" next to "Perimeter" odd, so a closed shape shows area + perimeter INSTEAD of the distance, and the shared text follows (option B); saving still saves the open path
+  - presentation model is `sealed class MeasureUiModel` (`Distance`, `Shape`), `ShowInfoUiState.measure` is null until onStart; `ShareInfoMessageMapper` has `mapDistanceMessage` (renamed) and `mapShapeMessage`
+  - French in `show-info` now has the space before the colon (user's choice); the other modules' French is untouched
+- Step 13 (LineOfSightCalculator): committed on 2026-12-10 (elevation 88 tests, Konsist 53)
+  - `calculate(samples, totalDistanceInMetres, observerHeight, targetHeight): LineOfSight?` (null under 2 samples or no length); k=0.13, effective radius R/(1-k); obstacle = deepest interior sample; `sightLine` already lowered by the curvature
+  - owns its Earth radius constant (DistanceCalculator's stays private); flat ground at 10 km is Blocked with 1.7 m eyes (horizon about 5 km), expect that in step 15
+- Step 14 (ElevationViewModel + LineOfSightUiModel): committed on 2026-12-10 (elevation 92 tests, Konsist 53; app smoke test on the emulator, 0 FATAL)
+  - `LineOfSightUiModel` is a sealed class (`Clear(sightLine)`, `Blocked(obstacleDistance: String, obstacleIndex, sightLine)`); no clearance in the UI model; heights 1.7/0.0 are VM constants; ElevationViewModel now has 6 `get()`
+  - not seen on a device yet: the chart button did not show in the smoke run
+- Step 15 (chart: dashed sight line, status line, strings in 10 locales, previews): committed 740ad902 on 2026-12-11 (elevation 99 tests, app 265, Konsist 53)
+  - decisions after the user's objection that the line ignores buildings: texts say "terrain" ("Terrain doesn't block the view" / "Terrain blocks the view after %1$s"), and an eye switch in the top-left of the chart turns the line on and off, OFF by default, remembered in `ElevationViewModel` until the app closes (not a setting); chart is 124 dp whenever a path has a line of sight, shown or not
+  - the Elevation API key was over quota (OVER_QUERY_LIMIT) on 2026-12-10: the chart was checked with a temporary canned-data patch, reverted
+  - 15b committed ace34c71: `MapHint.LINE_OF_SIGHT` ("Tap the eye on the elevation chart to see if the terrain blocks the view"), shown FIRST while the chart is open with the eye (MainActivity tells MainViewModel via `onLineOfSightSwitchVisibilityChanged`), retired by `MapHintEvent.LineOfSightSwitched`; the user objected that the hint spoke of a chart that was not on screen, hence the visibility-driven design (chart is closed by default, only the chart button opens it)
+  - 15c committed 9556bbf1: dark halo on the sight line and obstacle dot, 3 dp line, red FF5252, dark pill behind the status text (red over red roofs was invisible)
+  - 15d committed 9d43664d (2026-12-11): the user wanted the exact place where the terrain blocks and the farthest distance seen, so `LineOfSight.Blocked` is now `blockedIndex: Double` (first crossing of the line under the terrain, interpolated between samples), `blockedDistance`, `reachIndex`, `reachDistance` (horizon algorithm, same effective Earth radius); the old "deepest obstacle" is gone
+    - chart: line in two tones (clear up to the crossing, blocked from there), red dot ON the line at the crossing, white dot ON the terrain at the reach, status in two lines in one dark pill, chart 100 dp + 24 dp per status line (124 clear, 148 blocked); new string `elevation_line_of_sight_reach` ("You can see up to %1$s" / "Se ve hasta %1$s")
+    - the reach is not the crest: a hill seen from eye height hides its top, so it ends where the view touches it (55 yd vs crest 122 yd in the test data)
+    - I did NOT add the 1 m margin I had suggested: it made flat ground at 10 km read as clear while the reach was 5 km (the bulge over the line is only 0.96 m)
+    - the user said "if you don't like it we will iterate": the visual design (two dots, two tones, 148 dp) may be redone
+  - FAQ committed 04c19a99 (2026-12-11): `faq_question/answer_line_of_sight` in 10 locales, last entry of `Faqs.kt`; terrain only (no buildings or trees), 100 samples, and over the sea the data is the depth of the sea floor, so between coasts the result is not reliable; the Spanish text uses "línea de visión" like the eye switch
+  - sea decision (2026-12-11): the user does NOT want the sea treated as 0 m for now ("voy a ver cómo evoluciona esta feature"); the user confirmed a route over the sea shows the sea-floor relief; the FAQ describes today's behaviour; if it changes later (negative elevations as 0 m in the calculator and the chart while the eye is on), the FAQ sentence must change in all 10 locales
+- Step 16 (docs + final check): committed bad6f7cc (CLAUDE.md, README.md) on 2026-12-11; all tests (759), Konsist and lint green; walkthrough on the emulator with canned elevation (drag, close shape, project) 0 FATAL; BRANCH_COVERAGE_REPORT.md not touched (coverage not re-measured)
+- Tip: in test-result greps never run `grep` over an empty `find` result (it reads stdin and hangs); add `< /dev/null`, and never `pkill -f` a pattern that appears in your own command
+- Emulator tip for back gestures: `cmd overlay enable com.android.internal.systemui.navbar.gestural`, then `input motionevent DOWN 2 1200`, `MOVE x 1200`, screencap, `UP`; with a focused text field the keyboard takes the first gesture (needs `settings put secure show_ime_with_hard_keyboard 1` to show it on the emulator). I restored threebutton and ime=0 at the end, but `cmd overlay list` showed both gestural and threebutton enabled: check at the next boot
+- Emulator tip: launch with `am start -n gc.david.dfm/.onboarding.presentation.OnboardActivity` (LauncherActivity is not exported); start the AVD with -no-snapshot; scratchpad has shots.sh for before/after hint captures
+- Emulator tip: the AVD boots from a quickboot snapshot that has the release-signed app, so launch with -no-snapshot, or uninstall gc.david.dfm before installing the debug build; the debug build also has a LeakCanary launcher, so start gc.david.dfm/.launcher.presentation.LauncherActivity
+
+**Why:** the user picked these from a feature brainstorm to make the app shine.
+**How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]] and [[show-diff-after-each-change]]; translations as in [[translate-latin-from-spanish]]; emulator rules in [[emulator-and-build-not-together]]. Retake the store screenshots at the next release.
 ```
 
 ## emulator-and-build-not-together.md
@@ -206,6 +310,49 @@ metadata:
 
 **Why:** a long, multi-session plan, and the user decides each commit ([[commit-only-what-is-asked]], [[one-plan-step-at-a-time]]).
 **How to apply:** read the plan file first and continue from the next open step.
+```
+
+## future-plan-ideas.md
+
+```markdown
+---
+name: future-plan-ideas
+description: "Changes the user asked to put into a future plan, not started yet"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 1e6ab9e4-581a-41ff-ae54-d96901ab7223
+  modified: 2026-12-10T19:27:23.364Z
+---
+
+Ideas the user wants in a future plan (not approved as steps yet):
+
+- DONE 2026-12-09 (commit "Show the chart button above Undo so that Undo keeps its place", local until pushed): the Undo and chart FABs were swapped; the column is now chart, Undo, my location from top to bottom
+  - measured on the API 36 emulator: Undo used to jump up 198 px when the elevation profile arrived; now it stays put
+  - the store pictures 1-distance, 3-points and 4-elevation show these FABs, so retake the phone and tablet sets in the release that ships it
+- Contact email: the privacy policy now says davidaguiargonzalez+distancefromme@gmail.com
+  - DONE by the user, commit 05a9a0c6 "Update privacy policy email" (2026-12-09), local until pushed
+  - the app and the listing link to `PRIVACY_POLICY.md` on `master`, so the new address is public only once develop is merged into master (next release)
+  - the About screen's contact link (`AboutActivity.kt:68`, mailto) also uses the new address: done by the user, commit 01d8e62b "Update email in about screen"; it ships with the next release (4.2.0 still has the old one)
+  - not in the repo, the user's to check: the contact email in Play Console
+- Geocoding sends no `language` parameter (found during the 4.2.0 work)
+- DONE in the [[ninth-plan]] (2026-12-12): too many `MainScreen` listeners (now `MainScreenActions` groups, 11 params) and the label formatting out of `MainViewModel` (`MapLabelsMapper`); the separate flows became `MapButtonsUiState`; Konsist limits the sizes now
+- In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10; the user only wants it kept as an idea
+  - flexible update (background download, then a "Restart" prompt calling `completeUpdate()`); immediate only for high `updatePriority`
+  - where: new `:features:app-update` like `:features:feedback` (which wraps `play-review`), or a thin wrapper in `:support:android` with state and UI in `:app`; undecided
+  - `MainActivity` needs an `ActivityResultLauncher`, an `InstallStateUpdatedListener` and a check in `onResume`; the prompt must not stack with `MapHintPill`
+  - new strings in all 10 locales; tests with `FakeAppUpdateManager` (`play-app-update-testing`)
+  - only works with a build installed from Play (internal testing track, lower version first); fail silently without Play Store
+- Line of sight over the sea: negative elevations are sea-floor depth, so a path between two coasts reads as clear when the Earth's curvature really hides it (e.g. 40 km: the line is about 26 m below the water surface but above the floor)
+  - idea: treat negative elevations as 0 m for the line of sight, in the calculator and in the chart while the eye is on; the user postponed it on 2026-12-11 to see how the feature evolves
+  - then change the sea sentence of the FAQ in 10 locales
+- Waiting for real data from Firebase Performance ([[tenth-plan]]), before optimising the start:
+  - move `MapsInitializer.initialize` off the main thread (about 230 ms on the emulator; its reference doesn't say which thread it must run on)
+  - a Baseline Profile
+  - an index on `POSITION.DISTANCE_ID`
+
+**Why:** the user raises ideas while a release is going out and wants them kept for the next plan.
+**How to apply:** when the user asks for a new plan, offer these as candidate steps; don't start one unasked. See [[next-release-notes]] for the screenshot side (take them on the API 36 AVD).
 ```
 
 ## jvm-or-android-module.md
@@ -670,21 +817,103 @@ Keep memory files scannable: group progress under headings and use unordered lis
 ```markdown
 ---
 name: next-release-notes
-description: "What the next release (version code 37) needs beyond RELEASING.md: the first one with Polish, Greek and Romanian, and a changed map screen"
+description: "Release 4.2.0 (version code 37, the first with Polish, Greek and Romanian): what was done, the screenshot lesson (use the API 36 emulator), and what the next release needs (Play Console Data safety for Firebase Performance)"
 metadata:
   node_type: memory
   type: project
-  originSessionId: 4cf5a43c-91cc-43c4-846a-64ce6bb18461
-  modified: 2026-12-01T07:44:16.998Z
+  originSessionId: 751e8db2-0c33-489b-b929-5aac6a1c933b
+  modified: 2026-12-11T09:23:30.292Z
 ---
 
-- The first release with pl/el/ro (wired in c3b59c7c on 2026-12-01, not released yet).
-- Screenshots (RELEASING step 9): retake all 10 languages on all 3 devices. The map screen changed (Undo and My location buttons), and pl/el/ro have no pictures at all: leftovers step 25 was deferred to this release (user, 2026-12-01).
-- Release notes (RELEASING step 6): 14 locales; pl-PL, el-GR and ro start with 37.txt (`FIRST_NOTES_VERSION_CODE` in `StoreListingKonsistTest`).
-- Listing: the new pl-PL, el-GR and ro listings and the shorter "Available in 10 languages…" line are only in the repo. The user uploads them (`upload_store_listing.sh`); without pl/el/ro screenshots, only with `--skip-images`. `--validate-only` was never run for them.
-- `whats_new_message` exists in pl/el/ro too: rewrite it in all 10 languages.
+Release 4.2.0 (code 37), 2026-12-08 and 2026-12-09:
 
-Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]].
+- Phase 1 and phase 2 of RELEASING.md are done
+  - commits: f1bd6cf3 "Write the release notes of 4.2.0", 142dd098 "Version 37 (4.2.0) final"
+  - tag `v4.2.0` on 142dd098, merged into master (a23b58d8, `--no-ff`), pushed
+  - `develop` fast-forwarded to master and pushed; RELEASING Phase 2 now has steps 4 (develop to master) and 5 (ask, then create the GitHub release), commit 0c489522
+  - GitHub release "Version 4.2" written by hand (What's new / Fixes / Changes / Under the hood / Full changelog link), like 4.1.0
+  - `upload_release.sh --validate-only` passed (only the Ruby 3.2 and JKS keystore warnings); the user uploaded the bundle to open testing
+  - `upload_store_listing.sh --track beta --validate-only` passed (10 listings, 210 screenshots)
+- Published: the user said on 2026-12-11 that 4.2.0 is live on Google Play, so nothing is left pending for this release
+- The master merge is done in a temporary worktree, because the uncommitted MEMORY.md stops `git checkout master`
+
+Screenshot lesson (the 4.2.0 blocker):
+- Take store screenshots on `Pixel_4a_API_36`, not `Pixel_4a_API_37`
+  - API 37's Gboard 17.2 follows the app's per-app language ("PT • EN") and changes or drops injected keys in Portuguese ("Auditório", "Auditorio Alfredo Kr"), with or without the app's LocaleConfig
+  - API 36's Gboard 15.1 types the canned names as they are, in pt, de and pl
+  - tried and failed on API 37: disabling Gboard (the voice keyboard reports an IME shown, so the script's BACK closes the search), `hw.keyboard = yes`, clearing Gboard's data, hiding the keyboard first, and `KeyboardOptions(autoCorrectEnabled = false)`
+- 4.1.0's screenshots worked because they were taken on API 36, before the API 37 AVD existed (2026-11-29)
+- A full run is 30 sets (10 languages × phone, tablet-7, tablet-10), about 3 hours in the background
+
+Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]], [[check-long-device-runs]], [[develop-recreated-after-release]], [[future-plan-ideas]].
+
+- Store screenshots to retake at the next release (eighth plan, checked 2026-12-11): top bar with the hint pill, the FAB column (chart, close shape, project, undo, location), middle-point dots, the shape with area, the chart (124 dp with the eye when a path has two points)
+  - `scripts/store_screenshots.py` finds controls by text and `close_hint()` closes only ONE hint: a drawn distance now has up to two more hints after OPEN_DETAILS (ADJUST_POINTS, and LINE_OF_SIGHT while the chart shows the eye), so check the pictures for a leftover pill; not run, needs the fastlane setup
+  - the Elevation API key was over quota on 2026-12-10, check before taking the elevation picture
+
+## Next release: the first with Firebase Performance ([[tenth-plan]])
+
+Remind the user of these at the next release; Play Console is theirs.
+
+- Play Console > the app > App content > Data safety > Start (or manage), then check these data types
+  - Location > Approximate location (Google derives the country from the IP)
+  - App info and performance > Diagnostics (and Crash logs, already there with Crashlytics)
+  - Device or other IDs (Firebase installation ID)
+  - for each: collected, not shared (Firebase is a service provider), not ephemeral, required, purpose Analytics; keep the other purposes already marked
+  - encrypted in transit: yes
+- Preview, Submit, and check Publishing overview that the change went to review
+- App content > Privacy policy: the URL stays `PRIVACY_POLICY.md` on `master`; the new text is public once `develop` is merged there
+- No change: advertising ID declaration and permissions (no `AD_ID`, no new permission)
+- After the release: Firebase console > Performance, check `map_load`, app start and the two Google requests; data under 4.2.0 is from the 2026-12-12 emulator test
+
+```
+
+## ninth-plan.md
+
+```markdown
+---
+name: ninth-plan
+description: "Ninth plan approved 2026-12-11, completed 2026-12-12 - split MainViewModel and MainScreen (collaborators, one buttons state, grouped screen actions); progress by step"
+metadata:
+  type: project
+---
+
+Ninth plan: split `MainViewModel` (754 lines, 16 constructor params) and `MainScreen` (468 lines, 44 params). Behaviour-preserving refactor.
+
+- Plan file: `.claude/plans/glimmering-floating-moon-of-1e6ab9e4-581a-41ff-ae54-d96901ab7223.md` (same file name as the [[eighth-plan]], whose text is only in git history at f6676661)
+- Plan committed 16678b7e "Add the ninth plan" (2026-12-11); step 0 done
+- Step 1 committed 7bafe5dd (2026-12-11)
+- Step 2 committed (2026-12-11): `MapButtonsUiState` and `buttons` flow, `showMyLocation` derived
+- Step 3 committed (2026-12-11): `LocationTracker`, `MainViewModel` at 715 lines and 16 params
+- Step 4a committed (2026-12-11): `PathEditor` with taps, long press, search, undo, reset, drag and close shape (re-split: 4b is now only project a point); `MainViewModel` at 477 lines and 16 params; 160 tests
+- Step 4b committed (2026-12-11): project a point moved into `PathEditor` (dialog state in `PathState`); `MainViewModel` at 461 lines and 13 params; 164 tests
+- Step 5 committed (2026-12-12): `StoredDistancesLoader` (stateless `single`, name avoids the `StoredDistances` model); `MainViewModel` at 439 lines and 10 params (line target of 300 not reached, estimate was wrong); 172 tests
+- Step 6 committed (2026-12-12): `MainScreenActions` (map, buttons, top, rail, dialogs) plus `MapChartUiState` and `MainDialogsUiState`; `MainScreen` at 434 lines and 11 params (was 44), `MainActivity` at 343; `MapContent` keeps its own lambdas (step 7 decision); `MainScreen` has no previews
+- Step 7 committed (2026-12-12): `MapFabColumn` and `MainDialogs` in `components/`; `MapActions`, `ButtonActions`, `DialogActions` moved to `components/` (user's idea: actions belong to the component that defines them, no `components` -> `screen` import); `TopActions` and `RailActions` stay in `screen/`; `MapContent` at 5 params, `MainScreen` at 321 lines
+- Step 8 committed 1d34109e (2026-12-12): `MainRailState` + `rememberMainRailState()` (effects live with the state, a small deviation from the plan), `MainRailHost` (extension of `BoxScope`), `RailActions` moved to `components/`; `MainScreen` at 161 lines and 11 params; checked on the API 36 emulator (button, scrim, back gesture with progress and cancel, rotation, tablet display); step 9 pending
+- Step 9 committed 8b2c45b6 (2026-12-12): Konsist limits (view models 12 constructor params, composables 15), `CLAUDE.md` section "The map screen's pieces", full pass with `--rerun-tasks` (815 tests, 0 failures); plan complete
+  - open idea: a distance mode and side rail collaborator would cut about 60 more lines (`MainViewModel` at 439 lines); decided in step 9 not to extract it (the plan was about params and mixed responsibilities, already solved); no line-count guard
+- Decisions by the user:
+  - ViewModel: collaborators inside one `MainViewModel`, not several ViewModels
+  - Screen: split into composables per area and group the lambdas into a stable `MainScreenActions`
+  - Not MVI: it wouldn't fix mixed responsibilities and would rewrite the 133 tests that are the safety net; step 6 gives the same effect (few parameters, stable)
+  - Mappers don't depend on repositories: `MapLabelsMapper` takes the measures and the `UnitSystem` as parameters, the caller reads the setting on every call
+  - `toMetres` is a conversion, not a label: it stays in `MainViewModel` (17 constructor params until step 4b moves it to `PathEditor`)
+  - Out of scope: the `on...Handled` one-shot flags, splitting `MainActivity.setContent`, `AppNavigationRail`, `MapContent`, `TransparentSearchBar`
+- Steps:
+  - 1 `MapLabelsMapper` (labels out of the ViewModel)
+  - 2 one `MapButtonsUiState` for undo, close shape, project and my location
+  - 3 `LocationTracker`
+  - 4a / 4b `PathEditor` (taps, undo, reset, drag, close / project a point)
+  - 5 `MainViewModel` clean-up, maybe a `StoredDistances` collaborator
+  - 6 `MainScreenActions` and grouped state
+  - 7 `MapFabColumn` and `MainDialogs`
+  - 8 `MainRailState` and `MainRailHost`
+  - 9 Konsist guards (view model at most 12 constructor params, composables at most 15), docs, memory
+- Targets: `MainViewModel` about 300 lines and at most 12 params, `MainScreen` about 150 lines and at most 12 params
+
+**Why:** the user calls both files a code smell, and they grew with the eighth plan.
+**How to apply:** start with step 1 when asked; follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]] and [[commit-only-what-is-asked]]. Closes the two items about too many listeners and label formatting in [[future-plan-ideas]].
 ```
 
 ## no-tests-for-logging.md
@@ -776,6 +1005,23 @@ For every change I report, include steps to reproduce what it fixes: how to trig
 **Why:** the user asked for this on 2026-11-20 while reviewing step 1 of the skill-audit plan (the Show info crash after process death), so they can confirm each fix themselves before committing it.
 
 **How to apply:** add a "How to reproduce" section to the summary of each plan step or fix, split per fix when a step has several. Related: [[konsist-cleanup-series]], [[commit-only-what-is-asked]].
+```
+
+## run-release-after-dependency-changes.md
+
+```markdown
+---
+name: run-release-after-dependency-changes
+description: After adding or upgrading a dependency, run the minified release on a device; R8 crashes pass the build, tests and lint
+metadata:
+  type: project
+---
+
+Run the `release` build on the emulator after adding or upgrading a dependency, and let it run for a few seconds.
+
+**Why:** on 2026-12-12 `firebase-perf` passed the three builds, tests, lint and a check of the R8 mapping, but the release crashed a few seconds after launch (`UnsatisfiedLinkError`, a transitive DataStore upgrade). Only running it showed it. The app loads none of AGP's default R8 rules, only `app/proguard/*.pro`.
+
+**How to apply:** ask first, because a release run reports to the production Firebase project. Use `-read-only` on the emulator so nothing installed there changes. Related: [[tenth-plan]], [[emulator-and-build-not-together]].
 ```
 
 ## sealed-interface-or-class.md
@@ -892,7 +1138,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: 854b1eab-3ca9-4ecc-a9f0-2ed76cc44064
-  modified: 2026-11-22T21:59:18.308Z
+  modified: 2026-12-10T10:48:34.822Z
 ---
 
 At the end of each change, show its diff in the reply itself, not only in a tool call.
@@ -904,6 +1150,11 @@ At the end of each change, show its diff in the reply itself, not only in a tool
 **Why:** on 2026-11-22, after move 1 of the organisation moves plan, the user asked "Can you show the diff at the end of each change?". Bash output doesn't reliably reach them, and they review from another device.
 
 **Reminded again on 2026-12-08** (seventh plan, step 14): I wrote "the diff is in the output above" instead of pasting it, and the user said "Remember to show me the diff within your message once the code is complete". A pointer to tool output never counts.
+
+**Reminded a third time on 2026-12-10** (eighth plan, step 6): I sent the screenshots and a summary and asked for approval, with the diff only in a Bash result; the user asked "Muéstrame el diff. Apúntalo en tu memoria ya que veo que te estás olvidando continuamente". The approval question must never come before the diff text in the reply.
+- Checklist before asking "¿Apruebas…?": the reply already contains a ```diff block with every changed file (new files too, without the license header; tests included)
+- If the diff is long, still paste it; the user can skim, but can't open tool output
+- Say in the reply what the diff leaves out (the repo-root `MEMORY.md`, deleted files)
 
 **How to apply:** the diff goes after the summary and the reproduction steps, before asking whether to commit. Related: [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]], [[konsist-cleanup-series]].
 ```
@@ -964,6 +1215,56 @@ metadata:
     - seen: screenshots 3-4 s after Undo on a loaded distance still show the old path while the accessibility tree already doesn't (both builds); looks like the known "map's late redraw", not verified
 
 **How to apply:** same working rules as [[leftovers-plan]] ([[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[commit-only-what-is-asked]], [[visual-evidence-for-changes]], [[show-diff-after-each-change]]).
+```
+
+## tenth-plan.md
+
+```markdown
+---
+name: tenth-plan
+description: "Tenth plan approved 2026-12-12 - Firebase Performance Monitoring (SDK without the plugin, off in debug and screenshots, map load trace, privacy policy); progress by step"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: c580f17b-7d36-418f-8530-ed984791c0d0
+  modified: 2026-12-12T14:59:29.534Z
+---
+
+Tenth plan: add Firebase Performance Monitoring to measure load times on real devices before optimising.
+
+- Plan file: `.claude/plans/iterative-tumbling-book-of-c580f17b-7d36-418f-8530-ed984791c0d0.md`
+- Approved 2026-12-12; plan committed ae52464d "Add the tenth plan"; steps 0-5 committed: plan complete
+- Why: emulator cold start 2.6-3.1 s (debug); `MapInitializer` about 230 ms on the main thread, `startKoin` about 35 ms, the rest is activities, composition and map
+- Steps:
+  - 0 commit the plan alone
+  - 1 new `:support:performance` with `firebase-perf` 23.0.2 and an `HttpMetric` interceptor for `:core:geocoding`, no Gradle plugin
+  - 2 off in debug and screenshots (manifest `firebase_performance_collection_deactivated`), Konsist guard on both manifests
+  - 3 `PerformanceTracer` wrapper in `:support:performance` and a map load trace (`MainActivity` start to first `onMapLoaded`, through `MapActions.onMapLoaded`)
+  - 4 `PRIVACY_POLICY.md` (English only), committed alone after the user approves the text; Data safety form is the user's
+  - 5 `CLAUDE.md`, memory, final check
+- Step 1 committed on 2026-12-12
+  - plugin dropped: it skips `okhttp3/` classes, so `executeAsync` was not measured; user chose an interceptor in `:support:performance` (plan file updated)
+  - builds, tests, Konsist and lint pass; app not run, so real reporting is checked in step 2
+  - `GeocodingModule` calls `PerformanceInterceptor()` directly (user's suggestion); `performanceModule` comes back in step 3 for the tracer
+  - all three variants, tests and lint in one Gradle run go out of Java heap: run debug, release+screenshots and tests apart
+- Step 2 committed on 2026-12-12
+  - manifests deactivate collection; `PerformanceKonsistTest` guards them
+  - SDK logcat needs meta-data `firebase_performance_logcat_enabled` (`setprop` is not enough): added to the debug manifest only for the check
+  - emulator: traces dropped, "HttpMetric feature is disabled" for geocode and elevation URLs, without query
+- Step 3 committed on 2026-12-12
+  - `PerformanceTracer`, `performanceModule`, `MapActions.onMapLoaded`, trace `map_load`; checked with collection off (start and stop log lines): 2.5 s and 2.1 s on the emulator, debug
+  - `MainActivity` handles rotation itself (`configChanges`); theme or language changes and process death recreate it and aren't timed
+- Step 4 committed on 2026-12-12: privacy policy (effective date 2026-12-12, live once merged into master); Data safety form is the user's
+- Step 5 committed on 2026-12-12
+  - the user authorised running a release on the emulator (`-read-only`, logcat meta-data only for that build)
+  - it crashed: `firebase-perf` 23.0.2 raises `firebase-sessions` 2.1.2 to 4.0.0, whose DataStore has native methods that R8 renamed; fixed by `app/proguard/proguard-native.pro`
+  - then no crash, data sent (HTTP 200): `_as` 346 ms, `map_load` 1951 ms, geocode 222 ms, elevation 171 ms
+  - those emulator events, and maybe the crashes, show in the production Firebase console under version 4.2.0; they aren't from users
+  - Play Console steps for the next release are in [[next-release-notes]]
+- Out of scope until real data: `MapsInitializer` off the main thread, Baseline Profile, index on `POSITION.DISTANCE_ID`
+
+**Why:** the user wants real-device numbers before optimising the start.
+**How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; comes after the [[ninth-plan]]. See [[run-release-after-dependency-changes]].
 ```
 
 ## translate-latin-from-spanish.md

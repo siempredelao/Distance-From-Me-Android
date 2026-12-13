@@ -27,6 +27,8 @@ import kotlinx.collections.immutable.persistentListOf
 data class MapUiState(
     val markers: ImmutableList<MarkerData> = persistentListOf(),
     val polylines: ImmutableList<PolylineData> = persistentListOf(),
+    /** The shape that the points enclose, while it is closed. */
+    val polygon: PolygonData? = null,
     val cameraUpdate: CameraUpdate? = null,
     val clearMap: Boolean = false
 )
@@ -36,8 +38,16 @@ data class MapUiState(
  */
 data class MarkerData(
     val position: CoordinatesUiModel,
-    val infoWindow: InfoWindow = InfoWindow.None
+    /** The index of the point that this marker stands for, among the points of the path. */
+    val index: Int,
+    val infoWindow: InfoWindow = InfoWindow.None,
+    /** Whether the user can move the point by dragging this marker. */
+    val isDraggable: Boolean = true,
+    val icon: Icon = Icon.PIN
 ) {
+
+    /** The pin marks a point that starts or ends the path, the dot one in between. */
+    enum class Icon { PIN, DOT }
     
     /**
      * Info window state for a marker.
@@ -69,6 +79,15 @@ data class PolylineData(
         YELLOW   // For database distances
     }
 }
+
+/**
+ * Data for rendering the shape that a closed path encloses. Its outline includes the leg back to the first point.
+ */
+data class PolygonData(
+    val points: ImmutableList<CoordinatesUiModel>,
+    val color: PolylineData.LineColor,
+    val strokeWidth: Float
+)
 
 /**
  * Camera update instructions.

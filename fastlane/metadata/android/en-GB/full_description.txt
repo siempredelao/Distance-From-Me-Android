@@ -5,6 +5,10 @@ Features:
 - Add as many points as you need to measure a route made of straight lines
 - Search for a place by its name or address
 - See the elevation profile of the distance
+- Move any point you added by dragging it, or undo the last one
+- Add a point from a distance and a bearing
+- Close a shape to see its area and perimeter
+- Check whether the terrain blocks the view between two points
 - See the addresses and coordinates of its first and last points
 - Save your distances with a name, and load them again later
 - Share a distance with your friends

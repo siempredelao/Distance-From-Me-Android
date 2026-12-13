@@ -27,4 +27,6 @@ data class MapSituation(
     val hasLocation: Boolean,
     val hasPoints: Boolean,
     val isDistanceDrawn: Boolean,
+    /** The elevation chart is on the screen with the switch for its line of sight. */
+    val isLineOfSightSwitchVisible: Boolean = false,
 )

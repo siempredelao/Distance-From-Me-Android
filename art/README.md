@@ -9,12 +9,13 @@ Saved as `art/play-store/<language>/<device>/<n>-<screen>.png`, numbered in the 
 | | Screen | Shows |
 |---|---|---|
 | 1 | `distance` | The distance from Las Palmas de Gran Canaria to Puerto del Rosario, as in the app icon |
-| 2 | `start` | The map before measuring, with its hint |
-| 3 | `points` | A distance with several points |
-| 4 | `elevation` | The elevation profile to Santa María de Guía, because the sea has no interesting one |
+| 2 | `area` | A shape over the centre of Santa María de Guía, with its area and perimeter |
+| 3 | `elevation` | The elevation profile to Santa María de Guía, because the sea has no interesting one, with the line of sight |
+| 4 | `points` | A distance with several points |
 | 5 | `details` | The addresses and coordinates of both ends |
 | 6 | `saved-distances` | The dialog with three saved distances |
 | 7 | `loaded-distance` | A saved distance, in yellow with its name: Auditorio Alfredo Kraus to La Puntilla |
+| 8 | `start` | The map before measuring, with its hint |
 
 | Folder | Size | Density | Window |
 |---|---|---|---|

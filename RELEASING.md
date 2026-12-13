@@ -33,5 +33,7 @@ On `develop`:
 
 ## Phase 2: once it is uploaded to the Play Store
 1. Create the lightweight tag `v<name>` on the `Version <code> (<name>) final` commit.
-2. Merge that tag, not the tip of `develop`, into `master`, so that `master` matches what was shipped: `git merge --no-ff v<name> -m "Merge branch 'develop' into master"`.
+2. Merge that tag, not the tip of `develop`, into `master`, so that `master` matches what was shipped: `git merge --no-ff v<name> -m "Merge branch 'develop' into master"`. Do it in a temporary worktree of `master`, because an uncommitted `MEMORY.md` stops the checkout of `master` in the working copy.
 3. Push `master` and the tag to origin: `git push origin master v<name>`.
+4. Bring `develop` up to the merge commit, so that it starts again from `master`: `git merge --ff-only master` on `develop`, then `git push origin develop`. It is always a fast-forward, because the merge has the tag, which is on `develop`, as its parent: nothing is deleted or force-pushed.
+5. Ask the user whether to create the GitHub release of `v<name>`, naming the previous `v*` tag it starts from. If the user agrees, create it yourself, titled `Version <major.minor>` (as `Version 4.1` for 4.1.0) and described like the previous ones (see `gh release view v<previous>`): the sections `## What's new`, `## Fixes`, `## Changes` and `## Under the hood`, written from the commits since the previous tag and not as long as the commit list, then a last line `**Full changelog**: <compare link from the previous tag>`. Write the text to a file, send it with `gh release create v<name> --verify-tag --title "Version <major.minor>" --notes-file <file>`, and report the link. The generated notes are no use here: they list pull requests, and the work lands as commits.

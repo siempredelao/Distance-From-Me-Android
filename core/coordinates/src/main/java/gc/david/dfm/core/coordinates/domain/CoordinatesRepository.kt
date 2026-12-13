@@ -23,9 +23,24 @@ interface CoordinatesRepository {
 
     fun observeDistance(): StateFlow<List<Coordinates>>
 
+    /**
+     * Whether the points are a closed shape, with a last leg back to the first point. Any change of the points
+     * opens it again, except moving one of them with [replaceAt]: the shape is the same, with a corner elsewhere.
+     */
+    fun observeClosed(): StateFlow<Boolean>
+
+    /**
+     * Closes the shape, or opens it. It doesn't check that the points can make a shape: ask
+     * [DistanceCalculator.canEnclose] first.
+     */
+    fun setClosed(closed: Boolean)
+
     fun append(coordinates: Coordinates)
 
     fun removeLast()
+
+    /** Moves the point at [index] to [coordinates]. [index] must be one of the stored points. */
+    fun replaceAt(index: Int, coordinates: Coordinates)
 
     fun replaceAll(coordinates: List<Coordinates>)
 

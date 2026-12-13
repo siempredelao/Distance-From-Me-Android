@@ -36,4 +36,6 @@
     <string name="faq_answer_reset_map">Wybierz dowolny tryb pozycji w menu bocznym.</string>
     <string name="faq_question_gps_accuracy">Dlaczego moja pozycja GPS jest niedokładna?</string>
     <string name="faq_answer_gps_accuracy">Może to wynikać z czujnika GPS Twojego urządzenia.</string>
+    <string name="faq_question_line_of_sight">Jak wiarygodna jest linia widoczności na wykresie wysokości?</string>
+    <string name="faq_answer_line_of_sight">Zna tylko teren. Dane o wysokości nie zawierają budynków, drzew ani innych budowli, więc w mieście lub w lesie może pokazać, że widok jest niezasłonięty, chociaż nie jest. Linia widoczności sprawdza 100 punktów na trasie, więc wąskie wzgórze między dwoma z nich może zostać pominięte. Nad morzem dane o wysokości podają głębokość dna, a nie powierzchnię wody, więc między brzegami wynik nie jest wiarygodny. Traktuj ją jako orientacyjną wskazówkę dla wzgórz, dolin i krzywizny Ziemi.</string>
 </resources>

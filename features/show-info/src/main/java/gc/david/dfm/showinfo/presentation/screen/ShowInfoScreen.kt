@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -61,9 +62,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import gc.david.dfm.designsystem.ContentMaxWidth
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
 import gc.david.dfm.showinfo.R
+import gc.david.dfm.showinfo.presentation.model.MeasureUiModel
 import gc.david.dfm.showinfo.presentation.model.ShowInfoUiState
 
 private val BackgroundGradient = Brush.verticalGradient(
@@ -170,49 +173,71 @@ internal fun ShowInfoScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        Column(
+        // The gradient fills the window, while the text stays in a column of readable width, centred
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(BackgroundGradient)
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(Spacing.m),
-            verticalArrangement = Arrangement.Center,
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            Text(
-                text = stringResource(R.string.info_current_position_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(Spacing.xxs))
-            Text(
-                text = uiState.originAddress,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            Column(
+                modifier = Modifier
+                    .widthIn(max = ContentMaxWidth)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(Spacing.m),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.info_current_position_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(Spacing.xxs))
+                Text(
+                    text = uiState.originAddress,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
 
-            Spacer(Modifier.height(30.dp))
+                Spacer(Modifier.height(30.dp))
 
-            Text(
-                text = stringResource(R.string.info_destination_position_title),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(Spacing.xxs))
-            Text(
-                text = uiState.destinationAddress,
-                style = MaterialTheme.typography.bodyLarge,
-            )
+                Text(
+                    text = stringResource(R.string.info_destination_position_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(Spacing.xxs))
+                Text(
+                    text = uiState.destinationAddress,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
 
-            Spacer(Modifier.height(Spacing.l))
+                Spacer(Modifier.height(Spacing.l))
 
-            Text(
-                text = uiState.distanceMessage,
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.End,
-                modifier = Modifier.fillMaxWidth(),
-            )
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                    when (val measure = uiState.measure) {
+                        is MeasureUiModel.Distance -> Measure(measure.message)
+                        is MeasureUiModel.Shape -> {
+                            Measure(measure.areaMessage)
+                            Measure(measure.perimeterMessage)
+                        }
+                        null -> Unit
+                    }
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun Measure(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.End,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @PreviewLightDark
@@ -223,7 +248,30 @@ private fun ShowInfoScreenPreview() {
             uiState = ShowInfoUiState(
                 originAddress = "123 Main Street, New York, NY 10001",
                 destinationAddress = "456 Park Avenue, New York, NY 10022",
-                distanceMessage = "3.2 km",
+                measure = MeasureUiModel.Distance("Distance: 3.2 km"),
+                isLoading = false,
+            ),
+            saveUserMessage = null,
+            onBackPress = {},
+            onShare = {},
+            onRefresh = {},
+            onSave = {},
+            onUserMessageShown = {},
+            onShareDialogShown = {},
+            onSaveUserMessageShown = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ShowInfoScreenShapePreview() {
+    DfmTheme {
+        ShowInfoScreen(
+            uiState = ShowInfoUiState(
+                originAddress = "123 Main Street, New York, NY 10001",
+                destinationAddress = "456 Park Avenue, New York, NY 10022",
+                measure = MeasureUiModel.Shape(areaMessage = "Area: 1.5 km²", perimeterMessage = "Perimeter: 5.1 km"),
                 isLoading = false,
             ),
             saveUserMessage = null,
@@ -246,7 +294,6 @@ private fun ShowInfoScreenLoadingPreview() {
             uiState = ShowInfoUiState(
                 originAddress = "",
                 destinationAddress = "",
-                distanceMessage = "",
                 isLoading = true,
             ),
             saveUserMessage = null,

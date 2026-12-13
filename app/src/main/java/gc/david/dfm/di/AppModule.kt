@@ -34,8 +34,12 @@ import gc.david.dfm.location.domain.LocationRepository
 import gc.david.dfm.location.domain.PermissionChecker
 import gc.david.dfm.main.domain.GetStoredDistancesUseCase
 import gc.david.dfm.main.presentation.MainViewModel
+import gc.david.dfm.main.presentation.distances.StoredDistancesLoader
+import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
+import gc.david.dfm.main.presentation.mapper.MapLabelsMapper
 import gc.david.dfm.main.presentation.mapper.MapStateMapper
+import gc.david.dfm.main.presentation.path.PathEditor
 import gc.david.dfm.onboarding.data.BaseHintRepository
 import gc.david.dfm.onboarding.data.HintDiskDataSource
 import gc.david.dfm.onboarding.domain.HintRepository
@@ -57,11 +61,17 @@ val appModule = module {
     // One per Activity: the navigator holds the Activity it launches from
     factory<Navigator> { (activity: Activity) -> AppNavigator(activity) }
     single { MapStateMapper(get()) }
+    single { MapLabelsMapper(get(), get()) }
     single { LoadDistancesMapper(get()) }
     single { HintDiskDataSource(get()) }
     single<HintRepository> { BaseHintRepository(get()) }
     // One per map screen, so anything it comes to remember starts again with the screen
     factory { MapHintProcessor(get()) }
+    // One per map screen, like the hint processor: it remembers the location and whether the screen has started
+    factory { LocationTracker(get(), get()) }
+    // One per map screen too: the path it edits is the screen's
+    factory { PathEditor(get(), get(), get(), get(), get(), get(), get()) }
     single { GetStoredDistancesUseCase(get()) }
-    viewModel { MainViewModel(get(),get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { StoredDistancesLoader(get(), get(), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }

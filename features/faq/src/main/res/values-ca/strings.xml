@@ -36,4 +36,6 @@
     <string name="faq_answer_reset_map">Seleccioneu qualsevol mode de posició a la barra lateral.</string>
     <string name="faq_question_gps_accuracy">Per què la meva posició GPS no és precisa?</string>
     <string name="faq_answer_gps_accuracy">Aquest problema pot estar relacionat amb el sensor GPS del vostre dispositiu.</string>
+    <string name="faq_question_line_of_sight">Quina fiabilitat té la línia de visió del gràfic d\'elevació?</string>
+    <string name="faq_answer_line_of_sight">Només coneix el terreny. Les dades d\'elevació no inclouen edificis, arbres ni altres construccions, així que en una ciutat o en un bosc pot dir que la vista està lliure sense estar-ho. La línia de visió mira 100 punts del trajecte, de manera que un turó estret entre dos d\'ells pot passar desapercebut. Sobre el mar les dades d\'elevació donen la profunditat del fons, no la superfície de l\'aigua, així que entre costes el resultat no és fiable. Utilitzeu-la com a orientació en turons, valls i la curvatura de la Terra.</string>
 </resources>

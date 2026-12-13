@@ -6,6 +6,8 @@
     <string name="info_destination_position_title">Destinació aproximada:</string>
     <string name="error_no_address_found_message">No s\'ha trobat adreça</string>
     <string name="info_distance_title">Distància: %s</string>
+    <string name="info_area_title">Àrea: %s</string>
+    <string name="info_perimeter_title">Perímetre: %s</string>
     <string name="action_bar_item_refresh_title">Refrescar dades</string>
     <string name="action_bar_item_save_title">Desar</string>
     <string name="share_distance_from_message">Des de</string>

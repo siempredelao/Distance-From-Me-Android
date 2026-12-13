@@ -21,12 +21,14 @@ import com.lemonappdev.konsist.api.ext.list.properties
 import com.lemonappdev.konsist.api.ext.list.withAnnotationNamed
 import com.lemonappdev.konsist.api.ext.list.withPackage
 import com.lemonappdev.konsist.api.verify.assertFalse
+import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.jupiter.api.Test
 
 /**
  * Keeps composable parameters stable. A List, Set or Map may be mutable, so Compose treats whatever holds one as
  * unstable: use ImmutableList, ImmutableSet or ImmutableMap from kotlinx-collections-immutable instead. A var makes its
- * class unstable too, and Compose doesn't notice when that class is a subclass of a sealed one.
+ * class unstable too, and Compose doesn't notice when that class is a subclass of a sealed one. A composable with a
+ * long list of parameters is hard to call and to preview: group what belongs together.
  */
 class ComposeStabilityKonsistTest {
 
@@ -37,6 +39,14 @@ class ComposeStabilityKonsistTest {
             .withAnnotationNamed("Composable")
             .flatMap { it.parameters }
             .assertFalse { MUTABLE_COLLECTION.containsMatchIn(it.type.text) }
+    }
+
+    @Test
+    fun `composables have a limited number of parameters`() {
+        Konsist.scopeFromProduction()
+            .functions()
+            .withAnnotationNamed("Composable")
+            .assertTrue { it.parameters.size <= MAX_COMPOSABLE_PARAMETERS }
     }
 
     @Test
@@ -59,6 +69,9 @@ class ComposeStabilityKonsistTest {
     }
 
     private companion object {
+
+        // MainScreen had 44 parameters before its lambdas were grouped into actions; group them again before adding more
+        const val MAX_COMPOSABLE_PARAMETERS = 15
 
         // The word boundary keeps ImmutableList and PersistentList out
         val MUTABLE_COLLECTION = Regex("\\b(Mutable)?(Collection|List|Set|Map)<")

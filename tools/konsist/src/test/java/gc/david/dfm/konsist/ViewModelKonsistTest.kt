@@ -22,6 +22,10 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.jupiter.api.Test
 
+/**
+ * A view model with more constructor parameters than [MAX_CONSTRUCTOR_PARAMETERS] has too many collaborators: split
+ * what it does into classes of their own, as MainViewModel does with PathEditor and LocationTracker.
+ */
 class ViewModelKonsistTest {
 
     private val viewModels = Konsist.scopeFromProduction()
@@ -47,5 +51,17 @@ class ViewModelKonsistTest {
                 val declaredType = property.type?.bareSourceType ?: property.value.orEmpty()
                 declaredType.startsWith("Mutable")
             }
+    }
+
+    @Test
+    fun `view models have a limited number of constructor parameters`() {
+        viewModels.assertTrue {
+            (it.primaryConstructor?.parameters?.size ?: 0) <= MAX_CONSTRUCTOR_PARAMETERS
+        }
+    }
+
+    private companion object {
+
+        const val MAX_CONSTRUCTOR_PARAMETERS = 12
     }
 }

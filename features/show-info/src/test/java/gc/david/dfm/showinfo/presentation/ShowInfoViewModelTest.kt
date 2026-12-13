@@ -30,6 +30,7 @@ import gc.david.dfm.core.units.presentation.UnitFormatter
 import gc.david.dfm.showinfo.R
 import gc.david.dfm.showinfo.presentation.mapper.AddressFormatter
 import gc.david.dfm.showinfo.presentation.mapper.ShareInfoMessageMapper
+import gc.david.dfm.showinfo.presentation.model.MeasureUiModel
 import gc.david.dfm.showinfo.presentation.model.ShowInfoUiState
 import gc.david.dfm.support.android.domain.ConnectionManager
 import gc.david.dfm.support.android.presentation.ResourceProvider
@@ -45,6 +46,7 @@ import org.junit.jupiter.api.extension.RegisterExtension
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.verifyNoInteractions
@@ -68,6 +70,11 @@ internal class ShowInfoViewModelTest {
     private val settingsRepository = mock<SettingsRepository>()
     private val unitFormatter = mock<UnitFormatter>()
     private val distanceCalculator = mock<DistanceCalculator>()
+
+    init {
+        // A path is open unless a test closes it
+        whenever(coordinatesRepository.observeClosed()).thenReturn(MutableStateFlow(false))
+    }
 
     private val viewModel =
         ShowInfoViewModel(
@@ -121,7 +128,73 @@ internal class ShowInfoViewModelTest {
 
         viewModel.onStart()
 
-        assertEquals("Distance: 100 m", viewModel.uiState.value.distanceMessage)
+        assertEquals(MeasureUiModel.Distance("Distance: 100 m"), viewModel.uiState.value.measure)
+    }
+
+    @Test
+    fun `an open path shows its distance, not an area or perimeter`() = runTest {
+        setupSuccessfulStart(listOf(COORDS_1, COORDS_2))
+        whenever(connectionManager.isOnline()).thenReturn(false)
+        whenever(resourceProvider.get(R.string.toast_network_problems)).thenReturn("network problems")
+
+        viewModel.onStart()
+
+        assertEquals(MeasureUiModel.Distance("Distance: 100 m"), viewModel.uiState.value.measure)
+    }
+
+    @Test
+    fun `a closed shape shows its area and perimeter, even when offline`() = runTest {
+        val shape = listOf(COORDS_1, COORDS_2, COORDS_3)
+        setupSuccessfulStart(shape)
+        whenever(coordinatesRepository.observeClosed()).thenReturn(MutableStateFlow(true))
+        whenever(connectionManager.isOnline()).thenReturn(false)
+        whenever(resourceProvider.get(R.string.toast_network_problems)).thenReturn("network problems")
+        whenever(distanceCalculator.calculateArea(shape)).thenReturn(2_000_000.0)
+        whenever(distanceCalculator.calculatePerimeter(shape)).thenReturn(5_000.0)
+        whenever(unitFormatter.formatArea(2_000_000.0, UnitSystem.METRIC)).thenReturn("2 km²")
+        whenever(unitFormatter.formatDistance(5_000.0, UnitSystem.METRIC)).thenReturn("5 km")
+        whenever(resourceProvider.get(R.string.info_area_title, "2 km²")).thenReturn("Area: 2 km²")
+        whenever(resourceProvider.get(R.string.info_perimeter_title, "5 km")).thenReturn("Perimeter: 5 km")
+
+        viewModel.onStart()
+
+        // The perimeter takes the place of the distance, which only lacks the last leg
+        assertEquals(
+            MeasureUiModel.Shape(areaMessage = "Area: 2 km²", perimeterMessage = "Perimeter: 5 km"),
+            viewModel.uiState.value.measure
+        )
+    }
+
+    @Test
+    fun `onShare of a closed shape sends its area and perimeter`() = runTest {
+        val shape = listOf(COORDS_1, COORDS_2, COORDS_3)
+        setupSuccessfulStart(shape)
+        whenever(coordinatesRepository.observeClosed()).thenReturn(MutableStateFlow(true))
+        whenever(getAddressNameByCoordinatesUseCase(any()))
+            .thenReturn(GeocodingResult.Found(listOf(createAddress("Address"))))
+        whenever(distanceCalculator.calculateArea(shape)).thenReturn(2_000_000.0)
+        whenever(distanceCalculator.calculatePerimeter(shape)).thenReturn(5_000.0)
+        whenever(unitFormatter.formatArea(2_000_000.0, UnitSystem.METRIC)).thenReturn("2 km²")
+        whenever(unitFormatter.formatDistance(5_000.0, UnitSystem.METRIC)).thenReturn("5 km")
+        whenever(resourceProvider.get(R.string.info_area_title, "2 km²")).thenReturn("Area: 2 km²")
+        whenever(resourceProvider.get(R.string.info_perimeter_title, "5 km")).thenReturn("Perimeter: 5 km")
+        whenever(shareInfoMessageMapper.getSubject()).thenReturn("Subject")
+        whenever(
+            shareInfoMessageMapper.mapShapeMessage(
+                "Address\n\n(1.0,2.0)",
+                "Address\n\n(5.0,1.0)",
+                "Area: 2 km²",
+                "Perimeter: 5 km"
+            )
+        ).thenReturn("Shape message")
+        whenever(resourceProvider.get(R.string.action_bar_item_social_share_title)).thenReturn("Share")
+        viewModel.onStart()
+        testScheduler.advanceUntilIdle()
+
+        viewModel.onShare()
+
+        assertEquals("Shape message", viewModel.uiState.value.shareIntentData?.message)
+        verify(shareInfoMessageMapper, never()).mapDistanceMessage(any(), any(), any())
     }
 
     @Test
@@ -147,7 +220,7 @@ internal class ShowInfoViewModelTest {
         assertTrue(viewModel.uiState.value.isLoading)
         assertEquals("(1.0,2.0)", viewModel.uiState.value.originAddress)
         assertEquals("(3.0,4.0)", viewModel.uiState.value.destinationAddress)
-        assertEquals("Distance: 100 m", viewModel.uiState.value.distanceMessage)
+        assertEquals(MeasureUiModel.Distance("Distance: 100 m"), viewModel.uiState.value.measure)
 
         lookup.complete(GeocodingResult.Found(listOf(createAddress("Address"))))
 
@@ -180,7 +253,7 @@ internal class ShowInfoViewModelTest {
         whenever(getAddressNameByCoordinatesUseCase(any()))
             .thenReturn(GeocodingResult.Found(listOf(address)))
         whenever(shareInfoMessageMapper.getSubject()).thenReturn("Subject")
-        whenever(shareInfoMessageMapper.mapMessage(any(), any(), any())).thenReturn("Message")
+        whenever(shareInfoMessageMapper.mapDistanceMessage(any(), any(), any())).thenReturn("Message")
         whenever(resourceProvider.get(R.string.action_bar_item_social_share_title)).thenReturn("Share")
         viewModel.onStart()
         testScheduler.advanceUntilIdle()
@@ -206,7 +279,7 @@ internal class ShowInfoViewModelTest {
         viewModel.onShare()
 
         verify(shareInfoMessageMapper)
-            .mapMessage("Address 1\n\n(1.0,2.0)", "Address 2\n\n(3.0,4.0)", "100 m")
+            .mapDistanceMessage("Address 1\n\n(1.0,2.0)", "Address 2\n\n(3.0,4.0)", "100 m")
     }
 
     @Test
@@ -223,7 +296,7 @@ internal class ShowInfoViewModelTest {
 
         viewModel.onShare()
 
-        verify(shareInfoMessageMapper).mapMessage("(1.0,2.0)", "(3.0,4.0)", "100 m")
+        verify(shareInfoMessageMapper).mapDistanceMessage("(1.0,2.0)", "(3.0,4.0)", "100 m")
         assertEquals("Too many requests\n\n(1.0,2.0)", viewModel.uiState.value.originAddress)
         assertEquals("Geocoding failed\n\n(3.0,4.0)", viewModel.uiState.value.destinationAddress)
     }
@@ -239,7 +312,7 @@ internal class ShowInfoViewModelTest {
 
         viewModel.onShare()
 
-        verify(shareInfoMessageMapper).mapMessage("(1.0,2.0)", "(3.0,4.0)", "100 m")
+        verify(shareInfoMessageMapper).mapDistanceMessage("(1.0,2.0)", "(3.0,4.0)", "100 m")
     }
 
     @Test
@@ -252,7 +325,7 @@ internal class ShowInfoViewModelTest {
 
         viewModel.onShare()
 
-        verify(shareInfoMessageMapper).mapMessage("(1.0,2.0)", "(3.0,4.0)", "100 m")
+        verify(shareInfoMessageMapper).mapDistanceMessage("(1.0,2.0)", "(3.0,4.0)", "100 m")
     }
 
     @Test
@@ -263,7 +336,7 @@ internal class ShowInfoViewModelTest {
         whenever(getAddressNameByCoordinatesUseCase(any()))
             .thenReturn(GeocodingResult.Found(listOf(address)))
         whenever(shareInfoMessageMapper.getSubject()).thenReturn("Subject")
-        whenever(shareInfoMessageMapper.mapMessage(any(), any(), any())).thenReturn("Message")
+        whenever(shareInfoMessageMapper.mapDistanceMessage(any(), any(), any())).thenReturn("Message")
         whenever(resourceProvider.get(R.string.action_bar_item_social_share_title)).thenReturn("Share")
         viewModel.onStart()
         testScheduler.advanceUntilIdle()
@@ -456,7 +529,7 @@ internal class ShowInfoViewModelTest {
 
     private fun setupShare() {
         whenever(shareInfoMessageMapper.getSubject()).thenReturn("Subject")
-        whenever(shareInfoMessageMapper.mapMessage(any(), any(), any())).thenReturn("Message")
+        whenever(shareInfoMessageMapper.mapDistanceMessage(any(), any(), any())).thenReturn("Message")
         whenever(resourceProvider.get(R.string.action_bar_item_social_share_title)).thenReturn("Share")
     }
 
@@ -467,6 +540,7 @@ internal class ShowInfoViewModelTest {
 
         val COORDS_1 = Coordinates(1.0, 2.0)
         val COORDS_2 = Coordinates(3.0, 4.0)
+        val COORDS_3 = Coordinates(5.0, 1.0)
     }
 }
 

@@ -30,7 +30,14 @@ enum class Place(val query: String, val address: String, val latitude: Double, v
     MASPALOMAS("Maspalomas", "Maspalomas, 35100 Las Palmas", 27.7606, -15.5860),
     AUDITORIO("Auditorio Alfredo Kraus", "Auditorio Alfredo Kraus, 35010 Las Palmas de Gran Canaria", 28.1302, -15.4490),
     LA_PUNTILLA("La Puntilla", "La Puntilla, 35009 Las Palmas de Gran Canaria", 28.1488, -15.4325),
-    SANTA_MARIA_DE_GUIA("Santa Maria de Guia", "Santa María de Guía, 35450 Las Palmas", 28.1393, -15.6326);
+    SANTA_MARIA_DE_GUIA("Santa Maria de Guia", "Santa María de Guía, 35450 Las Palmas", 28.1393, -15.6326),
+
+    // The corners of a shape of about 0.5 square miles around the town hall and the church of Santa María de Guía
+    GUIA_NORTH("Guia north", "Santa María de Guía, 35450 Las Palmas", 28.1450, -15.6342),
+    GUIA_EAST("Guia east", "Santa María de Guía, 35450 Las Palmas", 28.1414, -15.6256),
+    GUIA_SOUTH_EAST("Guia southeast", "Santa María de Guía, 35450 Las Palmas", 28.1340, -15.6277),
+    GUIA_SOUTH_WEST("Guia southwest", "Santa María de Guía, 35450 Las Palmas", 28.1335, -15.6372),
+    GUIA_WEST("Guia west", "Santa María de Guía, 35450 Las Palmas", 28.1395, -15.6407);
 
     fun isNear(otherLatitude: Double, otherLongitude: Double): Boolean =
         abs(latitude - otherLatitude) < NEAR && abs(longitude - otherLongitude) < NEAR

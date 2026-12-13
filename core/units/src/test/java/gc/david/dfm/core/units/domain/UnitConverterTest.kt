@@ -72,6 +72,56 @@ class UnitConverterTest {
 
     @ParameterizedTest
     @CsvSource(
+        "0.0, 0.0",
+        "1.0, 1000.0",
+        "3.0, 3000.0",
+        "0.0015, 1.5",
+        "20015.086796, 20015086.796",
+    )
+    fun `toMetres takes kilometres in the metric system`(kilometres: Double, expected: Double) {
+        assertEquals(expected, converter.toMetres(kilometres, UnitSystem.METRIC), DELTA)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "0.0, 0.0",
+        "1.0, 1609.344",
+        "3.0, 4828.032",
+        "26.218757, 42194.9996",
+        "100.0, 160934.4",
+    )
+    fun `toMetres takes miles in the imperial system`(miles: Double, expected: Double) {
+        assertEquals(expected, converter.toMetres(miles, UnitSystem.IMPERIAL), 1e-3)
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "METRIC, 1.0",
+        "METRIC, 12.5",
+        "IMPERIAL, 1.0",
+        "IMPERIAL, 12.5",
+    )
+    fun `toMetres is the inverse of convertDistance for a trip of a kilometre or a mile and more`(
+        system: UnitSystem,
+        value: Double
+    ) {
+        val metres = converter.toMetres(value, system)
+
+        assertDistance(value, if (system == UnitSystem.METRIC) "km" else "mi", converter.convertDistance(metres, system))
+    }
+
+    @Test
+    fun `getLargeDistanceUnit returns kilometres in the metric system`() {
+        assertEquals("km", converter.getLargeDistanceUnit(UnitSystem.METRIC))
+    }
+
+    @Test
+    fun `getLargeDistanceUnit returns miles in the imperial system`() {
+        assertEquals("mi", converter.getLargeDistanceUnit(UnitSystem.IMPERIAL))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
         "-430.5",
         "0.0",
         "8848.86",
@@ -99,6 +149,67 @@ class UnitConverterTest {
     @Test
     fun `getAltitudeUnit returns feet in the imperial system`() {
         assertEquals("ft", converter.getAltitudeUnit(UnitSystem.IMPERIAL))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "0.0, 0.0",
+        "1.0, 1.0",
+        "9999.99, 9999.99",
+    )
+    fun `convertArea keeps square metres below a hectare`(squareMetres: Double, expected: Double) {
+        assertDistance(expected, "m²", converter.convertArea(squareMetres, UnitSystem.METRIC))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "10000.0, 1.0",
+        "500000.0, 50.0",
+        "999999.0, 99.9999",
+    )
+    fun `convertArea uses hectares from a hectare up to a square kilometre`(squareMetres: Double, expected: Double) {
+        assertDistance(expected, "ha", converter.convertArea(squareMetres, UnitSystem.METRIC))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "1000000.0, 1.0",
+        "2500000.0, 2.5",
+        "510000000000.0, 510000.0",
+    )
+    fun `convertArea uses square kilometres from a square kilometre on`(squareMetres: Double, expected: Double) {
+        assertDistance(expected, "km²", converter.convertArea(squareMetres, UnitSystem.METRIC))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "0.0, 0.0",
+        "0.09290304, 1.0",
+        "4000.0, 43055.641667",
+        "4046.8564, 43559.999759",
+    )
+    fun `convertArea uses square feet below an acre`(squareMetres: Double, expected: Double) {
+        assertDistance(expected, "ft²", converter.convertArea(squareMetres, UnitSystem.IMPERIAL))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "4046.8564224, 1.0",
+        "100000.0, 24.710538",
+        "2000000.0, 494.210763",
+        "2589988.0, 639.999973",
+    )
+    fun `convertArea uses acres from an acre up to a square mile`(squareMetres: Double, expected: Double) {
+        assertDistance(expected, "ac", converter.convertArea(squareMetres, UnitSystem.IMPERIAL))
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        "2589988.110336, 1.0",
+        "5000000.0, 1.930511",
+    )
+    fun `convertArea uses square miles from a square mile on`(squareMetres: Double, expected: Double) {
+        assertDistance(expected, "mi²", converter.convertArea(squareMetres, UnitSystem.IMPERIAL))
     }
 
     private fun assertDistance(expectedValue: Double, expectedUnit: String, actual: Pair<Double, String>) {

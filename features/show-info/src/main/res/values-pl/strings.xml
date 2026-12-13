@@ -23,6 +23,8 @@
     <string name="info_current_position_title">Szacowana bieżąca pozycja:</string>
     <string name="info_destination_position_title">Szacowany cel:</string>
     <string name="info_distance_title">Odległość: %s</string>
+    <string name="info_area_title">Pole: %s</string>
+    <string name="info_perimeter_title">Obwód: %s</string>
     <string name="error_no_address_found_message">Nie znaleziono adresu dla tej lokalizacji</string>
     <string name="share_distance_from_message">Od</string>
     <string name="share_distance_to_message">Do</string>

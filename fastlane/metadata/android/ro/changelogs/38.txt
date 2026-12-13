@@ -1,0 +1,7 @@
+- Ține apăsat pe un punct și trage-l pentru a-l muta
+- Adaugă un punct pornind de la o distanță și un azimut
+- Închide punctele într-o formă pentru a vedea suprafața și perimetrul
+- Vezi dacă terenul blochează vederea dintre două puncte
+- Sugestiile lasă mai mult loc hărții
+- Funcționează mai bine pe tablete și telefoane pliabile
+- Butonul de anulare nu se mai mută în timp ce îl folosești

@@ -23,25 +23,16 @@ import gc.david.dfm.R
 import gc.david.dfm.core.coordinates.domain.CoordinatesRepository
 import gc.david.dfm.core.coordinates.domain.DistanceCalculator
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
-import gc.david.dfm.core.distances.domain.GetDistancesUseCase
-import gc.david.dfm.core.distances.domain.GetPositionListUseCase
-import gc.david.dfm.core.distances.domain.model.PositionListResult
-import gc.david.dfm.core.settings.domain.SettingsRepository
-import gc.david.dfm.core.units.domain.model.UnitSystem
-import gc.david.dfm.core.units.presentation.UnitFormatter
 import gc.david.dfm.distance.domain.DistanceModeRepository
 import gc.david.dfm.distance.domain.model.DistanceMode
-import gc.david.dfm.location.domain.LocationRepository
-import gc.david.dfm.location.domain.PermissionChecker
-import gc.david.dfm.main.domain.GetStoredDistancesUseCase
-import gc.david.dfm.main.presentation.mapper.LoadDistancesMapper
-import gc.david.dfm.main.presentation.mapper.MapStateMapper
+import gc.david.dfm.main.presentation.distances.StoredDistancesLoader
+import gc.david.dfm.main.presentation.location.LocationTracker
 import gc.david.dfm.main.presentation.mapper.toUiModel
 import gc.david.dfm.main.presentation.model.CameraUpdate
-import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MainUiState
-import gc.david.dfm.main.presentation.model.MarkerData
+import gc.david.dfm.main.presentation.model.MapButtonsUiState
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
+import gc.david.dfm.main.presentation.path.PathEditor
 import gc.david.dfm.onboarding.domain.MapHintProcessor
 import gc.david.dfm.onboarding.domain.model.MapHint
 import gc.david.dfm.onboarding.domain.model.MapHintEvent
@@ -50,78 +41,89 @@ import gc.david.dfm.support.android.domain.ConnectionManager
 import gc.david.dfm.support.android.presentation.ResourceProvider
 import gc.david.dfm.support.coroutines.launchCatching
 import gc.david.dfm.support.coroutines.logUnexpectedFailure
-import gc.david.dfm.toCoordinates
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import timber.log.Timber
 
 class MainViewModel(
-    private val getDistancesUseCase: GetDistancesUseCase,
-    private val getStoredDistancesUseCase: GetStoredDistancesUseCase,
-    private val getPositionListUseCase: GetPositionListUseCase,
     private val connectionManager: ConnectionManager,
     private val resourceProvider: ResourceProvider,
-    private val settingsRepository: SettingsRepository,
     private val distanceModeRepository: DistanceModeRepository,
-    private val locationRepository: LocationRepository,
-    private val permissionChecker: PermissionChecker,
+    private val locationTracker: LocationTracker,
     private val coordinatesRepository: CoordinatesRepository,
     private val distanceCalculator: DistanceCalculator,
-    private val unitFormatter: UnitFormatter,
     private val buildConfigProvider: BuildConfigProvider,
-    private val mapStateMapper: MapStateMapper,
-    private val loadDistancesMapper: LoadDistancesMapper,
+    private val pathEditor: PathEditor,
+    private val storedDistancesLoader: StoredDistancesLoader,
     private val mapHintProcessor: MapHintProcessor
 ) : ViewModel() {
 
+    // Everything on the screen but what the map draws of the path, which the path editor keeps
     private val _uiState = MutableStateFlow(MainUiState())
-    val uiState: StateFlow<MainUiState> = _uiState.asStateFlow()
-
-    private val coordinates get() = coordinatesRepository.observeDistance().value
-    private val unitSystem: UnitSystem
-        get() = settingsRepository.getUnitSystemPreference()
-
-    // Moves to current position if app has just started
-    private var appHasJustStarted = true
+    val uiState: StateFlow<MainUiState> =
+        combine(_uiState, pathEditor.state) { state, path ->
+            state.copy(
+                mapState = path.mapState,
+                triggerElevationUpdate = path.triggerElevationUpdate,
+                projectPointDialog = path.projectPointDialog
+            )
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = MainUiState())
 
     // The device's last known position, or null until the first location arrives
-    private val currentLocation = MutableStateFlow<Coordinates?>(null)
+    private val currentLocation: StateFlow<Coordinates?> = locationTracker.currentLocation
+
+    // Whether the elevation chart is on the screen with the switch for its line of sight
+    private val isLineOfSightSwitchVisible = MutableStateFlow(false)
 
     /** What the map can tell the user about its next step, or null when there is nothing to say. */
     val hint: StateFlow<MapHint?> =
         mapHintProcessor
-            .observeHint(combine(_uiState, currentLocation) { state, location -> state.toMapSituation(location) })
+            .observeHint(
+                combine(
+                    uiState,
+                    currentLocation,
+                    isLineOfSightSwitchVisible
+                ) { state, location, isSwitchVisible ->
+                    state.toMapSituation(location, isSwitchVisible)
+                }
+            )
             .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = null)
 
-    /** Whether there is a point to undo. The map draws exactly the stored points, so the two can't disagree. */
-    val isUndoAvailable: StateFlow<Boolean> =
-        coordinatesRepository
-            .observeDistance()
-            .map { it.isNotEmpty() }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = false)
+    /**
+     * Which of the buttons over the map are shown. They follow the stored points, which the map draws exactly, so the
+     * two can't disagree. In any position mode there is nothing to project from until a point is placed, and in
+     * current position mode the device's location starts the path.
+     */
+    val buttons: StateFlow<MapButtonsUiState> =
+        combine(
+            coordinatesRepository.observeDistance(),
+            coordinatesRepository.observeClosed(),
+            _uiState.map { it.distanceMode }.distinctUntilChanged(),
+            locationTracker.isPermissionGranted,
+            currentLocation
+        ) { points, isClosed, mode, isGranted, location ->
+            MapButtonsUiState(
+                canUndo = points.isNotEmpty(),
+                canCloseShape = distanceCalculator.canEnclose(points) && !isClosed,
+                canProjectPoint = points.isNotEmpty() || (mode == DistanceMode.FROM_CURRENT_POINT && location != null),
+                showMyLocation = isGranted && location != null
+            )
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, initialValue = MapButtonsUiState())
 
     // The situation that the user is acting on
-    private val currentSituation get() = _uiState.value.toMapSituation(currentLocation.value)
-
-    // Determines whether a multi-point distance is being marked on the map
-    private var isUserSelectingPoints: Boolean = false
-
-    // Whether the path's first point is the device's location, which the app adds and the user never placed
-    private var pathStartsAtLocation = false
+    private val currentSituation
+        get() = uiState.value.toMapSituation(
+            currentLocation.value,
+            isLineOfSightSwitchVisible.value
+        )
 
     // Ask for location at most once per screen, so a refusal can never turn into a prompt loop
     private var hasPromptedForLocationPermission = false
@@ -148,6 +150,10 @@ class MainViewModel(
                 )
             )
         }
+
+        locationTracker.isPermissionGranted
+            .onEach { granted -> _uiState.update { it.copy(isLocationPermissionGranted = granted) } }
+            .launchIn(viewModelScope)
     }
 
     fun onStart() {
@@ -169,7 +175,7 @@ class MainViewModel(
         // Request location permission on startup if mode is FROM_CURRENT_POINT
         if (!hasPromptedForLocationPermission &&
             distanceModeRepository.getDistanceMode() == DistanceMode.FROM_CURRENT_POINT &&
-            !permissionChecker.isLocationPermissionGranted()
+            !locationTracker.isPermissionCurrentlyGranted()
         ) {
             hasPromptedForLocationPermission = true
             _uiState.update { it.copy(requestLocationPermission = true) }
@@ -178,8 +184,7 @@ class MainViewModel(
 
     // Shows the "Show distances" menu item only while there are distances to load
     private fun observeStoredDistances() {
-        getDistancesUseCase()
-            .map { it.isNotEmpty() }
+        storedDistancesLoader.observeHasDistances()
             .onEach { hasDistances ->
                 _uiState.update {
                     it.copy(
@@ -189,8 +194,6 @@ class MainViewModel(
                     )
                 }
             }
-            // A database that can't be read leaves the item hidden instead of crashing the app
-            .catch { logUnexpectedFailure(TAG, it) }
             .launchIn(viewModelScope)
     }
 
@@ -198,10 +201,7 @@ class MainViewModel(
      * Triggered when the user taps on the "Show distances" menu item.
      */
     fun onLoadDistancesClick() {
-        getStoredDistancesUseCase()
-            .map(loadDistancesMapper::map)
-            .catch { Timber.tag(TAG).e(it) }
-            .take(1)
+        storedDistancesLoader.loadForSelection()
             .onEach {
                 _uiState.update { state -> state.copy(selectFromDistancesLoaded = it) }
             }
@@ -213,19 +213,8 @@ class MainViewModel(
      */
     fun onDistanceToShowSelected(id: Long, name: String) {
         launchCatching(onError = { logUnexpectedFailure(TAG, it) }) {
-            when (val result = getPositionListUseCase(id)) {
-                is PositionListResult.Found -> {
-                    val coordinates = result.positions.toCoordinates()
-                    coordinatesRepository.replaceAll(coordinates)
-                    // Every point of a saved distance is the user's, even one that was their location back then
-                    pathStartsAtLocation = false
-
-                    plotDistances(coordinates, name, DrawDistanceUiModel.Source.DATABASE)
-                }
-
-                // Keep the current drawing instead of clearing the map for a distance with nothing to show
-                PositionListResult.NotFound -> Timber.tag(TAG).w("Distance $id has no positions")
-            }
+            // Keep the current drawing instead of clearing the map for a distance with nothing to show
+            storedDistancesLoader.findPath(id)?.let { pathEditor.showStoredPath(it, name) }
         }
     }
 
@@ -239,8 +228,8 @@ class MainViewModel(
                 )
             )
         }
-        resetMap()
-        if (!permissionChecker.isLocationPermissionGranted()) {
+        pathEditor.reset()
+        if (!locationTracker.isPermissionCurrentlyGranted()) {
             _uiState.update { it.copy(showLocationPermissionSnackbar = true) }
         }
     }
@@ -255,14 +244,12 @@ class MainViewModel(
                 )
             )
         }
-        resetMap()
+        pathEditor.reset()
     }
 
     fun onMyLocationButtonClick() {
         val coordinates = currentLocation.value ?: return
-        _uiState.update {
-            it.copy(mapState = it.mapState.copy(cameraUpdate = CameraUpdate.MoveTo(coordinates.toUiModel())))
-        }
+        pathEditor.updateCamera(CameraUpdate.MoveTo(coordinates.toUiModel()))
     }
 
     /**
@@ -270,27 +257,11 @@ class MainViewModel(
      * it while the screen is started, so location updates stop in the background.
      */
     suspend fun trackLocation() {
-        uiState
-            .map { it.isLocationPermissionGranted }
-            .distinctUntilChanged()
-            .collectLatest { granted ->
-                if (granted) {
-                    locationRepository.observeLocation().collect(::onLocationChanged)
-                }
-            }
-    }
-
-    private fun onLocationChanged(coordinates: Coordinates) {
-        currentLocation.value = coordinates
-        _uiState.update { it.copy(isMyLocationButtonVisible = it.isLocationPermissionGranted) }
-
-        if (appHasJustStarted) {
+        // Moves to the current position if the app has just started
+        locationTracker.track { coordinates ->
             Timber.tag(TAG).d("onLocationChanged appHasJustStarted")
 
-            _uiState.update {
-                it.copy(mapState = it.mapState.copy(cameraUpdate = CameraUpdate.ZoomTo(coordinates.toUiModel())))
-            }
-            appHasJustStarted = false
+            pathEditor.updateCamera(CameraUpdate.ZoomTo(coordinates.toUiModel()))
         }
     }
 
@@ -298,151 +269,73 @@ class MainViewModel(
         Timber.tag(TAG).d("onMapClick $coordinates")
         mapHintProcessor.onEvent(MapHintEvent.MapTapped(currentSituation))
 
-        val origin = when (distanceModeRepository.getDistanceMode()) {
-            DistanceMode.FROM_ANY_POINT -> null
-            DistanceMode.FROM_CURRENT_POINT -> currentLocation.value ?: run {
-                isUserSelectingPoints = false
-                return // Without current location, we cannot calculate any distance
-            }
-        }
-
-        if (!isUserSelectingPoints) {
-            coordinatesRepository.clear()
-            _uiState.update {
-                it.copy(
-                    mapState = it.mapState.copy(
-                        clearMap = true,
-                        markers = persistentListOf(),
-                        polylines = persistentListOf()
-                    ),
-                    // No distance, so no profile either
-                    triggerElevationUpdate = emptyList()
-                )
-            }
-        }
-        isUserSelectingPoints = true
-
-        // To calculate the distance from the current position,
-        // we effectively need the current position ;)
-        if (this@MainViewModel.coordinates.isEmpty()) {
-            pathStartsAtLocation = origin != null
-            origin?.let(coordinatesRepository::append)
-        }
-        coordinatesRepository.append(coordinates)
-
-        val markers = this@MainViewModel.coordinates.toMarkers()
-        _uiState.update {
-            it.copy(mapState = it.mapState.copy(markers = markers))
-        }
+        pathEditor.onMapClick(coordinates, currentLocation.value)
     }
 
     fun onPositionByNameResolved(coordinates: Coordinates) {
-        when (distanceModeRepository.getDistanceMode()) {
-            DistanceMode.FROM_ANY_POINT if this@MainViewModel.coordinates.isEmpty() -> {
-                // The place starts a path, so the next tap adds to it instead of clearing it
-                isUserSelectingPoints = true
-                pathStartsAtLocation = false
-                coordinatesRepository.append(coordinates)
-                val markers = this@MainViewModel.coordinates.toMarkers()
-                _uiState.update {
-                    it.copy(
-                        mapState = it.mapState.copy(
-                            markers = markers,
-                            cameraUpdate = CameraUpdate.MoveTo(coordinates.toUiModel())
-                        )
-                    )
-                }
-            }
-
-            // Without a current location there is no distance to draw yet, so just show the place
-            DistanceMode.FROM_CURRENT_POINT if currentLocation.value == null -> _uiState.update {
-                it.copy(mapState = it.mapState.copy(cameraUpdate = CameraUpdate.MoveTo(coordinates.toUiModel())))
-            }
-
-            DistanceMode.FROM_ANY_POINT, DistanceMode.FROM_CURRENT_POINT -> finishPath(coordinates)
-        }
+        pathEditor.onPositionByNameResolved(coordinates, currentLocation.value).tellIfFirstPointIsNeeded()
     }
 
     fun onMapLongClick(coordinates: Coordinates) {
         Timber.tag(TAG).d("onMapLongClick $coordinates")
         mapHintProcessor.onEvent(MapHintEvent.MapLongPressed(currentSituation))
-        finishPath(coordinates)
+        pathEditor.finishPath(coordinates, currentLocation.value).tellIfFirstPointIsNeeded()
     }
 
-    private fun finishPath(coordinates: Coordinates) {
-        isUserSelectingPoints = true
-
-        when (distanceModeRepository.getDistanceMode()) {
-            DistanceMode.FROM_ANY_POINT -> {
-                if (this@MainViewModel.coordinates.isEmpty()) {
-                    _uiState.update { it.copy(errorMessage = resourceProvider.get(R.string.toast_first_point_needed)) }
-                    return
-                }
-            }
-
-            DistanceMode.FROM_CURRENT_POINT -> {
-                val origin = currentLocation.value ?: run {
-                    isUserSelectingPoints = false
-                    return // Without current location, we cannot calculate any distance
-                }
-
-                // To calculate the distance from the current position,
-                // we effectively need the current position ;)
-                if (this@MainViewModel.coordinates.isEmpty()) {
-                    pathStartsAtLocation = true
-                    coordinatesRepository.append(origin)
-                }
-            }
+    private fun PathEditor.FinishResult.tellIfFirstPointIsNeeded() {
+        if (this == PathEditor.FinishResult.NEEDS_FIRST_POINT) {
+            _uiState.update { it.copy(errorMessage = resourceProvider.get(R.string.toast_first_point_needed)) }
         }
+    }
 
-        coordinatesRepository.append(coordinates)
+    fun onProjectPointClick() {
+        pathEditor.onProjectPointClick()
+    }
 
-        plotDistances(this@MainViewModel.coordinates, "", DrawDistanceUiModel.Source.MANUAL)
+    fun onProjectPointDismiss() {
+        pathEditor.onProjectPointDismiss()
+    }
 
-        isUserSelectingPoints = false
+    /**
+     * Triggered when the user asks to project a point at [distance], in the unit that the dialog showed, on
+     * [bearingInDegrees], from the path's last point or from the device's location.
+     */
+    fun onProjectPoint(distance: Double, bearingInDegrees: Double) {
+        // The long press hint is about the situation before the point is placed
+        val situation = currentSituation
+        if (pathEditor.projectPoint(distance, bearingInDegrees, currentLocation.value)) {
+            // Projecting a point finishes the path, which is what the hint to long press asks for
+            mapHintProcessor.onEvent(MapHintEvent.MapLongPressed(situation))
+        }
+    }
+
+    /**
+     * Triggered while the user drags the marker of the point at [index], which is the index in the stored points,
+     * to [position].
+     */
+    fun onMarkerDrag(index: Int, position: Coordinates) {
+        pathEditor.onMarkerDrag(index, position)
+    }
+
+    /** Triggered when the user drops the marker of the point at [index] on [position]. */
+    fun onMarkerDragEnd(index: Int, position: Coordinates) {
+        if (pathEditor.onMarkerDragEnd(index, position)) {
+            mapHintProcessor.onEvent(MapHintEvent.PointMoved)
+        }
+    }
+
+    fun onCloseShapeClick() {
+        pathEditor.onCloseShapeClick()
     }
 
     fun onUndoClick() {
-        coordinatesRepository.removeLast()
-
-        // The device's location only starts a path, so it goes with the last point the user placed
-        val userPointCount = coordinates.size - if (pathStartsAtLocation) 1 else 0
-        if (userPointCount <= 0) {
-            resetMap()
-            return
-        }
-
-        isUserSelectingPoints = true
-        val markers = coordinates.toMarkers()
-        _uiState.update {
-            it.copy(
-                mapState = it.mapState.copy(markers = markers, polylines = persistentListOf()),
-                // No distance, so no profile either
-                triggerElevationUpdate = emptyList()
-            )
-        }
+        pathEditor.onUndoClick()
     }
 
     fun onAddressSearch(query: String) {
         Timber.tag(TAG).d("onAddressSearch $query")
 
         _uiState.update { it.copy(searchAddress = query) }
-    }
-
-    private fun resetMap() {
-        isUserSelectingPoints = false
-        coordinatesRepository.clear()
-        _uiState.update {
-            it.copy(
-                mapState = it.mapState.copy(
-                    clearMap = true,
-                    markers = persistentListOf(),
-                    polylines = persistentListOf()
-                ),
-                // No distance, so no profile either
-                triggerElevationUpdate = emptyList()
-            )
-        }
     }
 
     fun onForceCrashClick() {
@@ -462,7 +355,7 @@ class MainViewModel(
     }
 
     fun onCameraUpdateHandled() {
-        _uiState.update { it.copy(mapState = it.mapState.copy(cameraUpdate = null)) }
+        pathEditor.onCameraUpdateHandled()
     }
 
     fun onSearchAddressHandled() {
@@ -470,11 +363,19 @@ class MainViewModel(
     }
 
     fun onMapClearHandled() {
-        _uiState.update { it.copy(mapState = it.mapState.copy(clearMap = false)) }
+        pathEditor.onMapClearHandled()
     }
 
     fun onHintClosed(hint: MapHint) {
         mapHintProcessor.onEvent(MapHintEvent.HintClosed(hint))
+    }
+
+    fun onLineOfSightSwitchVisibilityChanged(isVisible: Boolean) {
+        isLineOfSightSwitchVisible.value = isVisible
+    }
+
+    fun onLineOfSightSwitched() {
+        mapHintProcessor.onEvent(MapHintEvent.LineOfSightSwitched)
     }
 
     fun onInfoWindowClick() {
@@ -487,7 +388,7 @@ class MainViewModel(
     }
 
     fun onElevationUpdateHandled() {
-        _uiState.update { it.copy(triggerElevationUpdate = null) }
+        pathEditor.onElevationUpdateHandled()
     }
 
     fun onLocationPermissionSnackbarShown() {
@@ -511,54 +412,25 @@ class MainViewModel(
      * covers a grant made in the system settings.
      */
     fun onLocationPermissionChanged() {
-        val isGranted = permissionChecker.isLocationPermissionGranted()
-        _uiState.update {
-            it.copy(
-                isLocationPermissionGranted = isGranted,
-                isMyLocationButtonVisible = isGranted && currentLocation.value != null
-            )
-        }
+        locationTracker.refreshPermission()
     }
 
     fun onLocationPermissionRequestHandled() {
         _uiState.update { it.copy(requestLocationPermission = false) }
     }
 
-    private fun MainUiState.toMapSituation(location: Coordinates?) =
+    private fun MainUiState.toMapSituation(
+        location: Coordinates?,
+        isLineOfSightSwitchVisible: Boolean
+    ) =
         MapSituation(
             distanceMode = distanceMode,
             isLocationPermissionGranted = isLocationPermissionGranted,
             hasLocation = location != null,
             hasPoints = mapState.markers.isNotEmpty(),
-            isDistanceDrawn = mapState.polylines.isNotEmpty()
+            isDistanceDrawn = mapState.polylines.isNotEmpty(),
+            isLineOfSightSwitchVisible = isLineOfSightSwitchVisible
         )
-
-    // Simple markers, with no distance info yet
-    private fun List<Coordinates>.toMarkers() =
-        map { MarkerData(position = it.toUiModel()) }.toImmutableList()
-
-    private fun plotDistances(
-        coordinates: List<Coordinates>,
-        distanceName: String,
-        source: DrawDistanceUiModel.Source
-    ) {
-        val distanceInMetres = distanceCalculator.calculateTotalDistance(coordinates)
-        val model = DrawDistanceUiModel(
-            coordinates,
-            distanceName,
-            unitFormatter.formatDistance(distanceInMetres, unitSystem),
-            source,
-            distanceModeRepository.getDistanceMode(),
-            settingsRepository.getCameraAnimation()
-        )
-        val newMapState = mapStateMapper.toMapUiState(model)
-        _uiState.update { state ->
-            state.copy(
-                mapState = newMapState,
-                triggerElevationUpdate = coordinates
-            )
-        }
-    }
 
     companion object {
 

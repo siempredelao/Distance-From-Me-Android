@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">Vezi licențele de cod deschis</string>
     <string name="link_privacy_policy">Politica de confidențialitate</string>
     <string name="whats_new_title">Noutăți</string>
-    <string name="whats_new_message">Aplicația este acum disponibilă în poloneză, greacă și română și urmează tema întunecată a telefonului tău. Pe Android 13 și versiunile ulterioare, poți alege limba aplicației din setările telefonului. Un buton de anulare elimină ultimul punct, profilul de altitudine este mai clar, aplicația funcționează mai bine cu TalkBack, iar multe mici corecturi o fac mai fiabilă.</string>
+    <string name="whats_new_message">Ține apăsat pe un punct și trage-l pentru a-l muta, adaugă un punct pornind de la o distanță și un azimut și închide trei sau mai multe puncte într-o formă pentru a-i vedea suprafața și perimetrul. Cu două puncte, graficul de altitudine poate arăta dacă terenul blochează vederea. Sugestiile lasă acum mai mult loc hărții.</string>
     <string name="translations_title">Traduceri</string>
     <string name="translations_message">Această aplicație este disponibilă în mai multe limbi. Dacă găsești o greșeală sau vrei să sugerezi o traducere mai bună, atinge aici pentru a-mi scrie un e-mail.</string>
     <string name="translations_email_subject">Comentarii despre traducerile Distance From Me</string>

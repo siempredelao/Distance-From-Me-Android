@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">See open source licenses</string>
     <string name="link_privacy_policy">Privacy policy</string>
     <string name="whats_new_title">What\'s new</string>
-    <string name="whats_new_message">The app is now in Polish, Greek and Romanian and follows your phone\'s dark theme. On Android 13 and later, you can choose its language in your phone\'s settings. An Undo button removes the last point, the elevation profile is clearer, the app works better with TalkBack, and many small fixes make it more reliable.</string>
+    <string name="whats_new_message">Long press a point and drag it to move it, add a point from a distance and a bearing, and close three or more points into a shape to see its area and perimeter. With two points, the elevation chart can show whether the terrain blocks the view. Hints now leave more room for the map.</string>
     <string name="translations_title">Translations</string>
     <string name="translations_message">This app is available in multiple languages. If you find a mistake or want to suggest a better translation, tap here to email me.</string>
     <string name="translations_email_subject">Translation feedback for Distance From Me</string>

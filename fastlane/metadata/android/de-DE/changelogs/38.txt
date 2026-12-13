@@ -1,0 +1,7 @@
+- Drücke lange auf einen Punkt und ziehe ihn, um ihn zu verschieben
+- Füge einen Punkt anhand von Entfernung und Richtung hinzu
+- Schließe deine Punkte zu einer Form, um Fläche und Umfang zu sehen
+- Sieh, ob das Gelände die Sicht zwischen zwei Punkten blockiert
+- Hinweise lassen jetzt mehr Platz für die Karte
+- Besser auf Tablets und faltbaren Smartphones
+- Die Rückgängig-Schaltfläche verschiebt sich beim Benutzen nicht mehr

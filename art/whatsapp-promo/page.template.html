@@ -1,0 +1,152 @@
+<!--
+  ~ Copyright (c) 2026 David Aguiar Gonzalez
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~ http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<!--
+  The animation behind the promotional GIF for WhatsApp (540 x 960), as a function of time: the page
+  draws the frame at second ?t=<seconds> (0 to 12), and render.py takes a picture of each one.
+
+  This is a template. render.py fills in three placeholders (ROOT, SHOTS and STAGE, each written
+  between two at signs on both sides) before opening it:
+    ROOT    the repository, for the font and the launcher icon,
+    SHOTS   the folder with the four screenshots (dist, pts, elev and saved, as PNG),
+    STAGE   the map of the islands, copied from ../feature-graphic.html.
+
+  The texts are in Spanish: the title and the call to action in the markup, and the captions and
+  the language names in the script. Change them there for another language.
+-->
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family:"Fredoka"; font-weight:600; src:url("file://@@ROOT@@/art/fonts/Fredoka-SemiBold.ttf"); }
+  :root { --accent:#99CC00; --bright:#B6F000; --name:#F3F8E6; --ink:#0C1C04; }
+  html, body { margin:0; }
+  body { width:540px; height:960px; overflow:hidden; position:relative; font-family:"Fredoka",sans-serif; font-weight:600; color:var(--name);
+    background: linear-gradient(170deg,#0E2108 0%,#183A16 50%,#0B1A05 100%); }
+  #bg { position:absolute; inset:0; opacity:.5; }
+  #cam { position:absolute; left:0; top:0; width:720px; height:720px; transform-origin:0 0; }
+  .stage { position:absolute; left:0; top:0; width:720px; height:720px;
+    transform: perspective(1500px) rotateX(30deg) rotateZ(-17deg); transform-origin:50% 55%; }
+  .map { position:absolute; inset:0; overflow:hidden; border-radius:36px; box-shadow:0 0 0 3px #4C9956; }
+  .map svg { display:block; width:100%; height:100%; }
+  .anchor { position:absolute; width:0; height:0; }
+  #shade { position:absolute; inset:0;
+    background: linear-gradient(to bottom, rgba(11,26,5,.92) 0%, rgba(11,26,5,.55) 24%, rgba(11,26,5,.35) 55%, rgba(11,26,5,.8) 82%, #0B1A05 100%); }
+  #ui { position:absolute; inset:0; }
+  #title { position:absolute; left:0; right:0; top:26px; text-align:center; font-size:38px; line-height:42px; letter-spacing:.3px;
+    text-shadow:0 3px 0 #081503, 0 8px 18px rgba(0,0,0,.45); }
+  #title span { display:block; }
+  #title .hl { color:var(--bright); }
+  .lock { position:absolute; left:0; right:0; top:664px; height:64px; display:flex; align-items:center; justify-content:center; gap:14px; z-index:1; }
+  .icon { width:64px; height:64px; border-radius:15px; overflow:hidden; background:#4C9956; box-shadow:0 8px 20px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.08); }
+  .icon img { display:block; width:150%; margin:-25%; }
+  .name { margin:0; font-size:32px; font-weight:600; line-height:.95; letter-spacing:.4px; text-shadow:0 3px 0 #081503, 0 8px 16px rgba(0,0,0,.5); }
+  #phone { z-index:3; position:absolute; left:139px; top:162px; width:262px; height:465px; box-sizing:border-box; border-radius:32px; background:#08140380;
+    background:#0A1A06; border:3px solid #4C9956; box-shadow:0 22px 44px rgba(0,0,0,.6), 0 0 60px rgba(153,204,0,.18); }
+  #screen { position:absolute; left:8px; top:8px; width:246px; height:437px; border-radius:25px; overflow:hidden; background:#000; }
+  #screen img { position:absolute; top:0; width:246px; height:437px; display:block; }
+  #cap { position:absolute; left:0; right:0; top:606px; text-align:center; z-index:4; }
+  #cap span { display:inline-block; padding:6px 18px 7px; border-radius:22px; background:var(--ink); border:3px solid var(--accent); font-size:18px; letter-spacing:.2px;
+    box-shadow:0 6px 14px rgba(0,0,0,.45); }
+  #langs { position:absolute; left:20px; top:164px; width:500px; display:grid; grid-template-columns:1fr 1fr; gap:10px; z-index:3; }
+  .lang { height:78px; box-sizing:border-box; border-radius:22px; background:rgba(12,28,4,.82); border:3px solid #4C9956; display:flex; align-items:center; gap:14px; padding:0 14px;
+    font-size:23px; letter-spacing:.2px; box-shadow:0 8px 16px rgba(0,0,0,.4); }
+  .lang .flag { width:52px; flex:none; text-align:center; font-family:"Noto Color Emoji"; font-weight:400; font-size:34px; line-height:1; }
+  .lang .flag svg { display:block; margin:0 auto; border-radius:5px; }
+  #cta { position:absolute; left:0; right:0; top:742px; text-align:center; }
+  #cta span { display:inline-block; padding:9px 22px 10px; border-radius:28px; background:var(--accent); color:var(--ink); font-size:21px; letter-spacing:.2px;
+    box-shadow:0 0 0 4px rgba(153,204,0,.25), 0 8px 18px rgba(0,0,0,.45); }
+  #arrow { position:absolute; left:254px; top:790px; width:32px; height:24px; }
+</style></head>
+<body>
+<div id="bg"><div id="cam">@@STAGE@@</div></div>
+<div id="shade"></div>
+<div id="ui">
+  <div id="title"><span>Esta es mi aplicación</span><span>principal, útil para</span><span class="hl">medir distancias</span></div>
+  <div id="phone"><div id="screen">
+    <img src="file://@@SHOTS@@/dist.png"><img src="file://@@SHOTS@@/pts.png"><img src="file://@@SHOTS@@/elev.png"><img src="file://@@SHOTS@@/saved.png">
+  </div></div>
+  <div id="langs"></div>
+  <div id="cap"><span id="capText"></span></div>
+  <div class="lock" id="lock"><div class="icon"><img src="file://@@ROOT@@/core/design-system/src/release/res/mipmap-xxxhdpi/ic_launcher_foreground.webp" alt=""></div>
+    <h1 class="name">Distance<br>From Me</h1></div>
+  <div id="cta"><span>Está disponible en Google Play Store</span></div>
+  <svg id="arrow" viewBox="0 0 40 30"><path d="M6 6 L20 22 L34 6" fill="none" stroke="#99CC00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<script>
+const DUR = 12;
+const t = Math.min(Math.max(parseFloat(new URLSearchParams(location.search).get("t") || "10.6"), 0), DUR);
+const clamp = (x) => Math.min(Math.max(x, 0), 1);
+const seg = (a, b) => clamp((t - a) / (b - a));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const back = (x) => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
+const $ = (id) => document.getElementById(id);
+
+// Background map, static.
+const cam = $("cam"), [vx, vy, vs] = [98, 20, 1000];
+const anchor = ([x, y]) => { const a = document.createElement("div"); a.className = "anchor";
+  a.style.left = `${(x - vx) / vs * 100}%`; a.style.top = `${(y - vy) / vs * 100}%`; $("stage").append(a);
+  const r = a.getBoundingClientRect(); a.remove(); return [r.x, r.y]; };
+cam.style.transform = "scale(1.3)";
+const m = anchor([555, 510]); cam.style.transform = `translate(${300 - m[0]}px, ${410 - m[1]}px) scale(1.3)`;
+
+$("ui").style.opacity = 1;
+
+// Title, line by line.
+[...$("title").children].forEach((el, i) => { const k = easeOut(seg(.3 + .3 * i, .85 + .3 * i));
+  el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 26}px)`; });
+
+// Lockup: large in the middle, then down to the bottom.
+const intro = seg(1.5, 2.2), move = easeInOut(seg(2.9, 3.7));
+const lockScale = (1.55 - .55 * move) * (t < 2.9 ? (.55 + .45 * back(intro)) : 1);
+$("lock").style.opacity = clamp(intro * 3);
+$("lock").style.transform = `translateY(${-290 * (1 - move)}px) scale(${lockScale})`;
+
+// Phone rises, then its screens swipe past.
+const rise = seg(3.0, 3.9);
+const out = easeInOut(seg(8.2, 8.7));
+$("phone").style.transform = `translateY(${(1 - easeOut(rise)) * 800}px) scale(${1 - .1 * out})`;
+$("phone").style.opacity = clamp(rise * 5) * (1 - out);
+const bounds = [5.0, 6.1, 7.2];
+let pos = 0; bounds.forEach((b) => { pos += easeInOut(seg(b, b + .35)); });
+[...$("screen").children].forEach((img, k) => { img.style.left = `${(k - pos) * 246}px`; });
+const caps = ["Mide la distancia entre dos puntos", "Añade tantos puntos como quieras", "Perfil de elevación", "Guarda tus distancias"];
+const near = Math.round(pos), d = Math.abs(pos - near);
+const langs = [
+  ["🇪🇸", "Español"], ["🇬🇧", "English"], ["SENYERA", "Català"], ["🇵🇹", "Português"], ["🇫🇷", "Français"],
+  ["🇮🇹", "Italiano"], ["🇩🇪", "Deutsch"], ["🇵🇱", "Polski"], ["🇬🇷", "Ελληνικά"], ["🇷🇴", "Română"]];
+const senyera = `<svg width="46" height="33" viewBox="0 0 9 7"><rect width="9" height="7" fill="#FCDD09"/>
+  <g fill="#DA121A"><rect y="0.78" width="9" height=".78"/><rect y="2.33" width="9" height=".78"/><rect y="3.89" width="9" height=".78"/><rect y="5.44" width="9" height=".78"/></g></svg>`;
+if (t >= 8.5) {
+  $("capText").textContent = `Disponible en ${langs.length} idiomas`;
+  $("cap").style.opacity = easeOut(seg(8.5, 8.9));
+  $("cap").style.transform = `translateY(${(1 - easeOut(seg(8.5, 8.9))) * 8}px)`;
+} else {
+  $("capText").textContent = caps[near];
+  $("cap").style.opacity = clamp((.5 - d) * 5) * clamp(seg(3.9, 4.3)) * (1 - seg(8.2, 8.5));
+  $("cap").style.transform = `translateY(${(1 - clamp((.5 - d) * 5)) * 8}px)`;
+}
+$("langs").innerHTML = langs.map(([flag, name], i) => {
+  const k = back(seg(8.6 + .07 * i, 9.0 + .07 * i));
+  return `<div class="lang" style="opacity:${clamp(k * 3)}; transform:scale(${k})"><span class="flag">${flag === "SENYERA" ? senyera : flag}</span><span>${name}</span></div>`; }).join("");
+
+// Call to action, last.
+const c = seg(9.8, 10.4);
+$("cta").style.opacity = clamp(c * 4);
+$("cta").style.transform = `scale(${c > 0 ? back(c) : 0})`;
+$("arrow").style.opacity = clamp(seg(10.2, 10.6));
+$("arrow").style.transform = `translateY(${6 * Math.sin(2 * Math.PI * (t - 10) / .9)}px)`;
+</script></body></html>

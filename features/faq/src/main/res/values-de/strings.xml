@@ -36,4 +36,6 @@
     <string name="faq_answer_reset_map">Wählen Sie in der Seitenleiste einen beliebigen Positionsmodus aus.</string>
     <string name="faq_question_gps_accuracy">Warum ist meine GPS-Position nicht genau?</string>
     <string name="faq_answer_gps_accuracy">Dieses Problem könnte mit dem GPS-Sensor Ihres Geräts zusammenhängen.</string>
+    <string name="faq_question_line_of_sight">Wie zuverlässig ist die Sichtlinie im Höhenprofil?</string>
+    <string name="faq_answer_line_of_sight">Sie kennt nur das Gelände. Die Höhendaten enthalten keine Gebäude, Bäume oder andere Bauwerke. In einer Stadt oder einem Wald kann sie daher sagen, dass die Sicht frei ist, obwohl sie es nicht ist. Die Sichtlinie betrachtet 100 Punkte entlang der Strecke, ein schmaler Hügel zwischen zwei Punkten kann daher übersehen werden. Über dem Meer liefern die Höhendaten die Tiefe des Meeresbodens und nicht die Wasseroberfläche, daher ist das Ergebnis zwischen Küsten nicht zuverlässig. Verwenden Sie sie als Orientierung für Hügel, Täler und die Erdkrümmung.</string>
 </resources>

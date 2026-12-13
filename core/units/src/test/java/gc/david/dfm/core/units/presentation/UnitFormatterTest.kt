@@ -142,5 +142,38 @@ class UnitFormatterTest {
 
         assertEquals("ft", result)
     }
-}
 
+    @Test
+    fun `formatArea shows the converted area with its unit`() {
+        whenever(converter.convertArea(12345600.0, UnitSystem.METRIC)).thenReturn(12.3456 to "km²")
+        whenever(converter.convertArea(25000.0, UnitSystem.IMPERIAL)).thenReturn(6.1776 to "ac")
+
+        assertEquals("12.35 km²", formatter.formatArea(12345600.0, UnitSystem.METRIC))
+        assertEquals("6.18 ac", formatter.formatArea(25000.0, UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun `formatArea groups the thousands`() {
+        whenever(converter.convertArea(9000000.0, UnitSystem.IMPERIAL)).thenReturn(1234.5 to "ft²")
+
+        assertEquals("1,234.50 ft²", formatter.formatArea(9000000.0, UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun `getLargeDistanceUnitLabel returns the unit that the converter names`() {
+        whenever(converter.getLargeDistanceUnit(UnitSystem.METRIC)).thenReturn("km")
+        whenever(converter.getLargeDistanceUnit(UnitSystem.IMPERIAL)).thenReturn("mi")
+
+        assertEquals("km", formatter.getLargeDistanceUnitLabel(UnitSystem.METRIC))
+        assertEquals("mi", formatter.getLargeDistanceUnitLabel(UnitSystem.IMPERIAL))
+    }
+
+    @Test
+    fun `toMetres returns what the converter makes of the distance`() {
+        whenever(converter.toMetres(3.0, UnitSystem.METRIC)).thenReturn(3000.0)
+        whenever(converter.toMetres(3.0, UnitSystem.IMPERIAL)).thenReturn(4828.032)
+
+        assertEquals(3000.0, formatter.toMetres(3.0, UnitSystem.METRIC))
+        assertEquals(4828.032, formatter.toMetres(3.0, UnitSystem.IMPERIAL))
+    }
+}

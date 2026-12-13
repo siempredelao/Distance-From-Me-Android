@@ -26,9 +26,16 @@ class BaseCoordinatesRepository(
 
     override fun observeDistance(): StateFlow<List<Coordinates>> = memoryDataSource.observe()
 
+    override fun observeClosed(): StateFlow<Boolean> = memoryDataSource.observeClosed()
+
+    override fun setClosed(closed: Boolean) = memoryDataSource.setClosed(closed)
+
     override fun append(coordinates: Coordinates) = memoryDataSource.append(coordinates)
 
     override fun removeLast() = memoryDataSource.removeLast()
+
+    override fun replaceAt(index: Int, coordinates: Coordinates) =
+        memoryDataSource.replaceAt(index, coordinates)
 
     override fun replaceAll(coordinates: List<Coordinates>) =
         memoryDataSource.replaceAll(coordinates)

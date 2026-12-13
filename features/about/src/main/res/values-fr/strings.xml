@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">Voir les licences Open Source</string>
     <string name="link_privacy_policy">Politique de confidentialité</string>
     <string name="whats_new_title">Nouveautés</string>
-    <string name="whats_new_message">L\'application est désormais disponible en polonais, grec et roumain, et suit le thème sombre de votre téléphone. Sur Android 13 et versions ultérieures, vous pouvez choisir sa langue dans les paramètres du téléphone. Un bouton Annuler retire le dernier point, le profil d\'élévation est plus clair, l\'application fonctionne mieux avec TalkBack et de nombreuses petites corrections la rendent plus fiable.</string>
+    <string name="whats_new_message">Appuyez longuement sur un point et faites-le glisser pour le déplacer, ajoutez un point à partir d\'une distance et d\'un cap, et fermez trois points ou plus en une figure pour voir son aire et son périmètre. Avec deux points, le graphique d\'élévation peut indiquer si le terrain bloque la vue. Les conseils laissent désormais plus de place à la carte.</string>
     <string name="translations_title">Traductions</string>
     <string name="translations_message">Cette application est disponible dans plusieurs langues. Si tu trouves une erreur ou veux suggérer une meilleure traduction, appuie ici pour m\'écrire un email.</string>
     <string name="translations_email_subject">Retour sur les traductions de Distance From Me</string>

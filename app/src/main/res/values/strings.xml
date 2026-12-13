@@ -46,6 +46,8 @@
     <string name="fab_show_chart_description">Show elevation chart</string>
     <string name="fab_my_location_description">My location</string>
     <string name="fab_undo_description">Undo last point</string>
+    <string name="fab_close_shape_description">Close shape</string>
+    <string name="fab_project_point_description">Project a point</string>
 
     <string name="toast_first_point_needed">Starting point needed. Please select a point.</string>
 
@@ -54,6 +56,16 @@
     <string name="permission_rationale_message">This app needs location access to show distances from your current position. Grant permission to continue.\nIf you cancel, you can always select positions from any point on the map.</string>
     <string name="permission_rationale_grant">Grant Permission</string>
     <string name="permission_rationale_cancel">Cancel</string>
+
+    <!-- PROJECT A POINT DIALOG -->
+    <string name="dialog_project_point_title">Project a point</string>
+    <string name="dialog_project_point_distance_label">Distance (%1$s)</string>
+    <string name="dialog_project_point_distance_error">Enter a distance greater than 0</string>
+    <string name="dialog_project_point_bearing_label">Bearing (°)</string>
+    <string name="dialog_project_point_bearing_supporting">Clockwise from north: 0° is north, 90° is east</string>
+    <string name="dialog_project_point_bearing_error">Enter a bearing from 0 to 360</string>
+    <string name="dialog_project_point_confirm">Project</string>
+    <string name="dialog_project_point_cancel">Cancel</string>
 
     <!-- ACTIVITY FEEDBACK -->
 
@@ -66,5 +78,9 @@
     <string name="map_hint_start_anywhere">Tap a place to start measuring</string>
     <string name="map_hint_add_or_finish">Tap to add points, or long press the last one to finish</string>
     <string name="map_hint_open_details">Tap the label to see the addresses, share the distance or save it</string>
+    <string name="map_hint_adjust_points">Long press a point and drag it to move it</string>
+    <string name="map_hint_line_of_sight">Tap the eye on the elevation chart to see if the terrain blocks the view</string>
+    <string name="map_shape_area">Area: %1$s</string>
+    <string name="map_shape_perimeter">Perimeter: %1$s</string>
     <string name="map_hint_close">Close hint</string>
 </resources>

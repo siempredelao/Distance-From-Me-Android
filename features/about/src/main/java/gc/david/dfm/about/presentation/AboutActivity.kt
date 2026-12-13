@@ -28,7 +28,6 @@ import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import gc.david.dfm.about.R
 import gc.david.dfm.about.presentation.screen.AboutScreen
-import gc.david.dfm.support.android.R as SupportAndroidR
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.support.android.UiUtils
 import gc.david.dfm.support.android.tryStartActivity
@@ -36,6 +35,7 @@ import gc.david.dfm.support.navigation.Navigator
 import gc.david.dfm.support.navigation.Route
 import org.koin.android.ext.android.inject
 import org.koin.core.parameter.parametersOf
+import gc.david.dfm.support.android.R as SupportAndroidR
 
 class AboutActivity : ComponentActivity() {
 
@@ -65,7 +65,7 @@ class AboutActivity : ComponentActivity() {
                     },
                     onOpenEmail = {
                         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                            data = "mailto:davidaguiargonzalez@gmail.com".toUri()
+                            data = "mailto:davidaguiargonzalez+distancefromme@gmail.com".toUri()
                             putExtra(
                                 Intent.EXTRA_SUBJECT,
                                 getString(R.string.translations_email_subject)

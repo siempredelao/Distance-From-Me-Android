@@ -45,6 +45,18 @@ class UnitFormatter(private val converter: UnitConverter) {
     }
 
     /**
+     * Formats an area with unit for display.
+     *
+     * @param areaInSquareMetres Unformatted area in square metres.
+     * @param unitSystem The unit system to use for formatting.
+     * @return Formatted string like "1,234.56 ha".
+     */
+    fun formatArea(areaInSquareMetres: Double, unitSystem: UnitSystem): String {
+        val (value, unit) = converter.convertArea(areaInSquareMetres, unitSystem)
+        return "${decimalFormat.format(value)} $unit"
+    }
+
+    /**
      * Formats altitude for display (normalized to 2 decimals).
      * 
      * @param altitudeInMetres Unformatted altitude in metres.
@@ -55,6 +67,27 @@ class UnitFormatter(private val converter: UnitConverter) {
         val converted = converter.convertAltitude(altitudeInMetres, unitSystem)
         // Two decimal digits
         return (converted * 1e2).roundToLong() / 1e2
+    }
+
+    /**
+     * Gets the label of the unit a long distance is typed in: kilometres or miles.
+     *
+     * @param unitSystem The unit system.
+     * @return Unit label ("km" or "mi").
+     */
+    fun getLargeDistanceUnitLabel(unitSystem: UnitSystem): String {
+        return converter.getLargeDistanceUnit(unitSystem)
+    }
+
+    /**
+     * Converts a distance typed in the unit of [getLargeDistanceUnitLabel] to metres.
+     *
+     * @param distance Distance in kilometres or miles.
+     * @param unitSystem The unit system the distance is typed in.
+     * @return Distance in metres.
+     */
+    fun toMetres(distance: Double, unitSystem: UnitSystem): Double {
+        return converter.toMetres(distance, unitSystem)
     }
 
     /**

@@ -21,14 +21,16 @@ import gc.david.dfm.elevation.data.ElevationRemoteDataSource
 import gc.david.dfm.elevation.data.mapper.ElevationEntityDataMapper
 import gc.david.dfm.elevation.domain.ElevationRepository
 import gc.david.dfm.elevation.domain.GetElevationByCoordinatesUseCase
+import gc.david.dfm.elevation.domain.LineOfSightCalculator
 import gc.david.dfm.elevation.presentation.ElevationViewModel
 import gc.david.dfm.geocoding.di.GOOGLE_API_CLIENT
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val elevationModule = module {
-    viewModel { ElevationViewModel(get(), get(), get(), get()) }
+    viewModel { ElevationViewModel(get(), get(), get(), get(), get(), get()) }
     factory { GetElevationByCoordinatesUseCase(get()) }
+    factory { LineOfSightCalculator() }
     factory { ElevationEntityDataMapper() }
     single<ElevationRepository> { BaseElevationRepository(get(), get()) }
     single { ElevationRemoteDataSource(get(), get(GOOGLE_API_CLIENT)) }

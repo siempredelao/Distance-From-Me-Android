@@ -20,11 +20,11 @@ import android.content.Context
 import gc.david.dfm.R
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.core.settings.domain.model.CameraAnimation
-import gc.david.dfm.distance.domain.model.DistanceMode
 import gc.david.dfm.main.presentation.model.CameraUpdate
 import gc.david.dfm.main.presentation.model.DrawDistanceUiModel
 import gc.david.dfm.main.presentation.model.MapUiState
 import gc.david.dfm.main.presentation.model.MarkerData
+import gc.david.dfm.main.presentation.model.PolygonData
 import gc.david.dfm.main.presentation.model.PolylineData
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -41,12 +41,14 @@ class MapStateMapper(private val context: Context) {
      */
     fun toMapUiState(model: DrawDistanceUiModel): MapUiState {
         val markers = createMarkers(model)
-        val polylines = createPolylines(model)
+        val polylines = toPolylines(model.positionList, model.source)
+        val polygon = model.closedShape?.let { toPolygon(model.positionList, model.source) }
         val cameraUpdate = createCameraUpdate(model)
 
         return MapUiState(
             markers = markers,
             polylines = polylines,
+            polygon = polygon,
             cameraUpdate = cameraUpdate,
             clearMap = true
         )
@@ -56,23 +58,21 @@ class MapStateMapper(private val context: Context) {
         val coordinates = model.positionList
         if (coordinates.isEmpty()) return persistentListOf()
 
+        // Every point is marked, so that the user can move it, except the location that the path starts from. The ends
+        // have a pin and the points in between a dot.
         return buildList {
             coordinates.forEachIndexed { index, coordinate ->
                 val isLastMarker = index == coordinates.lastIndex
-                // Show marker at start (for DATABASE or FROM_ANY_POINT) or at end
-                val shouldShowMarker =
-                    (index == 0 && (model.source == DrawDistanceUiModel.Source.DATABASE ||
-                            model.distanceMode == DistanceMode.FROM_ANY_POINT)) ||
-                            isLastMarker
+                if (index == 0 && model.startsAtLocation) return@forEachIndexed
 
-                if (shouldShowMarker) {
-                    add(
-                        MarkerData(
-                            position = coordinate.toUiModel(),
-                            infoWindow = createInfoWindow(isLastMarker, model)
-                        )
+                add(
+                    MarkerData(
+                        position = coordinate.toUiModel(),
+                        index = index,
+                        infoWindow = createInfoWindow(isLastMarker, model),
+                        icon = if (index == 0 || isLastMarker) MarkerData.Icon.PIN else MarkerData.Icon.DOT
                     )
-                }
+                )
             }
         }.toImmutableList()
     }
@@ -80,16 +80,24 @@ class MapStateMapper(private val context: Context) {
     private fun createInfoWindow(isLastMarker: Boolean, model: DrawDistanceUiModel) =
         when {
             !isLastMarker -> MarkerData.InfoWindow.None
+            // A shape tells its area first, since that is what closing it was for
+            model.closedShape != null -> MarkerData.InfoWindow.Visible(
+                title = model.closedShape.areaLabel,
+                snippet = model.closedShape.perimeterLabel
+            )
             model.distanceName.isBlank() -> MarkerData.InfoWindow.Visible(title = model.formattedDistance)
             else -> MarkerData.InfoWindow.Visible(title = model.distanceName, snippet = model.formattedDistance)
         }
 
-    private fun createPolylines(model: DrawDistanceUiModel): ImmutableList<PolylineData> {
-        val coordinates = model.positionList
+    /** The lines that join [coordinates] one after the other, without the markers or the camera. */
+    fun toPolylines(
+        coordinates: List<Coordinates>,
+        source: DrawDistanceUiModel.Source
+    ): ImmutableList<PolylineData> {
         if (coordinates.size < 2) return persistentListOf()
 
         val lineWidth = context.resources.getDimension(R.dimen.map_line_width)
-        val color = createLineColor(model.source)
+        val color = createLineColor(source)
 
         return buildList {
             for (i in 0 until coordinates.lastIndex) {
@@ -104,6 +112,14 @@ class MapStateMapper(private val context: Context) {
             }
         }.toImmutableList()
     }
+
+    /** The shape that [coordinates] enclose, which are the corners of a closed shape: at least three. */
+    fun toPolygon(coordinates: List<Coordinates>, source: DrawDistanceUiModel.Source) =
+        PolygonData(
+            points = coordinates.map(Coordinates::toUiModel).toImmutableList(),
+            color = createLineColor(source),
+            strokeWidth = context.resources.getDimension(R.dimen.map_line_width)
+        )
 
     private fun createLineColor(source: DrawDistanceUiModel.Source) =
         when (source) {

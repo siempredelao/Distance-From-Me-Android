@@ -28,7 +28,7 @@
     <string name="link_open_source_licenses">Open-Source-Lizenzen ansehen</string>
     <string name="link_privacy_policy">Datenschutzerklärung</string>
     <string name="whats_new_title">Neuigkeiten</string>
-    <string name="whats_new_message">Die App gibt es jetzt auf Polnisch, Griechisch und Rumänisch, und sie folgt dem dunklen Design deines Smartphones. Ab Android 13 kannst du ihre Sprache in den Einstellungen deines Smartphones wählen. Eine Rückgängig-Schaltfläche entfernt den letzten Punkt, das Höhenprofil ist übersichtlicher, die App funktioniert besser mit TalkBack, und viele kleine Korrekturen machen sie zuverlässiger.</string>
+    <string name="whats_new_message">Drücke lange auf einen Punkt und ziehe ihn, um ihn zu verschieben, füge einen Punkt anhand von Entfernung und Richtung hinzu und schließe drei oder mehr Punkte zu einer Form, um ihre Fläche und ihren Umfang zu sehen. Bei zwei Punkten kann das Höhendiagramm zeigen, ob das Gelände die Sicht blockiert. Hinweise lassen jetzt mehr Platz für die Karte.</string>
     <string name="translations_title">Übersetzungen</string>
     <string name="translations_message">Diese App ist in mehreren Sprachen verfügbar. Wenn du einen Fehler findest oder eine bessere Übersetzung vorschlagen möchtest, tippe hier, um mir eine E-Mail zu schreiben.</string>
     <string name="translations_email_subject">Übersetzungsfeedback für Distance From Me</string>

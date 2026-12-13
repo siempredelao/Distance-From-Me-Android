@@ -1,0 +1,7 @@
+- Appuyez longuement sur un point et faites-le glisser pour le déplacer
+- Ajoutez un point à partir d'une distance et d'un cap
+- Fermez vos points en une figure pour voir son aire et son périmètre
+- Voyez si le terrain bloque la vue entre deux points
+- Les conseils laissent plus de place à la carte
+- Mieux adaptée aux tablettes et aux téléphones pliables
+- Le bouton Annuler ne se déplace plus pendant que vous l'utilisez

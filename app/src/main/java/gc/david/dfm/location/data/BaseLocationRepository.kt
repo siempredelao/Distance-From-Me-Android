@@ -17,6 +17,8 @@ package gc.david.dfm.location.data
 
 import android.annotation.SuppressLint
 import android.location.Location
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -50,9 +52,7 @@ class BaseLocationRepository(
                 .addOnSuccessListener(DIRECT_EXECUTOR) { location ->
                     location?.let { trySend(it.toCoordinates()) }
                 }
-                .addOnFailureListener(DIRECT_EXECUTOR) {
-                    Timber.tag(TAG).e(it, "Could not get the last location")
-                }
+                .addOnFailureListener(DIRECT_EXECUTOR, ::logLastLocationFailure)
 
             fusedLocationClient.requestLocationUpdates(locationRequest(), DIRECT_EXECUTOR, callback)
         } catch (e: SecurityException) {
@@ -62,6 +62,18 @@ class BaseLocationRepository(
 
         awaitClose { fusedLocationClient.removeLocationUpdates(callback) }
     }.distinctUntilChanged()
+
+    private fun logLastLocationFailure(error: Exception) {
+        if (error.isPlayServicesUnavailable()) {
+            // The device's Play services can't serve the location API, which the app can't fix, so it is no report
+            Timber.tag(TAG).w("Could not get the last location, Play services unavailable: %s", error)
+        } else {
+            Timber.tag(TAG).e(error, "Could not get the last location")
+        }
+    }
+
+    private fun Exception.isPlayServicesUnavailable() =
+        this is ApiException && statusCode in PLAY_SERVICES_UNAVAILABLE_STATUS_CODES
 
     private fun locationRequest() =
         LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, UPDATE_INTERVAL_MILLIS)
@@ -75,6 +87,14 @@ class BaseLocationRepository(
         const val TAG = "BaseLocationRepository"
         const val UPDATE_INTERVAL_MILLIS = 5_000L
         const val MIN_UPDATE_INTERVAL_MILLIS = 1_000L
+
+        val PLAY_SERVICES_UNAVAILABLE_STATUS_CODES = setOf(
+            ConnectionResult.API_UNAVAILABLE,
+            ConnectionResult.SERVICE_INVALID,
+            ConnectionResult.SERVICE_MISSING,
+            ConnectionResult.SERVICE_DISABLED,
+            ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED
+        )
 
         // trySend is thread-safe, so results can be handled on whichever thread delivers them
         val DIRECT_EXECUTOR = Executor(Runnable::run)

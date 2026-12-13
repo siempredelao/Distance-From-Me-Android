@@ -54,4 +54,38 @@ class ElevationUiModelTest {
         assertNull(model.lowest)
         assertNull(model.highest)
     }
+
+    @Test
+    fun `the chart plots the profile alone when there is no line of sight`() {
+        val model = ElevationUiModel(persistentListOf(74.0, 9.0, 377.0), "m")
+
+        assertEquals(persistentListOf(74.0, 9.0, 377.0), model.plottedValues)
+    }
+
+    @Test
+    fun `the chart plots the line of sight with the profile, so that its range fits both`() {
+        val sightLine = persistentListOf(75.7, 420.0, -60.0)
+        val model = ElevationUiModel(
+            persistentListOf(74.0, 9.0, 377.0),
+            "m",
+            LineOfSightUiModel.Clear(sightLine),
+            isLineOfSightShown = true
+        )
+
+        assertEquals(persistentListOf(74.0, 9.0, 377.0, 75.7, 420.0, -60.0), model.plottedValues)
+        // The range of the profile itself, for what is read out, doesn't include it
+        assertEquals(9.0, model.lowest)
+        assertEquals(377.0, model.highest)
+    }
+
+    @Test
+    fun `a line of sight that is not shown isn't plotted, but is still there to show`() {
+        val clear = LineOfSightUiModel.Clear(persistentListOf(75.7, 420.0, -60.0))
+        val model = ElevationUiModel(persistentListOf(74.0, 9.0, 377.0), "m", clear)
+
+        assertEquals(persistentListOf(74.0, 9.0, 377.0), model.plottedValues)
+        assertNull(model.shownLineOfSight)
+        assertEquals(clear, model.lineOfSight)
+        assertEquals(clear, model.copy(isLineOfSightShown = true).shownLineOfSight)
+    }
 }

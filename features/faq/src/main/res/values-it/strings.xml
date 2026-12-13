@@ -36,4 +36,6 @@
     <string name="faq_answer_reset_map">Seleziona qualsiasi modalità di posizione nella barra laterale.</string>
     <string name="faq_question_gps_accuracy">Perché la mia posizione GPS non è precisa?</string>
     <string name="faq_answer_gps_accuracy">Questo problema potrebbe essere legato al sensore GPS del tuo dispositivo.</string>
+    <string name="faq_question_line_of_sight">Quanto è affidabile la linea di vista del grafico di elevazione?</string>
+    <string name="faq_answer_line_of_sight">Conosce solo il terreno. I dati di elevazione non includono edifici, alberi né altre costruzioni, quindi in una città o in un bosco può indicare che la vista è libera senza che lo sia. La linea di vista esamina 100 punti del percorso, per cui una collina stretta tra due di essi può passare inosservata. Sul mare i dati di elevazione indicano la profondità del fondale, non la superficie dell\'acqua, quindi tra una costa e l\'altra il risultato non è affidabile. Usala come orientamento per colline, valli e la curvatura della Terra.</string>
 </resources>

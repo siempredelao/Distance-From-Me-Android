@@ -5,6 +5,10 @@ Funktionen:
 - Fügen Sie beliebig viele Punkte hinzu, um eine Strecke aus geraden Linien zu messen
 - Suchen Sie einen Ort nach Namen oder Adresse
 - Sehen Sie das Höhenprofil der Entfernung
+- Verschieben Sie jeden hinzugefügten Punkt durch Ziehen oder machen Sie den letzten rückgängig
+- Fügen Sie einen Punkt anhand von Entfernung und Richtung hinzu
+- Schließen Sie eine Form, um ihre Fläche und ihren Umfang zu sehen
+- Prüfen Sie, ob das Gelände die Sicht zwischen zwei Punkten blockiert
 - Sehen Sie die Adressen und Koordinaten des ersten und letzten Punkts
 - Speichern Sie Ihre Entfernungen mit einem Namen und laden Sie sie später wieder
 - Teilen Sie eine Entfernung mit Ihren Freunden

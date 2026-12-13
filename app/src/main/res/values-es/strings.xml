@@ -38,6 +38,8 @@
     <string name="fab_show_chart_description">Mostrar gráfico de elevación</string>
     <string name="fab_my_location_description">Mi ubicación</string>
     <string name="fab_undo_description">Deshacer último punto</string>
+    <string name="fab_close_shape_description">Cerrar figura</string>
+    <string name="fab_project_point_description">Proyectar un punto</string>
     <string name="menu_about_title">Acerca de</string>
     <string name="menu_help_feedback_title">Ayuda y comentarios</string>
     <string name="permission_rationale_title">Se requiere permiso de ubicación</string>
@@ -49,11 +51,25 @@
     <string name="toast_no_internet_connection">Sin conexión a Internet</string>
     <string name="play_services_not_supported">Este dispositivo no es compatible con Google Play Services.</string>
 
+    <!-- PROJECT A POINT DIALOG -->
+    <string name="dialog_project_point_title">Proyectar un punto</string>
+    <string name="dialog_project_point_distance_label">Distancia (%1$s)</string>
+    <string name="dialog_project_point_distance_error">Introduzca una distancia mayor que 0</string>
+    <string name="dialog_project_point_bearing_label">Rumbo (°)</string>
+    <string name="dialog_project_point_bearing_supporting">En sentido horario desde el norte: 0° es el norte, 90° es el este</string>
+    <string name="dialog_project_point_bearing_error">Introduzca un rumbo de 0 a 360</string>
+    <string name="dialog_project_point_confirm">Proyectar</string>
+    <string name="dialog_project_point_cancel">Cancelar</string>
+
     <!-- MAP HINTS -->
     <string name="map_hint_waiting_for_location">Esperando su posición…</string>
     <string name="map_hint_measure_from_location">Mantenga pulsado un lugar para medir la distancia desde donde está</string>
     <string name="map_hint_start_anywhere">Toque un lugar para empezar a medir</string>
     <string name="map_hint_add_or_finish">Toque para añadir puntos, o mantenga pulsado el último para terminar</string>
     <string name="map_hint_open_details">Toque la etiqueta para ver las direcciones, compartir la distancia o guardarla</string>
+    <string name="map_hint_adjust_points">Mantenga pulsado un punto y arrástrelo para moverlo</string>
+    <string name="map_hint_line_of_sight">Toque el ojo del gráfico de elevación para ver si el terreno tapa la vista</string>
+    <string name="map_shape_area">Área: %1$s</string>
+    <string name="map_shape_perimeter">Perímetro: %1$s</string>
     <string name="map_hint_close">Cerrar consejo</string>
 </resources>

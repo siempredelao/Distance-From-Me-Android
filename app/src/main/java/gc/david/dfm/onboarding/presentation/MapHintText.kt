@@ -28,4 +28,6 @@ val MapHint.textRes: Int
         MapHint.START_ANYWHERE -> R.string.map_hint_start_anywhere
         MapHint.ADD_OR_FINISH -> R.string.map_hint_add_or_finish
         MapHint.OPEN_DETAILS -> R.string.map_hint_open_details
+        MapHint.ADJUST_POINTS -> R.string.map_hint_adjust_points
+        MapHint.LINE_OF_SIGHT -> R.string.map_hint_line_of_sight
     }

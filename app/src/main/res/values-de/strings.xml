@@ -38,6 +38,8 @@
     <string name="fab_show_chart_description">Diagramm anzeigen</string>
     <string name="fab_my_location_description">Mein Standort</string>
     <string name="fab_undo_description">Letzten Punkt rückgängig machen</string>
+    <string name="fab_close_shape_description">Form schließen</string>
+    <string name="fab_project_point_description">Punkt projizieren</string>
     <string name="menu_about_title">Info</string>
     <string name="menu_help_feedback_title">Hilfe &amp; Feedback</string>
     <string name="permission_rationale_title">Standortberechtigung erforderlich</string>
@@ -49,11 +51,25 @@
     <string name="toast_no_internet_connection">Keine Internetverbindung</string>
     <string name="play_services_not_supported">Dieses Gerät wird von Google Play Services nicht unterstützt.</string>
 
+    <!-- PROJECT A POINT DIALOG -->
+    <string name="dialog_project_point_title">Punkt projizieren</string>
+    <string name="dialog_project_point_distance_label">Entfernung (%1$s)</string>
+    <string name="dialog_project_point_distance_error">Geben Sie eine Entfernung größer als 0 ein</string>
+    <string name="dialog_project_point_bearing_label">Richtung (°)</string>
+    <string name="dialog_project_point_bearing_supporting">Im Uhrzeigersinn von Norden: 0° ist Norden, 90° ist Osten</string>
+    <string name="dialog_project_point_bearing_error">Geben Sie eine Richtung von 0 bis 360 ein</string>
+    <string name="dialog_project_point_confirm">Projizieren</string>
+    <string name="dialog_project_point_cancel">Abbrechen</string>
+
     <!-- MAP HINTS -->
     <string name="map_hint_waiting_for_location">Warten auf Ihre Position…</string>
     <string name="map_hint_measure_from_location">Drücken Sie lange auf einen Ort, um die Entfernung von Ihrer Position zu messen</string>
     <string name="map_hint_start_anywhere">Tippen Sie auf einen Ort, um mit der Messung zu beginnen</string>
     <string name="map_hint_add_or_finish">Tippen Sie, um Punkte hinzuzufügen, oder drücken Sie zum Beenden lange auf den letzten</string>
     <string name="map_hint_open_details">Tippen Sie auf die Beschriftung, um die Adressen zu sehen oder die Entfernung zu teilen oder zu speichern</string>
+    <string name="map_hint_adjust_points">Drücken Sie lange auf einen Punkt und ziehen Sie ihn, um ihn zu verschieben</string>
+    <string name="map_hint_line_of_sight">Tippen Sie auf das Auge im Höhendiagramm, um zu sehen, ob das Gelände die Sicht blockiert</string>
+    <string name="map_shape_area">Fläche: %1$s</string>
+    <string name="map_shape_perimeter">Umfang: %1$s</string>
     <string name="map_hint_close">Hinweis schließen</string>
 </resources>
