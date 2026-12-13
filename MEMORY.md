@@ -20,7 +20,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
-- [Next release notes](next-release-notes.md) — 4.2.0 (code 37) released and published on Google Play (user confirmed 2026-12-11): tagged, merged, GitHub release done; take screenshots on the API 36 emulator
+- [Next release notes](next-release-notes.md) — 4.3.0 (code 38) uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; listing upload, promotion pending; take screenshots on the API 36 emulator
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
 - [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
@@ -33,8 +33,9 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
 - [Ninth plan](ninth-plan.md) — approved 2026-12-11, completed 2026-12-12: split MainViewModel and MainScreen; Konsist limits view model and composable params
 - [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
-- [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
+- [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
+- [Promo video](promo-video.md) — tablet videos (en, es) on YouTube, video.txt set 2026-12-13, listing upload pending; how they were recorded
 ```
 
 ## check-long-device-runs.md
@@ -329,12 +330,12 @@ Ideas the user wants in a future plan (not approved as steps yet):
 
 - DONE 2026-12-09 (commit "Show the chart button above Undo so that Undo keeps its place", local until pushed): the Undo and chart FABs were swapped; the column is now chart, Undo, my location from top to bottom
   - measured on the API 36 emulator: Undo used to jump up 198 px when the elevation profile arrived; now it stays put
-  - the store pictures 1-distance, 3-points and 4-elevation show these FABs, so retake the phone and tablet sets in the release that ships it
+  - the store pictures 1-distance, 3-points and 4-elevation show these FABs, retaken for 4.3.0 on 2026-12-13
 - Contact email: the privacy policy now says davidaguiargonzalez+distancefromme@gmail.com
   - DONE by the user, commit 05a9a0c6 "Update privacy policy email" (2026-12-09), local until pushed
   - the app and the listing link to `PRIVACY_POLICY.md` on `master`, so the new address is public only once develop is merged into master (next release)
   - the About screen's contact link (`AboutActivity.kt:68`, mailto) also uses the new address: done by the user, commit 01d8e62b "Update email in about screen"; it ships with the next release (4.2.0 still has the old one)
-  - not in the repo, the user's to check: the contact email in Play Console
+  - DONE: the Play Console forms use the new address too (user confirmed 2026-12-13)
 - Geocoding sends no `language` parameter (found during the 4.2.0 work)
 - DONE in the [[ninth-plan]] (2026-12-12): too many `MainScreen` listeners (now `MainScreenActions` groups, 11 params) and the label formatting out of `MainViewModel` (`MapLabelsMapper`); the separate flows became `MapButtonsUiState`; Konsist limits the sizes now
 - In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10; the user only wants it kept as an idea
@@ -817,43 +818,40 @@ Keep memory files scannable: group progress under headings and use unordered lis
 ```markdown
 ---
 name: next-release-notes
-description: "Release 4.2.0 (version code 37, the first with Polish, Greek and Romanian): what was done, the screenshot lesson (use the API 36 emulator), and what the next release needs (Play Console Data safety for Firebase Performance)"
+description: "Release 4.3.0 (code 38): uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; store listing and promotion pending; screenshot lessons (API 36 emulator, 8 pictures, about 4 hours)"
 metadata:
   node_type: memory
   type: project
   originSessionId: 751e8db2-0c33-489b-b929-5aac6a1c933b
-  modified: 2026-12-11T09:23:30.292Z
+  modified: 2026-12-13T12:48:25.124Z
 ---
 
-Release 4.2.0 (code 37), 2026-12-08 and 2026-12-09:
+Release 4.3.0 (code 38)
 
-- Phase 1 and phase 2 of RELEASING.md are done
-  - commits: f1bd6cf3 "Write the release notes of 4.2.0", 142dd098 "Version 37 (4.2.0) final"
-  - tag `v4.2.0` on 142dd098, merged into master (a23b58d8, `--no-ff`), pushed
-  - `develop` fast-forwarded to master and pushed; RELEASING Phase 2 now has steps 4 (develop to master) and 5 (ask, then create the GitHub release), commit 0c489522
-  - GitHub release "Version 4.2" written by hand (What's new / Fixes / Changes / Under the hood / Full changelog link), like 4.1.0
-  - `upload_release.sh --validate-only` passed (only the Ruby 3.2 and JKS keystore warnings); the user uploaded the bundle to open testing
-  - `upload_store_listing.sh --track beta --validate-only` passed (10 listings, 210 screenshots)
-- Published: the user said on 2026-12-11 that 4.2.0 is live on Google Play, so nothing is left pending for this release
+- Phase 1 done and the bundle uploaded to open testing by the user, 2026-12-13
+- Phase 2 done 2026-12-13: tag `v4.3.0` on 6a8ae81a, `master` and `develop` pushed at merge c6824b59
+- GitHub release "Version 4.3" created 2026-12-13
+- Pending
+  - the user reviews the screenshot grids; then `upload_store_listing.sh --track beta` (texts and pictures)
+  - the user promotes to production
+- Done by the user, 2026-12-13
+  - Data safety form sent
+  - contact email with `+distancefromme` in all the Play Console forms
+- Store pictures now 8 per set: distance, area (Santa María de Guía, 0.5 mi², user's choice), elevation with line of sight (user fine with "blocked after 59.80 yd"), points, details, saved, loaded, start
+- Release 4.2.0 is live on Google Play (user confirmed 2026-12-11)
 - The master merge is done in a temporary worktree, because the uncommitted MEMORY.md stops `git checkout master`
 
-Screenshot lesson (the 4.2.0 blocker):
-- Take store screenshots on `Pixel_4a_API_36`, not `Pixel_4a_API_37`
-  - API 37's Gboard 17.2 follows the app's per-app language ("PT • EN") and changes or drops injected keys in Portuguese ("Auditório", "Auditorio Alfredo Kr"), with or without the app's LocaleConfig
-  - API 36's Gboard 15.1 types the canned names as they are, in pt, de and pl
-  - tried and failed on API 37: disabling Gboard (the voice keyboard reports an IME shown, so the script's BACK closes the search), `hw.keyboard = yes`, clearing Gboard's data, hiding the keyboard first, and `KeyboardOptions(autoCorrectEnabled = false)`
-- 4.1.0's screenshots worked because they were taken on API 36, before the API 37 AVD existed (2026-11-29)
-- A full run is 30 sets (10 languages × phone, tablet-7, tablet-10), about 3 hours in the background
+Screenshot lessons:
+- Take them on `Pixel_4a_API_36`, not API 37: its Gboard follows the app's language and changes typed names
+- A full run is 30 sets, about 8 minutes each, 4 hours in all, in the background
+- A stale cached location on the emulator put the start picture in Paris; a second run fixed it
+- The grids are over 8000 pixels: scale them down before sending them with SendUserFile
 
 Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]], [[check-long-device-runs]], [[develop-recreated-after-release]], [[future-plan-ideas]].
 
-- Store screenshots to retake at the next release (eighth plan, checked 2026-12-11): top bar with the hint pill, the FAB column (chart, close shape, project, undo, location), middle-point dots, the shape with area, the chart (124 dp with the eye when a path has two points)
-  - `scripts/store_screenshots.py` finds controls by text and `close_hint()` closes only ONE hint: a drawn distance now has up to two more hints after OPEN_DETAILS (ADJUST_POINTS, and LINE_OF_SIGHT while the chart shows the eye), so check the pictures for a leftover pill; not run, needs the fastlane setup
-  - the Elevation API key was over quota on 2026-12-10, check before taking the elevation picture
+## 4.3.0 is the first with Firebase Performance ([[tenth-plan]])
 
-## Next release: the first with Firebase Performance ([[tenth-plan]])
-
-Remind the user of these at the next release; Play Console is theirs.
+The user sent the Data safety form on 2026-12-13; and confirmed that the privacy policy URL is right. Play Console is theirs.
 
 - Play Console > the app > App content > Data safety > Start (or manage), then check these data types
   - Location > Approximate location (Google derives the country from the IP)
@@ -954,6 +952,33 @@ Finish the current plan step (verified, and committed or explicitly parked by th
 
 **Why:** on 2026-11-21 I began step 3 of [[konsist-cleanup-series]] while step 2 was still waiting on emulator verification and a commit decision. The user stopped me ("We haven't finished with the previous part", "Let's go one step at a time") and the step 3 edits had to be stashed.
 **How to apply:** while blocked on the current step, report the blocker and wait. Related: [[commit-only-what-is-asked]].
+```
+
+## promo-video.md
+
+```markdown
+---
+name: promo-video
+description: Tablet landscape promo video made 2026-12-13 (~/distance-from-me-tablet.mp4); how it was recorded and the line-of-sight path that shows green and red
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 7dae9ff8-5fd4-4248-a3c7-c840f947e94b
+  modified: 2026-12-13T12:48:22.912Z
+---
+
+- Asked by the user on 2026-12-13: a video like the store listing's, in landscape tablet format
+- Result: `~/distance-from-me-tablet.mp4` (English) and `~/distance-from-me-tablet-es.mp4` (Spanish), 1920x1080, about 64 s, silent, a `.gif` beside each
+- Uploaded by the user on 2026-12-13: English `0Xa3Kggyurg`, Spanish `UA936RO-RSk`
+  - `video.txt` set and committed (291783e9, not pushed): English for en-GB, de-DE, el-GR, pl-PL; Spanish for es-ES, ca, fr-FR, it-IT, pt-PT, ro
+  - both visible (YouTube oEmbed 200) on 2026-12-13, after the user made the English one public
+  - Pending: the user's listing upload
+- Recorded on the API 36 emulator with the 10" tablet window (1920x1080 @240), `screenshots` build
+- Line of sight with a long green part: from Roque Nublo (27.9703,-15.6130) to Agaete, green 3.66 mi of 10.42 mi
+  - needs real elevation: the canned profile to Guía is blocked after 60 yd
+  - temporary build without the two canned repositories in `ScreenshotsApplication.kt`, then reverted
+- The recording scripts were only in the session's scratchpad
+- Spanish cut: the results list of Agaete is removed, as Google names "Spain" in English (no `language` parameter)
 ```
 
 ## replace-geocoding-api.md
