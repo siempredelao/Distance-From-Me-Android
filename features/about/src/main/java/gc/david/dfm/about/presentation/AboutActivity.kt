@@ -25,7 +25,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import gc.david.dfm.about.R
 import gc.david.dfm.about.presentation.screen.AboutScreen
 import gc.david.dfm.designsystem.DfmTheme
@@ -34,11 +36,13 @@ import gc.david.dfm.support.android.tryStartActivity
 import gc.david.dfm.support.navigation.Navigator
 import gc.david.dfm.support.navigation.Route
 import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
 import gc.david.dfm.support.android.R as SupportAndroidR
 
 class AboutActivity : ComponentActivity() {
 
+    private val viewModel: AboutViewModel by viewModel()
     private val navigator: Navigator by inject { parametersOf(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,13 +53,12 @@ class AboutActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
         )
 
-        val versionName = packageManager.getPackageInfo(packageName, 0).versionName
-            ?: getString(R.string.version_unknown)
-
         setContent {
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
             DfmTheme {
                 AboutScreen(
-                    versionName = versionName,
+                    uiState = uiState,
                     onBack = { onBackPressedDispatcher.onBackPressed() },
                     onOpenLink = { url ->
                         openOrToast(
@@ -79,6 +82,11 @@ class AboutActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        viewModel.onStart()
     }
 
     private fun openOrToast(intent: Intent, @StringRes noAppMessage: Int) {

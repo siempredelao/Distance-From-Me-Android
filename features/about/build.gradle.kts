@@ -17,6 +17,7 @@
 plugins {
     alias(libs.plugins.dfm.android.library)
     alias(libs.plugins.dfm.android.compose)
+    alias(libs.plugins.dfm.unit.test)
 }
 
 android {
@@ -30,8 +31,12 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel)
+    implementation(libs.koin)
     implementation(libs.koin.android)
     implementation(project(":core:design-system"))
     implementation(project(":support:android"))
     implementation(project(":support:navigation"))
+    implementation(project(":support:remote-config"))
 }

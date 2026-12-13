@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import gc.david.dfm.about.R
+import gc.david.dfm.about.presentation.model.AboutUiState
 import gc.david.dfm.designsystem.ContentMaxWidth
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.designsystem.Spacing
@@ -68,7 +69,7 @@ import gc.david.dfm.designsystem.plus
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
-    versionName: String,
+    uiState: AboutUiState,
     onBack: () -> Unit,
     onOpenLink: (String) -> Unit,
     onOpenEmail: () -> Unit,
@@ -117,7 +118,7 @@ fun AboutScreen(
             item {
                 InfoCard(
                     title = stringResource(R.string.version_title),
-                    text = versionName,
+                    text = uiState.versionName,
                 )
             }
             item {
@@ -128,6 +129,7 @@ fun AboutScreen(
             }
             item {
                 LinksCard(
+                    showVideoTutorial = uiState.showVideoTutorial,
                     onOpenLink = onOpenLink,
                     onOpenSourceLicenses = onOpenSourceLicenses,
                 )
@@ -223,6 +225,7 @@ private const val PRIVACY_POLICY_URL =
 
 @Composable
 private fun LinksCard(
+    showVideoTutorial: Boolean,
     onOpenLink: (String) -> Unit,
     onOpenSourceLicenses: () -> Unit,
 ) {
@@ -239,12 +242,14 @@ private fun LinksCard(
             onClick = { onOpenLink(GITHUB_PROFILE_URL) },
         )
 
-        // The label says the video's language, and each translation picks its video
-        val videoTutorialUrl = stringResource(R.string.link_video_tutorial_url)
-        LinkAction(
-            label = stringResource(R.string.link_video_tutorial),
-            onClick = { onOpenLink(videoTutorialUrl) },
-        )
+        if (showVideoTutorial) {
+            // The label says the video's language, and each translation picks its video
+            val videoTutorialUrl = stringResource(R.string.link_video_tutorial_url)
+            LinkAction(
+                label = stringResource(R.string.link_video_tutorial),
+                onClick = { onOpenLink(videoTutorialUrl) },
+            )
+        }
 
         LinkAction(
             label = stringResource(R.string.link_google_play),
@@ -289,7 +294,21 @@ private fun LinkAction(
 private fun AboutScreenPreview() {
     DfmTheme {
         AboutScreen(
-            versionName = "1.0.0",
+            uiState = AboutUiState(versionName = "1.0.0", showVideoTutorial = false),
+            onBack = {},
+            onOpenLink = {},
+            onOpenEmail = {},
+            onOpenSourceLicenses = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun AboutScreenWithVideoTutorialPreview() {
+    DfmTheme {
+        AboutScreen(
+            uiState = AboutUiState(versionName = "1.0.0", showVideoTutorial = true),
             onBack = {},
             onOpenLink = {},
             onOpenEmail = {},
