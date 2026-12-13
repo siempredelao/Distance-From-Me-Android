@@ -35,7 +35,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
-- [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 next
+- [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 next
 - [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
 ```
 
@@ -265,6 +265,7 @@ Eleventh plan: show or hide the About screen's video tutorial link remotely.
 - Step 1 committed 2c3d09a0 (link), memory dump 6248eafa; About lint and Konsist passed before it
 - Step 2 committed 5d18d747 (`:support:remote-config`); release interval 1 h, chosen by the user; minified release run still to do (ask first, final check)
 - Step 3 committed 45a60850 (`AboutViewModel`, gate); checked en and es with the parameter `true`; the user set it up in the console
+- Step 4 committed 44f9c20e (privacy policy, text approved); the country sent is the device's setting, not from the IP as the plan says; Data safety to check at the next release
 - Before it, 1254b388 relaxed the use case rule (user approved): only `suspend` + `Flow` is forbidden
 - Parameter still `true` in the console on 2026-12-13
 - Decisions by the user:
