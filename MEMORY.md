@@ -20,7 +20,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
-- [Next release notes](next-release-notes.md) — 4.3.0 (code 38) uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; listing upload, promotion pending; take screenshots on the API 36 emulator
+- [Next release notes](next-release-notes.md) — 4.3.0 (code 38) uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; listing uploaded; promotion pending; take screenshots on the API 36 emulator
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
 - [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
@@ -35,7 +35,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
 - [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
-- [Promo video](promo-video.md) — tablet videos (en, es) on YouTube, video.txt set 2026-12-13, listing upload pending; how they were recorded
+- [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
 ```
 
 ## check-long-device-runs.md
@@ -818,7 +818,7 @@ Keep memory files scannable: group progress under headings and use unordered lis
 ```markdown
 ---
 name: next-release-notes
-description: "Release 4.3.0 (code 38): uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; store listing and promotion pending; screenshot lessons (API 36 emulator, 8 pictures, about 4 hours)"
+description: "Release 4.3.0 (code 38): uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; store listing uploaded; promotion pending; screenshot lessons (API 36 emulator, 8 pictures, about 4 hours)"
 metadata:
   node_type: memory
   type: project
@@ -832,9 +832,9 @@ Release 4.3.0 (code 38)
 - Phase 2 done 2026-12-13: tag `v4.3.0` on 6a8ae81a, `master` and `develop` pushed at merge c6824b59
 - GitHub release "Version 4.3" created 2026-12-13
 - Pending
-  - the user reviews the screenshot grids; then `upload_store_listing.sh --track beta` (texts and pictures)
   - the user promotes to production
 - Done by the user, 2026-12-13
+  - listing uploaded, texts and 8 pictures per set (checked on Play with `supply init`)
   - Data safety form sent
   - contact email with `+distancefromme` in all the Play Console forms
 - Store pictures now 8 per set: distance, area (Santa María de Guía, 0.5 mi², user's choice), elevation with line of sight (user fine with "blocked after 59.80 yd"), points, details, saved, loaded, start
@@ -972,7 +972,13 @@ metadata:
 - Uploaded by the user on 2026-12-13: English `0Xa3Kggyurg`, Spanish `UA936RO-RSk`
   - `video.txt` set and committed (291783e9, not pushed): English for en-GB, de-DE, el-GR, pl-PL; Spanish for es-ES, ca, fr-FR, it-IT, pt-PT, ro
   - both visible (YouTube oEmbed 200) on 2026-12-13, after the user made the English one public
-  - Pending: the user's listing upload
+  - the user uploaded the listing with these (seen on Play 2026-12-13)
+- 2026-12-13: the user asked for arrows on what is pressed and a longer end card (now 4 s): `~/distance-from-me-tablet-arrows.mp4` and `-es-arrows.mp4`, 75 s
+  - added in the montage over the raw recordings (scratchpad only), no new recording
+  - uploaded by the user: English `P9448GgzVvE`, Spanish `pV0SJrWY9Fc`; both visible
+  - `video.txt` set with them and committed (aeccb310, not pushed)
+  - listing uploaded 2026-12-13 and checked with `supply init`: texts and videos match the repository
+  - Claude ran that upload (`--skip-images`, simulated terminal for the version prompt) on the user's yes for that one time
 - Recorded on the API 36 emulator with the 10" tablet window (1920x1080 @240), `screenshots` build
 - Line of sight with a long green part: from Roque Nublo (27.9703,-15.6130) to Agaete, green 3.66 mi of 10.42 mi
   - needs real elevation: the canned profile to Guía is blocked after 60 yd
