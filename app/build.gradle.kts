@@ -157,4 +157,5 @@ dependencies {
     implementation(project(":support:coroutines"))
     implementation(project(":support:navigation"))
 	implementation(project(":support:performance"))
+	implementation(project(":support:remote-config"))
 }

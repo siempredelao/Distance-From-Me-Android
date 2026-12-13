@@ -28,6 +28,7 @@ import gc.david.dfm.initializers.FirebaseInitializer
 import gc.david.dfm.initializers.Initializers
 import gc.david.dfm.initializers.LoggingInitializer
 import gc.david.dfm.initializers.MapInitializer
+import gc.david.dfm.initializers.RemoteConfigInitializer
 import gc.david.dfm.location.data.BaseLocationRepository
 import gc.david.dfm.location.data.DefaultPermissionChecker
 import gc.david.dfm.location.domain.LocationRepository
@@ -51,7 +52,15 @@ import org.koin.dsl.module
 
 val appModule = module {
 
-    single { arrayOf(DefaultUnitInitializer(get()), FirebaseInitializer(), LoggingInitializer(get()), MapInitializer()) }
+    single {
+        arrayOf(
+            DefaultUnitInitializer(get()),
+            FirebaseInitializer(),
+            LoggingInitializer(get()),
+            MapInitializer(),
+            RemoteConfigInitializer(get()),
+        )
+    }
     single { Initializers(get()) }
     single<DistanceModeRepository> { BaseDistanceModeRepository() }
     single { LocationServices.getFusedLocationProviderClient(androidContext()) }

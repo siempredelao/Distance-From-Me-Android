@@ -26,7 +26,7 @@ One step at a time, each explained before its first edit, shown with its diff an
   - `FirebaseRemoteFlags` implementation over `FirebaseRemoteConfig` (internal constructor taking the instance, public no-arg one, as `PerformanceTracer` does).
   - `fun refresh()`: `fetchAndActivate()`, fire and forget; a failure is only logged (Timber, as elsewhere), never thrown.
   - Default for an unknown key: `false`, Firebase's own default for booleans, so no defaults file is needed.
-  - Fetch interval: Firebase's default 12 h in release; short (for example 0) in `debug`, so changes in the console can be checked at once.
+  - Fetch interval: 1 h in release, so a change reaches users soon (Firebase's default is 12 h); short (for example 0) in `debug`, so changes in the console can be checked at once.
   - `remoteConfigModule` with `single<RemoteFlags>`, added to `startKoin` in `DFMApplication.kt`.
 - A `RemoteConfigInitializer` in `app/.../initializers`, registered in `appModule`, calls `refresh()` at start, after `FirebaseInitializer`.
 - Tests: `FirebaseRemoteFlagsTest` (reads the value; a failed fetch doesn't throw) with a mocked `FirebaseRemoteConfig`, as `PerformanceTracerTest`. No assertions on logging.
