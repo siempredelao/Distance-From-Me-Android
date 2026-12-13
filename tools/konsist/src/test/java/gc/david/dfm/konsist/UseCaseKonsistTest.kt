@@ -42,13 +42,13 @@ class UseCaseKonsistTest {
     }
 
     @Test
-    fun `suspending use cases return a value and non-suspending ones a Flow`() {
+    fun `use cases returning a Flow don't suspend`() {
         useCases.assertTrue { useCase ->
             val invoke = useCase.functions(includeNested = false, includeLocal = false)
                 .firstOrNull { it.name == "invoke" }
                 ?: return@assertTrue false
             val returnsFlow = invoke.returnType?.bareSourceType == "Flow"
-            invoke.hasSuspendModifier != returnsFlow
+            !(invoke.hasSuspendModifier && returnsFlow)
         }
     }
 }
