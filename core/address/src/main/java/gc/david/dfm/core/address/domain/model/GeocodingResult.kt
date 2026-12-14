@@ -46,6 +46,16 @@ enum class GeocodingError {
     UNKNOWN_ERROR
 }
 
+/**
+ * Keeps the first of the addresses of a [GeocodingResult.Found] that read the same, which is the one the API ranks
+ * first. For example, a town and its municipality have the same text, so nobody could choose between them.
+ */
+internal fun GeocodingResult.withoutRepeatedText(): GeocodingResult =
+    when (this) {
+        is GeocodingResult.Found -> GeocodingResult.Found(addresses.distinctBy(Address::formattedAddress))
+        GeocodingResult.NoResults, is GeocodingResult.Rejected -> this
+    }
+
 /** Keeps at most [maxAddresses] addresses of a [GeocodingResult.Found]; other results are unchanged. */
 internal fun GeocodingResult.limitedTo(maxAddresses: Int): GeocodingResult =
     when (this) {

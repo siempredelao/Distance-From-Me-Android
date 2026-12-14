@@ -53,6 +53,30 @@ class GetAddressCoordinatesByNameUseCaseTest {
     }
 
     @Test
+    fun `keeps the first of the addresses that read the same`() = runTest {
+        val town = Address("Agaete", Coordinates(28.1, -15.7))
+        val municipality = Address("Agaete", Coordinates(28.07, -15.69))
+        val other = Address("Teror", Coordinates(28.06, -15.55))
+        whenever(repository.getCoordinatesByName(LOCATION_NAME))
+            .thenReturn(GeocodingResult.Found(listOf(town, municipality, other)))
+
+        val result = useCase(LOCATION_NAME)
+
+        assertEquals(GeocodingResult.Found(listOf(town, other)), result)
+    }
+
+    @Test
+    fun `limits to five the addresses that are left after dropping the repeated ones`() = runTest {
+        val addresses = (1..10).map { Address("Address $it", Coordinates(it.toDouble(), it.toDouble())) }
+        whenever(repository.getCoordinatesByName(LOCATION_NAME))
+            .thenReturn(GeocodingResult.Found(listOf(addresses.first()) + addresses))
+
+        val result = useCase(LOCATION_NAME)
+
+        assertEquals(GeocodingResult.Found(addresses.take(5)), result)
+    }
+
+    @Test
     fun `limits Found to five addresses`() = runTest {
         val addresses = (1..10).map { Address("Address $it", Coordinates(it.toDouble(), it.toDouble())) }
         whenever(repository.getCoordinatesByName(LOCATION_NAME)).thenReturn(GeocodingResult.Found(addresses))

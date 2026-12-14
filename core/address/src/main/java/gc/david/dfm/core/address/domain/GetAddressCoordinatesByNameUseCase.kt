@@ -19,6 +19,7 @@ package gc.david.dfm.core.address.domain
 import gc.david.dfm.core.address.domain.model.GeocodingError
 import gc.david.dfm.core.address.domain.model.GeocodingResult
 import gc.david.dfm.core.address.domain.model.limitedTo
+import gc.david.dfm.core.address.domain.model.withoutRepeatedText
 import gc.david.dfm.geocoding.domain.IsGoogleApiEnabledUseCase
 
 class GetAddressCoordinatesByNameUseCase(
@@ -28,7 +29,9 @@ class GetAddressCoordinatesByNameUseCase(
 
     suspend operator fun invoke(locationName: String): GeocodingResult =
         if (isGoogleApiEnabled()) {
-            repository.getCoordinatesByName(locationName).limitedTo(MAX_BY_NAME)
+            repository.getCoordinatesByName(locationName)
+                .withoutRepeatedText()
+                .limitedTo(MAX_BY_NAME)
         } else {
             GeocodingResult.Rejected(GeocodingError.KILL_SWITCHED)
         }
