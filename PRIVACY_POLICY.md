@@ -43,7 +43,7 @@ When you share a distance or a shape, the app passes its addresses, coordinates 
 The app uses these services, which handle information under their own privacy policies:
 
 *   Google Maps Platform (maps, search, addresses and elevation) and Google Play services (location): [Google Privacy Policy](https://policies.google.com/privacy) and [Google Maps/Google Earth Additional Terms of Service](https://maps.google.com/help/terms_maps/)
-*   Google Play (app reviews): [Google Privacy Policy](https://policies.google.com/privacy)
+*   Google Play (app reviews and updates): [Google Privacy Policy](https://policies.google.com/privacy)
 *   Firebase Remote Config (app settings), Firebase Crashlytics (error reports) and Firebase Performance Monitoring (performance measurements): [Privacy and Security in Firebase](https://firebase.google.com/support/privacy)
 
 **Log Data**
@@ -97,7 +97,7 @@ These Services do not address anyone under the age of 13. I do not knowingly col
 
 I may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. I will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2026-12-13
+This policy is effective as of 2026-12-14
 
 **Contact Us**
 
