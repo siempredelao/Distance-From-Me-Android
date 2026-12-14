@@ -34,13 +34,14 @@ sealed interface ElevationResult {
 }
 
 /**
- * The Elevation API statuses that reject a request. Unlike the raw API status, it cannot hold a
- * successful status.
+ * Why a request was rejected: a status of the Elevation API, or [KILL_SWITCHED].
+ * Unlike the raw API status, it cannot hold a successful status.
  */
 enum class ElevationError {
     INVALID_REQUEST,
     OVER_DAILY_LIMIT,
     OVER_QUERY_LIMIT,
     REQUEST_DENIED,
+    KILL_SWITCHED,
     UNKNOWN_ERROR
 }

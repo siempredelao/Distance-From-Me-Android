@@ -17,7 +17,9 @@
 package gc.david.dfm.elevation.domain
 
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
+import gc.david.dfm.elevation.domain.model.ElevationError
 import gc.david.dfm.elevation.domain.model.ElevationResult
+import gc.david.dfm.geocoding.domain.IsGoogleApiEnabledUseCase
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
@@ -35,7 +37,11 @@ class GetElevationByCoordinatesUseCaseTest {
 
     private val repository = mock<ElevationRepository>()
 
-    private val useCase = GetElevationByCoordinatesUseCase(repository)
+    private val isGoogleApiEnabled = mock<IsGoogleApiEnabledUseCase> {
+        on { invoke() }.thenReturn(true)
+    }
+
+    private val useCase = GetElevationByCoordinatesUseCase(repository, isGoogleApiEnabled)
 
     @Test
     fun `rejects an empty coordinates list without calling the repository`() = runTest {
@@ -90,5 +96,15 @@ class GetElevationByCoordinatesUseCaseTest {
         val thrown = runCatching { useCase(listOf(Coordinates(0.0, 0.0))) }.exceptionOrNull()
 
         assertSame(exception, thrown)
+    }
+
+    @Test
+    fun `rejects the request without asking the repository when the Google APIs are disabled`() = runTest {
+        whenever(isGoogleApiEnabled()).thenReturn(false)
+
+        val result = useCase(listOf(Coordinates(0.0, 0.0)))
+
+        assertEquals(ElevationResult.Rejected(ElevationError.KILL_SWITCHED), result)
+        verifyNoInteractions(repository)
     }
 }
