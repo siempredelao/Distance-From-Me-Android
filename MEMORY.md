@@ -37,6 +37,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
 - [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 committed; plan completed 2026-12-13
 - [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
+- [Twelfth plan](twelfth-plan.md) — approved 2026-12-14: remote kill switch for Geocoding and Elevation; plan committed 18e0e34c; plan completed 2026-12-14
 ```
 
 ## check-long-device-runs.md
@@ -910,6 +911,12 @@ The user sent the Data safety form on 2026-12-13; and confirmed that the privacy
 - No change: advertising ID declaration and permissions (no `AD_ID`, no new permission)
 - After the release: Firebase console > Performance, check `map_load`, app start and the two Google requests; data under 4.2.0 is from the 2026-12-12 emulator test
 
+## Next release: remote switch for Geocoding and Elevation ([[twelfth-plan]])
+
+- Parameter `google_api_enabled` published 2026-12-14; its default must be `true` before promoting
+- The user removes the `-dev` condition after testing, or `debug` builds have no addresses or elevation
+- Screenshot builds obey the switch too: keep it `true` while taking them
+- Nothing for "What's new": it changes nothing while enabled
 ```
 
 ## ninth-plan.md
@@ -1366,6 +1373,31 @@ metadata:
 
 **Why:** the user reads English and Spanish well, so Spanish is the checked source for the languages closest to it (said 2026-11-26, when they rewrote the es-ES release notes for 4.1.0).
 **How to apply:** app strings, store listing texts and release notes alike (see [[fastlane-play-store-plan]]). Never commit translations before the user has approved the English and Spanish they come from.
+```
+
+## twelfth-plan.md
+
+```markdown
+---
+name: twelfth-plan
+description: "Approved 2026-12-14: remote kill switch for the Geocoding and Elevation calls (.claude/plans/google-api-kill-switch.md); plan committed 18e0e34c"
+metadata:
+  type: project
+---
+
+Plan: `.claude/plans/google-api-kill-switch.md`
+
+- Approved 2026-12-14, with the console condition "app version contains `-dev`" to test on debug only (no custom signal)
+- Plan committed 18e0e34c
+- Step 1 committed 940db69e (plan update f14527f2), step 2 committed 05ee50ec
+- Step 3 done 2026-12-14: parameter published, checked on the emulator (enabled build = same code with another versionNameSuffix)
+  - first try failed: the `-dev` condition value was not set to false in the console; check `files/frc_*_activate.json` with `run-as`
+- Step 4 done 2026-12-14: CLAUDE.md and memory updated, `testDebugUnitTest :tools:konsist:test lint assembleDebug` passed; plan completed
+- The user was asked to remove the `-dev` condition
+- Changed by the user: the check is in the use cases (not the repositories); `IsGoogleApiEnabledUseCase`, parameter `google_api_enabled`, default true in the app
+- Step 3 needs the user to create `google_api_enabled` (default true) in Firebase
+
+Related: [[eleventh-plan]], [[one-plan-step-at-a-time]].
 ```
 
 ## user-base-countries-languages.md
