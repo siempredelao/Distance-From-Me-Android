@@ -27,6 +27,7 @@ Modules are grouped by role, and each group only depends inwards: features on co
 | **Features** | |
 | `:features:about` | About screen and app information |
 | `:features:address` | Address search ViewModel |
+| `:features:app-update` | Offer of new versions from Google Play |
 | `:features:elevation` | Elevation profile feature |
 | `:features:faq` | FAQ / Help & Feedback feature |
 | `:features:feedback` | In-app review dialog |
@@ -79,7 +80,7 @@ For detailed branch coverage analysis, see [BRANCH_COVERAGE_REPORT.md](BRANCH_CO
 
 ```bash
 # Run all module tests with visual progress feedback, from the root of the repository
-printf "=== RUNNING ALL UNIT TESTS ===\n\n" && for module in core:address core:coordinates core:distances core:geocoding core:settings core:units features:address features:elevation features:opensource features:settings features:show-info support:android support:coroutines support:performance app; do printf "📦 Testing: %s\n" "$module"; ./gradlew :"$module":testDebugUnitTest --quiet 2>&1 > /dev/null && printf "✅ PASSED\n\n" || printf "❌ FAILED\n\n"; done && printf "=== TESTS COMPLETED ===\n"
+printf "=== RUNNING ALL UNIT TESTS ===\n\n" && for module in core:address core:coordinates core:distances core:geocoding core:settings core:units features:address features:app-update features:elevation features:opensource features:settings features:show-info support:android support:coroutines support:performance app; do printf "📦 Testing: %s\n" "$module"; ./gradlew :"$module":testDebugUnitTest --quiet 2>&1 > /dev/null && printf "✅ PASSED\n\n" || printf "❌ FAILED\n\n"; done && printf "=== TESTS COMPLETED ===\n"
 
 # Or run tests for all modules at once (debug variant; plain Kotlin modules run their `test` task)
 ./gradlew testDebugUnitTest
