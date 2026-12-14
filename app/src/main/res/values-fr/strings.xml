@@ -48,6 +48,8 @@
     <string name="permission_rationale_cancel">Annuler</string>
     <string name="snackbar_location_permission_needed">Cette fonctionnalité nécessite les autorisations de localisation.</string>
     <string name="snackbar_location_permission_action">Ouvrir les paramètres</string>
+    <string name="snackbar_update_ready">Une mise à jour est prête à être installée.</string>
+    <string name="snackbar_update_restart">Redémarrer</string>
     <string name="toast_no_internet_connection">Pas de connexion Internet</string>
     <string name="play_services_not_supported">Cet appareil n’est pas pris en charge par Google Play Services.</string>
 

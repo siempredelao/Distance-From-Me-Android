@@ -29,5 +29,9 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.coroutines)
     implementation(libs.koin)
+    implementation(libs.koin.android)
+    implementation(libs.lifecycle.viewmodel)
     implementation(libs.play.app.update)
+    implementation(libs.timber)
+    implementation(project(":support:coroutines"))
 }

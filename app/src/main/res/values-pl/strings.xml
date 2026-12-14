@@ -31,6 +31,8 @@
     <string name="menu_about_title">Informacje</string>
     <string name="snackbar_location_permission_needed">Ta funkcja wymaga uprawnień do lokalizacji.</string>
     <string name="snackbar_location_permission_action">Otwórz ustawienia</string>
+    <string name="snackbar_update_ready">Aktualizacja jest gotowa do zainstalowania.</string>
+    <string name="snackbar_update_restart">Uruchom ponownie</string>
     <string name="toast_loading_position">Szukanie Twojej pozycji. Proszę czekać</string>
     <string name="address_search_loading">Wyszukiwanie adresu…</string>
     <string name="dialog_select_address_title">Wybierz adres</string>

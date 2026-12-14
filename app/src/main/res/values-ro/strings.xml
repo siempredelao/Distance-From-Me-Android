@@ -47,6 +47,8 @@
     <string name="permission_rationale_cancel">Anulați</string>
     <string name="snackbar_location_permission_needed">Această funcție are nevoie de permisiuni de localizare.</string>
     <string name="snackbar_location_permission_action">Deschideți setările</string>
+    <string name="snackbar_update_ready">O actualizare este gata de instalare.</string>
+    <string name="snackbar_update_restart">Reporniți</string>
     <string name="toast_no_internet_connection">Fără conexiune la internet</string>
     <string name="play_services_not_supported">Acest dispozitiv nu este compatibil cu Serviciile Google Play.</string>
     <!-- PROJECT A POINT DIALOG -->

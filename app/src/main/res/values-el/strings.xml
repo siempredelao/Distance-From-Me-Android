@@ -31,6 +31,8 @@
     <string name="menu_about_title">Σχετικά</string>
     <string name="snackbar_location_permission_needed">Αυτή η λειτουργία χρειάζεται άδειες τοποθεσίας.</string>
     <string name="snackbar_location_permission_action">Άνοιγμα ρυθμίσεων</string>
+    <string name="snackbar_update_ready">Μια ενημέρωση είναι έτοιμη για εγκατάσταση.</string>
+    <string name="snackbar_update_restart">Επανεκκίνηση</string>
     <string name="toast_loading_position">Αναζήτηση της θέσης σας. Περιμένετε</string>
     <string name="address_search_loading">Αναζήτηση διεύθυνσης…</string>
     <string name="dialog_select_address_title">Επιλέξτε διεύθυνση</string>

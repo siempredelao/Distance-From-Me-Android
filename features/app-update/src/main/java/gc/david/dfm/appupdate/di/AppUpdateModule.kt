@@ -27,6 +27,9 @@ import gc.david.dfm.appupdate.domain.CompleteAppUpdateUseCase
 import gc.david.dfm.appupdate.domain.ObserveAppUpdateUseCase
 import gc.david.dfm.appupdate.domain.RefuseAppUpdateUseCase
 import gc.david.dfm.appupdate.domain.UpdateRefusalRepository
+import gc.david.dfm.appupdate.presentation.AppUpdateStarter
+import gc.david.dfm.appupdate.presentation.AppUpdateViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import kotlin.time.Clock
 
@@ -39,4 +42,6 @@ val appUpdateModule = module {
     factory { ObserveAppUpdateUseCase(get(), get(), Clock.System) }
     factory { CompleteAppUpdateUseCase(get()) }
     factory { RefuseAppUpdateUseCase(get(), Clock.System) }
+    factory { AppUpdateStarter(get()) }
+    viewModel { AppUpdateViewModel(get(), get(), get()) }
 }
