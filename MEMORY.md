@@ -33,7 +33,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
 - [Ninth plan](ninth-plan.md) — approved 2026-12-11, completed 2026-12-12: split MainViewModel and MainScreen; Konsist limits view model and composable params
 - [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
-- [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter
+- [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter done 2026-12-14
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
 - [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 committed; plan completed 2026-12-13
 - [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
@@ -374,7 +374,7 @@ Ideas the user wants in a future plan (not approved as steps yet):
   - the app and the listing link to `PRIVACY_POLICY.md` on `master`, so the new address is public only once develop is merged into master (next release)
   - the About screen's contact link (`AboutActivity.kt:68`, mailto) also uses the new address: done by the user, commit 01d8e62b "Update email in about screen"; it ships with the next release (4.2.0 still has the old one)
   - DONE: the Play Console forms use the new address too (user confirmed 2026-12-13)
-- Geocoding sends no `language` parameter (found during the 4.2.0 work)
+- DONE 2026-12-14: geocoding sends the app's language (12c7331c, policy sentence 05d39eb1)
 - DONE in the [[ninth-plan]] (2026-12-12): too many `MainScreen` listeners (now `MainScreenActions` groups, 11 params) and the label formatting out of `MainViewModel` (`MapLabelsMapper`); the separate flows became `MapButtonsUiState`; Konsist limits the sizes now
 - In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10; the user only wants it kept as an idea
   - flexible update (background download, then a "Restart" prompt calling `completeUpdate()`); immediate only for high `updatePriority`
@@ -891,7 +891,8 @@ Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-fro
 
 - Before promoting, the user checks `about_video_tutorial_enabled` in the Firebase console (it was `true` on 2026-12-13): `true` shows the About screen's video link from the start
 - Mention the video tutorial in "What's new"
-- Privacy policy already updated (effective 2026-12-13); it is public once merged into `master`
+- Privacy policy already updated (effective date 2026-12-13; geocoding language sentence added 2026-12-14); it is public once merged into `master`
+- Fix for "What's new": addresses come in the app's language (12c7331c)
 - Data safety: check that "Device or other IDs" covers Remote Config's installation ID
 
 ## 4.3.0 is the first with Firebase Performance ([[tenth-plan]])
@@ -1031,7 +1032,7 @@ metadata:
   - needs real elevation: the canned profile to Guía is blocked after 60 yd
   - temporary build without the two canned repositories in `ScreenshotsApplication.kt`, then reverted
 - The recording scripts were only in the session's scratchpad
-- Spanish cut: the results list of Agaete is removed, as Google names "Spain" in English (no `language` parameter)
+- Spanish cut: the results list of Agaete is removed, as Google names "Spain" in English (no `language` parameter then; fixed 2026-12-14 in 12c7331c, so a new recording can show the list)
 ```
 
 ## replace-geocoding-api.md
