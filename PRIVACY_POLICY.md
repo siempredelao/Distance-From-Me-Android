@@ -24,6 +24,8 @@ The app sends Google the following, so that the features you use can work:
 *   Elevation profile: the coordinates of every point of the distance you draw or load. You can turn it off with "Show elevation profile" in the app's settings.
 *   Distance details: the coordinates of the first and last points, to find their addresses.
 
+With a search or a request for addresses, the app also sends its current language, so that the answer comes in that language.
+
 If a distance starts at your current position, those coordinates include your location. Google also receives your IP address with each request. The map itself uses the Maps SDK for Android, which also sends Google a pseudonymous identifier, information about your device, errors in the SDK and how you interact with the map.
 
 When it starts, at most once an hour, the app also asks Firebase Remote Config for settings that turn features on or off without an update. The request includes an identifier generated for this installation of the app, the app's name and version, the Android version, and the country, language and time zone set on the device. As with any request, Google also receives your IP address.
