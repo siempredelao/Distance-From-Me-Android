@@ -19,6 +19,7 @@ package gc.david.dfm
 import android.app.Application
 import gc.david.dfm.about.di.aboutModule
 import gc.david.dfm.address.di.addressModule
+import gc.david.dfm.appupdate.di.appUpdateModule
 import gc.david.dfm.core.address.di.coreAddressModule
 import gc.david.dfm.core.coordinates.di.coreCoordinatesModule
 import gc.david.dfm.core.distances.di.coreDistancesModule
@@ -55,6 +56,7 @@ open class DFMApplication : Application() {
                 aboutModule,
                 addressModule,
                 appModule,
+                appUpdateModule,
                 coreDistancesModule,
                 coreSettingsModule,
                 coreUnitsModule,

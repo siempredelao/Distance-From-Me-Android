@@ -147,6 +147,7 @@ dependencies {
     implementation(project(":core:units"))
     implementation(project(":features:about"))
     implementation(project(":features:address"))
+    implementation(project(":features:app-update"))
     implementation(project(":features:elevation"))
     implementation(project(":features:faq"))
     implementation(project(":features:feedback"))
