@@ -16,8 +16,6 @@
 
 package gc.david.dfm.core.address.domain.model
 
-import gc.david.dfm.core.address.domain.model.Address
-
 /**
  * The answer the Geocoding API gave. Failures to get an answer at all (network, parsing) are
  * thrown instead.
@@ -36,14 +34,15 @@ sealed interface GeocodingResult {
 }
 
 /**
- * The Geocoding API statuses that reject a request. Unlike the raw API status, it cannot hold a
- * successful status.
+ * Why a request was rejected: a status of the Geocoding API, or [KILL_SWITCHED].
+ * Unlike the raw API status, it cannot hold a successful status.
  */
 enum class GeocodingError {
     INVALID_REQUEST,
     OVER_DAILY_LIMIT,
     OVER_QUERY_LIMIT,
     REQUEST_DENIED,
+    KILL_SWITCHED,
     UNKNOWN_ERROR
 }
 

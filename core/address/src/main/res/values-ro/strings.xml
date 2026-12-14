@@ -21,5 +21,6 @@
     <string name="geocoding_error_rate_limited">Prea multe solicitări. Încearcă din nou peste câteva minute.</string>
     <string name="geocoding_error_request_denied">Solicitare refuzată. Verifică configurația.</string>
     <string name="geocoding_error_unknown">Eroare de server. Încearcă din nou.</string>
+    <string name="geocoding_error_kill_switched">Adresele sunt temporar indisponibile.</string>
     <string name="geocoding_error_generic">Nu s-a putut obține locația. Încearcă din nou.</string>
 </resources>

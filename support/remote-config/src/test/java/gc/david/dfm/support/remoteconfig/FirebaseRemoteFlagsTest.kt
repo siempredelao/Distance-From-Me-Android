@@ -19,6 +19,7 @@ import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.SuccessContinuation
 import com.google.android.gms.tasks.Task
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue
 import org.junit.jupiter.api.Assertions.assertDoesNotThrow
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -41,11 +42,21 @@ class FirebaseRemoteFlagsTest {
 
     @Test
     fun `reads a flag from the activated values`() {
+        givenSource("on", FirebaseRemoteConfig.VALUE_SOURCE_REMOTE)
+        givenSource("off", FirebaseRemoteConfig.VALUE_SOURCE_REMOTE)
         whenever(remoteConfig.getBoolean("on")).thenReturn(true)
         whenever(remoteConfig.getBoolean("off")).thenReturn(false)
 
-        assertTrue(remoteFlags.isEnabled("on"))
-        assertFalse(remoteFlags.isEnabled("off"))
+        assertTrue(remoteFlags.isEnabled("on", default = false))
+        assertFalse(remoteFlags.isEnabled("off", default = true))
+    }
+
+    @Test
+    fun `takes the default for a flag without a value`() {
+        givenSource("unknown", FirebaseRemoteConfig.VALUE_SOURCE_STATIC)
+
+        assertTrue(remoteFlags.isEnabled("unknown", default = true))
+        assertFalse(remoteFlags.isEnabled("unknown", default = false))
     }
 
     @Test
@@ -69,6 +80,11 @@ class FirebaseRemoteFlagsTest {
         val listener = argumentCaptor<OnFailureListener>()
         verify(activateTask).addOnFailureListener(listener.capture())
         assertDoesNotThrow { listener.firstValue.onFailure(RuntimeException("offline")) }
+    }
+
+    private fun givenSource(key: String, source: Int) {
+        val value = mock<FirebaseRemoteConfigValue> { on { this.source }.thenReturn(source) }
+        whenever(remoteConfig.getValue(key)).thenReturn(value)
     }
 
     private companion object {

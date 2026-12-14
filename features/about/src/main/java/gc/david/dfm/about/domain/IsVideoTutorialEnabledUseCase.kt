@@ -20,7 +20,7 @@ import gc.david.dfm.support.remoteconfig.RemoteFlags
 /** Whether the About screen links the video tutorial, which is decided remotely. */
 class IsVideoTutorialEnabledUseCase(private val remoteFlags: RemoteFlags) {
 
-    operator fun invoke(): Boolean = remoteFlags.isEnabled(FLAG_KEY)
+    operator fun invoke(): Boolean = remoteFlags.isEnabled(FLAG_KEY, default = false)
 
     private companion object {
 

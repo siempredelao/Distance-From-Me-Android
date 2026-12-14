@@ -5,5 +5,6 @@
     <string name="geocoding_error_rate_limited">Muitos pedidos. Tente novamente em alguns minutos.</string>
     <string name="geocoding_error_request_denied">Pedido recusado. Verifique a configuração.</string>
     <string name="geocoding_error_unknown">Erro do servidor. Tente novamente.</string>
+    <string name="geocoding_error_kill_switched">As moradas estão temporariamente indisponíveis.</string>
     <string name="geocoding_error_generic">Não foi possível obter a localização. Tente novamente.</string>
 </resources>

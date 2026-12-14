@@ -16,13 +16,22 @@
 
 package gc.david.dfm.core.address.domain
 
+import gc.david.dfm.core.address.domain.model.GeocodingError
 import gc.david.dfm.core.address.domain.model.GeocodingResult
 import gc.david.dfm.core.address.domain.model.limitedTo
+import gc.david.dfm.geocoding.domain.IsGoogleApiEnabledUseCase
 
-class GetAddressCoordinatesByNameUseCase(private val repository: AddressRepository) {
+class GetAddressCoordinatesByNameUseCase(
+    private val repository: AddressRepository,
+    private val isGoogleApiEnabled: IsGoogleApiEnabledUseCase,
+) {
 
     suspend operator fun invoke(locationName: String): GeocodingResult =
-        repository.getCoordinatesByName(locationName).limitedTo(MAX_BY_NAME)
+        if (isGoogleApiEnabled()) {
+            repository.getCoordinatesByName(locationName).limitedTo(MAX_BY_NAME)
+        } else {
+            GeocodingResult.Rejected(GeocodingError.KILL_SWITCHED)
+        }
 
     companion object {
 

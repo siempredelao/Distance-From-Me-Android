@@ -21,5 +21,6 @@
     <string name="geocoding_error_rate_limited">Zbyt wiele zapytań. Spróbuj ponownie za kilka minut.</string>
     <string name="geocoding_error_request_denied">Odmowa dostępu. Sprawdź konfigurację.</string>
     <string name="geocoding_error_unknown">Błąd serwera. Spróbuj ponownie.</string>
+    <string name="geocoding_error_kill_switched">Adresy są chwilowo niedostępne.</string>
     <string name="geocoding_error_generic">Nie udało się ustalić lokalizacji. Spróbuj ponownie.</string>
 </resources>

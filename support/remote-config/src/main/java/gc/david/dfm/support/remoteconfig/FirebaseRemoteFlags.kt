@@ -33,7 +33,13 @@ class FirebaseRemoteFlags internal constructor(
         if (BuildConfig.DEBUG) 0L else TimeUnit.HOURS.toSeconds(RELEASE_FETCH_INTERVAL_HOURS),
     )
 
-    override fun isEnabled(key: String): Boolean = remoteConfig.getBoolean(key)
+    override fun isEnabled(key: String, default: Boolean): Boolean =
+        // Static is what Firebase calls the value of a parameter it hasn't got
+        if (remoteConfig.getValue(key).source == FirebaseRemoteConfig.VALUE_SOURCE_STATIC) {
+            default
+        } else {
+            remoteConfig.getBoolean(key)
+        }
 
     override fun refresh() {
         remoteConfig.fetch(minimumFetchIntervalSeconds)

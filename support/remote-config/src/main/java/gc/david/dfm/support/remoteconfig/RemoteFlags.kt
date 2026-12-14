@@ -20,8 +20,8 @@ package gc.david.dfm.support.remoteconfig
  */
 interface RemoteFlags {
 
-    /** Whether the flag [key] is on. It is off until a value for it has been downloaded. */
-    fun isEnabled(key: String): Boolean
+    /** Whether the flag [key] is on. It is [default] until a value for it has been downloaded. */
+    fun isEnabled(key: String, default: Boolean): Boolean
 
     /** Downloads the current values in the background. A failure keeps the ones already there. */
     fun refresh()

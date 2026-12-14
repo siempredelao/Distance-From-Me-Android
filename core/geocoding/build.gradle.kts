@@ -26,6 +26,7 @@ android {
 dependencies {
 
     implementation(project(":support:performance"))
+    implementation(project(":support:remote-config"))
 
     implementation(libs.coroutines)
     implementation(libs.koin)

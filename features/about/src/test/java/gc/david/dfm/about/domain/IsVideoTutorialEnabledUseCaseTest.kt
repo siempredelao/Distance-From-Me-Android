@@ -29,15 +29,20 @@ class IsVideoTutorialEnabledUseCaseTest {
 
     @Test
     fun `is enabled when its flag is on`() {
-        whenever(remoteFlags.isEnabled("about_video_tutorial_enabled")).thenReturn(true)
+        whenever(remoteFlags.isEnabled(FLAG_KEY, default = false)).thenReturn(true)
 
         assertTrue(useCase())
     }
 
     @Test
     fun `is disabled when its flag is off`() {
-        whenever(remoteFlags.isEnabled("about_video_tutorial_enabled")).thenReturn(false)
+        whenever(remoteFlags.isEnabled(FLAG_KEY, default = false)).thenReturn(false)
 
         assertFalse(useCase())
+    }
+
+    private companion object {
+
+        const val FLAG_KEY = "about_video_tutorial_enabled"
     }
 }
