@@ -38,6 +38,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 committed; plan completed 2026-12-13
 - [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
 - [Twelfth plan](twelfth-plan.md) — approved 2026-12-14: remote kill switch for Geocoding and Elevation; plan committed 18e0e34c; plan completed 2026-12-14
+- [Thirteenth plan](thirteenth-plan.md) — approved 2026-12-14: in-app updates; plan committed 33fb41a0; step 1 committed 00112e97
 ```
 
 ## check-long-device-runs.md
@@ -377,12 +378,15 @@ Ideas the user wants in a future plan (not approved as steps yet):
   - DONE: the Play Console forms use the new address too (user confirmed 2026-12-13)
 - DONE 2026-12-14: geocoding sends the app's language (12c7331c, policy sentence 05d39eb1)
 - DONE in the [[ninth-plan]] (2026-12-12): too many `MainScreen` listeners (now `MainScreenActions` groups, 11 params) and the label formatting out of `MainViewModel` (`MapLabelsMapper`); the separate flows became `MapButtonsUiState`; Konsist limits the sizes now
-- In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10; the user only wants it kept as an idea
+- In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10
+  - planned and approved 2026-12-14 as the [[thirteenth-plan]]; it supersedes the notes below
   - flexible update (background download, then a "Restart" prompt calling `completeUpdate()`); immediate only for high `updatePriority`
   - where: new `:features:app-update` like `:features:feedback` (which wraps `play-review`), or a thin wrapper in `:support:android` with state and UI in `:app`; undecided
   - `MainActivity` needs an `ActivityResultLauncher`, an `InstallStateUpdatedListener` and a check in `onResume`; the prompt must not stack with `MapHintPill`
   - new strings in all 10 locales; tests with `FakeAppUpdateManager` (`play-app-update-testing`)
   - only works with a build installed from Play (internal testing track, lower version first); fail silently without Play Store
+- Duplicate search results ("Agaete" twice), investigated 2026-12-14: Google returns the town and the municipality with the same `formatted_address`, about 3.6 km apart; the user chose to keep the first: fixed in `GetAddressCoordinatesByNameUseCase` 2026-12-14 (bd3398f6)
+  - the user said no to faster kill switch (Remote Config real-time updates)
 - Line of sight over the sea: negative elevations are sea-floor depth, so a path between two coasts reads as clear when the Earth's curvature really hides it (e.g. 40 km: the line is about 26 m below the water surface but above the floor)
   - idea: treat negative elevations as 0 m for the line of sight, in the calculator and in the chart while the eye is on; the user postponed it on 2026-12-11 to see how the feature evolves
   - then change the sea sentence of the FAQ in 10 locales
@@ -1351,6 +1355,29 @@ Tenth plan: add Firebase Performance Monitoring to measure load times on real de
 
 **Why:** the user wants real-device numbers before optimising the start.
 **How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; comes after the [[ninth-plan]]. See [[run-release-after-dependency-changes]].
+```
+
+## thirteenth-plan.md
+
+```markdown
+---
+name: thirteenth-plan
+description: "Approved 2026-12-14 through plan mode: in-app updates (.claude/plans/warm-soaring-kazoo-of-1dce206f-....md); plan committed 33fb41a0"
+metadata:
+  type: project
+---
+
+Plan: `.claude/plans/warm-soaring-kazoo-of-1dce206f-70d2-44e5-815c-05e9708748a3.md`
+
+- Approved 2026-12-14; flexible updates only, offer after 3 days, pause 7 days after a refusal, no remote switch
+- The user asked to be offered the approval "how you usually do it": plan mode (EnterPlanMode, write the plan file, ExitPlanMode)
+- Plan committed 33fb41a0
+- Step 1 (module, data, domain): committed 00112e97 (2026-12-14)
+  - added beyond the plan: `activity-ktx` and `core-ktx` dependencies; the mapper reports `Downloading` for an "available" answer whose install status is in progress (ktx `requestUpdateFlow` does that after a restart)
+- Step 2 (screen): started 2026-12-14
+- Step 3 (release run) needs the user's approval; step 5 is the user's
+
+Related: [[eleventh-plan]], [[run-release-after-dependency-changes]].
 ```
 
 ## translate-latin-from-spanish.md
