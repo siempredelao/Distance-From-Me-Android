@@ -84,7 +84,7 @@ class OpenSourceDiskDataSource {
             "JUnit",
             "The 5th major version of the programmer-friendly testing framework for Java and the JVM.",
             "The original author or authors",
-            "5.11.4",
+            "5.14.5",
             "https://junit.org/junit5/",
             "EPL-2.0",
             "2015-2024"
@@ -93,7 +93,7 @@ class OpenSourceDiskDataSource {
             "Mockito",
             "Most popular Mocking framework for unit tests written in Java.",
             "Mockito contributors",
-            "5.22.0",
+            "5.25.0",
             "https://site.mockito.org/",
             "MIT",
             "2007"
