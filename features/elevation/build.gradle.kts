@@ -38,7 +38,6 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.okhttp)
-    implementation(libs.okhttp.coroutines)
     implementation(libs.timber)
     implementation(project(":core:coordinates"))
     implementation(project(":core:geocoding"))

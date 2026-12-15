@@ -29,7 +29,7 @@ android {
 
 dependencies {
 
-    implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.activity)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.preference)
     implementation(libs.coroutines)

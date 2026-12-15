@@ -26,7 +26,7 @@ android {
 dependencies {
 
     implementation(libs.androidx.activity.compose)
-    implementation(libs.compose.material.icons)
+    implementation(libs.compose.material.icons.core)
     implementation(libs.kotlinx.collections.immutable)
     implementation(project(":core:design-system"))
 }

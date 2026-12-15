@@ -117,7 +117,7 @@ if (!keystorePropertiesFile.exists()) {
 dependencies {
 
 	implementation(libs.androidx.activity.compose)
-	implementation(libs.androidx.activity.ktx)
+	implementation(libs.androidx.activity)
 	implementation(libs.androidx.core.ktx)
 	implementation(libs.androidx.preference)
 	implementation(libs.splashscreen)

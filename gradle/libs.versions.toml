@@ -9,13 +9,12 @@ appVersionCode = "38"
 appVersionName = "4.3.0"
 
 # Library versions
-activityKtx = "1.12.4"
+activity = "1.12.4"
 composeBom = "2026.02.01"
 composeMaterial3Adaptive = "1.2.0"
 coreKtx = "1.17.0"
-fragmentKtx = "1.8.8"
+fragment = "1.8.8"
 coroutines = "1.10.2"
-coroutinesTest = "1.10.2"
 crashlytics = "19.4.4"
 crashlyticsPlugin = "3.0.3"
 firebaseConfig = "24.0.2"
@@ -36,6 +35,7 @@ mapsCompose = "9.0.1"
 materialComponents = "1.13.0"
 mockito = "5.22.0"
 mockitoKotlin = "6.2.3"
+navigation = "2.9.7"
 okhttp = "5.3.2"
 playAppUpdate = "2.1.0"
 playReview = "2.0.2"
@@ -48,17 +48,18 @@ timber = "5.0.1"
 
 [libraries]
 # Regular dependencies
-androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityKtx" }
-androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activityKtx" }
+androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-preference = { module = "androidx.preference:preference", version.ref = "preference" }
-androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
+androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "fragment" }
 compose-animation = { module = "androidx.compose.animation:animation" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-material-icons = { module = "androidx.compose.material:material-icons-extended" }
+compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-material3-adaptive = { module = "androidx.compose.material3.adaptive:adaptive", version.ref = "composeMaterial3Adaptive" }
-compose-navigation = { module = "androidx.navigation:navigation-compose", version = "2.9.7" }
+compose-navigation = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
@@ -73,9 +74,9 @@ koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinxCollectionsImmutable" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakCanary" }
-lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
+lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime", version.ref = "lifecycle" }
 lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
-lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+lifecycle-viewmodel = { module = "androidx.lifecycle:lifecycle-viewmodel", version.ref = "lifecycle" }
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie" }
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "mapsCompose" }
 material-components = { module = "com.google.android.material:material", version.ref = "materialComponents" }
@@ -91,7 +92,7 @@ splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "spla
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 
 # Test dependencies
-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesTest" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junit5" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit5" }
 junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit5" }
