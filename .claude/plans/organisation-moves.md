@@ -1,4 +1,4 @@
-# Code organisation moves (follow-up to step 16 of iridescent-bouncing-squirrel)
+# Code organisation moves (follow-up to step 16 of skill-audit-user-bugs-and-compose-ui)
 
 Approved on 2026-11-22: moves 1 to 4 of the step 16 proposal, the Google API module (named `:geocoding`), and dropping Material Components from `:common`. One commit per move, in this order, on `develop`. Before each move: explain it, then change it. After each move: build, unit tests, Konsist guards, and an emulator check where behaviour could change. Commit only when the user says so.
 
