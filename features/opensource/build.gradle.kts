@@ -32,6 +32,7 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.compose.navigation)
     implementation(libs.kotlinx.collections.immutable)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.koin)

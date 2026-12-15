@@ -30,7 +30,7 @@ class OpenSourceDiskDataSource {
             "Room",
             "The Room persistence library provides an abstraction layer over SQLite to allow for more robust database access while harnessing the full power of SQLite.",
             "The Android Open Source Project",
-            "2.8.4",
+            "2.8.5",
             "https://developer.android.com/topic/libraries/architecture/room",
             "Apache-2.0",
             "2016"
@@ -130,7 +130,7 @@ class OpenSourceDiskDataSource {
             "Material Components for Android",
             "Modular and customizable Material Design UI components for Android.",
             "The Android Open Source Project",
-            "1.13.0",
+            "1.14.0",
             "https://github.com/material-components/material-components-android",
             "Apache-2.0",
             "2017-2020"
