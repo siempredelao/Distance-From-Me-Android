@@ -39,7 +39,7 @@ class OpenSourceDiskDataSource {
             "Firebase Crashlytics",
             "The most powerful, yet lightest weight crash reporting solution.",
             "Google",
-            "19.4.4",
+            "21.1.1",
             "https://firebase.google.com/docs/crashlytics",
             "Copyright",
             "2017"
