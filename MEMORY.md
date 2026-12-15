@@ -38,7 +38,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 committed; plan completed 2026-12-13
 - [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
 - [Twelfth plan](twelfth-plan.md) — approved 2026-12-14: remote kill switch for Geocoding and Elevation; plan committed 18e0e34c; plan completed 2026-12-14
-- [Thirteenth plan](thirteenth-plan.md) — approved 2026-12-14: in-app updates; plan committed 33fb41a0; step 1 committed 00112e97
+- [Thirteenth plan](thirteenth-plan.md) — approved 2026-12-14: in-app updates; plan committed 33fb41a0; step 1 committed 00112e97; step 2 committed 3496751d; steps 0-4 done; step 5 (internal app sharing) and Data safety are the user's
 ```
 
 ## check-long-device-runs.md
@@ -1374,8 +1374,14 @@ Plan: `.claude/plans/warm-soaring-kazoo-of-1dce206f-70d2-44e5-815c-05e9708748a3.
 - Plan committed 33fb41a0
 - Step 1 (module, data, domain): committed 00112e97 (2026-12-14)
   - added beyond the plan: `activity-ktx` and `core-ktx` dependencies; the mapper reports `Downloading` for an "available" answer whose install status is in progress (ktx `requestUpdateFlow` does that after a restart)
-- Step 2 (screen): started 2026-12-14
-- Step 3 (release run) needs the user's approval; step 5 is the user's
+- Step 2 (screen): committed 3496751d (2026-12-14), en/es strings approved
+  - differences from the plan: `MainActivity` also tracks Android's permission dialog; no `:support:android` dependency; added `AppUpdateStarterTest`
+  - the "offered" flag is in the ViewModel, so Back and reopening the map could offer again (told the user)
+  - emulator check: temporary `FakeAppUpdateManager` in `AppUpdateModule`, never committed; the emulator snapshot has a release build, uninstall it before installing debug
+- Step 3 (release run): done 2026-12-14, approved by the user; no crash, Play's service couldn't be reached on the emulator and the app carried on
+- Step 4: done 2026-12-14: privacy policy 7bf0a55f (effective date moved to 2026-12-14 at the user's request), CLAUDE.md and README 5591999e; final check passed
+  - the user still has to check the Play Console Data safety form
+- Step 5 (end to end with internal app sharing): the user's, pending
 
 Related: [[eleventh-plan]], [[run-release-after-dependency-changes]].
 ```
