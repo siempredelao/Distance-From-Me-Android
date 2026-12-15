@@ -112,7 +112,7 @@ class OpenSourceDiskDataSource {
             "Kotlin Coroutines",
             "Library support for Kotlin coroutines with multiplatform support.",
             "JetBrains s.r.o.",
-            "1.10.2",
+            "1.11.0",
             "https://github.com/Kotlin/kotlinx.coroutines",
             "Apache-2.0",
             "2016-2021"
