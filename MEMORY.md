@@ -20,7 +20,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
-- [Next release notes](next-release-notes.md) — 4.3.0 (code 38) uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; listing uploaded; promotion pending; take screenshots on the API 36 emulator
+- [Next release notes](next-release-notes.md) — 4.3.0 (code 38) uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; listing uploaded; promoted to production 2026-12-15, release complete; take screenshots on the API 36 emulator
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
 - [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
@@ -861,7 +861,7 @@ Keep memory files scannable: group progress under headings and use unordered lis
 ```markdown
 ---
 name: next-release-notes
-description: "Release 4.3.0 (code 38): uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; store listing uploaded; promotion pending; screenshot lessons (API 36 emulator, 8 pictures, about 4 hours)"
+description: "Release 4.3.0 (code 38): uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; store listing uploaded; promoted to production (user confirmed 2026-12-15); screenshot lessons (API 36 emulator, 8 pictures, about 4 hours)"
 metadata:
   node_type: memory
   type: project
@@ -874,14 +874,12 @@ Release 4.3.0 (code 38)
 - Phase 1 done and the bundle uploaded to open testing by the user, 2026-12-13
 - Phase 2 done 2026-12-13: tag `v4.3.0` on 6a8ae81a, `master` and `develop` pushed at merge c6824b59
 - GitHub release "Version 4.3" created 2026-12-13
-- Pending
-  - the user promotes to production
+- Promoted to production by the user, confirmed 2026-12-15: release 4.3.0 is complete
 - Done by the user, 2026-12-13
   - listing uploaded, texts and 8 pictures per set (checked on Play with `supply init`)
   - Data safety form sent
   - contact email with `+distancefromme` in all the Play Console forms
 - Store pictures now 8 per set: distance, area (Santa María de Guía, 0.5 mi², user's choice), elevation with line of sight (user fine with "blocked after 59.80 yd"), points, details, saved, loaded, start
-- Release 4.2.0 is live on Google Play (user confirmed 2026-12-11)
 - The master merge is done in a temporary worktree, because the uncommitted MEMORY.md stops `git checkout master`
 
 Screenshot lessons:
