@@ -48,7 +48,7 @@ class OpenSourceDiskDataSource {
             "Koin",
             "A pragmatic lightweight dependency injection framework for Kotlin developers.",
             "Arnaud GIULIANI",
-            "4.1.0",
+            "4.2.2",
             "https://github.com/InsertKoinIO/koin",
             "Apache-2.0",
             "2017-2025"
@@ -57,7 +57,7 @@ class OpenSourceDiskDataSource {
             "OkHttp",
             "An HTTP+HTTP/2 client for Android and Java applications.",
             "Square, Inc.",
-            "5.3.2",
+            "5.5.1",
             "https://square.github.io/okhttp/",
             "Apache-2.0",
             "2019"
@@ -66,7 +66,7 @@ class OpenSourceDiskDataSource {
             "kotlinx.serialization",
             "Kotlin multiplatform / multi-format reflectionless serialization.",
             "JetBrains s.r.o.",
-            "1.11.0",
+            "1.13.0",
             "https://github.com/Kotlin/kotlinx.serialization",
             "Apache-2.0",
             "2017"
