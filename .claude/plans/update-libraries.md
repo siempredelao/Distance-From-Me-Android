@@ -6,6 +6,7 @@
 - The catalog is already out of step with what runs. `maps-compose` 9.0.1 pulls newer versions and Gradle picks the higher one at runtime, while `useConstraints` is off, so compile classpaths use the older declared ones:
   - Compose UI/runtime resolve to **1.12.1** (BOM 2026.09.00 inside maps-compose) while the declared BOM 2026.02.01 pins **material3 1.4.0**. Compose and Material are from different generations.
   - coroutines 1.11.0, core 1.19.1 and material3-adaptive 1.3.0 resolve higher than declared (1.10.2, 1.17.0, 1.2.0).
+  - Measured in step 1: every module compiles against Compose 1.10.4 (the BOM's) and the app runs on 1.12.1, with material3 1.4.0 in both.
 - The open source licences screen hard-codes 13 library versions (`features/opensource/.../OpenSourceDiskDataSource.kt`). Each bump of a listed library must edit it in the same commit: Room, Crashlytics, Koin, OkHttp, kotlinx.serialization, LeakCanary, JUnit, Mockito, Compose (BOM), Coroutines, Lottie, Material Components, Timber.
 
 ## What counts as necessary
@@ -14,26 +15,34 @@
 - Don't: pre-releases, and anything that forces Kotlin 2.5 (see the last section).
 
 ## Findings: what is unused
-- Confirmed unused: `libs.okhttp.coroutines` in `:features:elevation` (only `okhttp3.OkHttpClient`/`HttpUrl` there; `executeAsync` lives in `:core:geocoding`).
-- Candidates, to be confirmed by step 1 (no import in the module): `libs.lifecycle.runtime` in `:features:settings` and in `:app`; `libs.androidx.activity.ktx` where only `enableEdgeToEdge`, `SystemBarStyle` or `ActivityResultLauncher` are used (they are in `androidx.activity:activity`, not the ktx extras).
-- Catalog tidy: `coroutinesTest` repeats `coroutines` (same 1.10.2); `compose-navigation` has `version = "2.9.7"` inline; `lifecycle-runtime-ktx` and `lifecycle-viewmodel-ktx` are empty shells that only point to `lifecycle-runtime` / `lifecycle-viewmodel` (the real artifacts are named without `-ktx`).
-- Kept on purpose: Lottie (the hand hint, `hand_animation.json`), LeakCanary (debug, no code, reports leaks by itself), `fragment-ktx` (Preference and the rate dialog), `material` (the Settings snackbar), `okhttp-coroutines` in `:core:geocoding`.
+- Probably unused: `libs.okhttp.coroutines` in `:features:elevation`. Only `okhttp3.OkHttpClient`/`HttpUrl` are imported there, but the Dependency Analysis run (step 1) does not flag it, because `getGoogleApiJson` in `:core:geocoding` is `inline` and inlines `executeAsync` into elevation's bytecode. `:core:address` uses the same helper without declaring the artifact, so removal should compile; step 2 proves it.
+- The `-ktx` artifacts that hold no code the modules use (step 1 analysis; the classes live in the plain artifact):
+  - `lifecycle-runtime-ktx` and `lifecycle-viewmodel-ktx` are empty shells that point to `lifecycle-runtime` / `lifecycle-viewmodel`.
+  - `activity-ktx` in `:app`, `:features:app-update` and `:features:settings`: they only use `enableEdgeToEdge`, `SystemBarStyle` and `ActivityResultLauncher`, which are in `androidx.activity:activity`.
+  - `fragment-ktx` in `:features:feedback`: it only uses `DialogFragment` and `FragmentActivity`, which are in `androidx.fragment:fragment`.
+- `material-icons-extended` in `:features:about` and `:features:faq`: they only use core icons (candidate for `material-icons-core`; step 2 checks the imports).
+- Catalog tidy: `coroutinesTest` repeats `coroutines` (same 1.10.2); `compose-navigation` has `version = "2.9.7"` inline.
+- Kept on purpose: Lottie (the hand hint, `hand_animation.json`), LeakCanary (debug, no code, reports leaks by itself), `material` (the Settings snackbar), `okhttp-coroutines` in `:core:geocoding`, and `koin-android` in `:features:address`, `:features:app-update` and `:features:elevation`. The analysis flags it there, but it is what brings the `viewModel` DSL (`koin-core-viewmodel`) in.
 
 ## Steps
 One commit per step, each checked before the next starts. The plan file is committed alone first.
 
 ### 0. Commit this plan
 
-### 1. Baseline and exact unused list (read-only, nothing committed)
+### 1. Baseline and exact unused list (read-only, nothing committed). Done 2026-12-15
+- Result: 856 tests (800 unit, 56 Konsist), none failing; lint 0 errors and 52 warnings; classpaths of the 24 modules; 50 pictures (phone and 10" tablet, light and dark, plus nine more screens on the phone) in the scratchpad `step1/before/`. The Dependency Analysis plugin only runs declared in the root `plugins {}` with `subprojects { apply(plugin = ...) }`, so it was a temporary edit of `build.gradle.kts`, reverted. The findings are in the sections above and in step 2.
+- What was planned:
 - Dump the resolved classpaths (compile, runtime, unit test) of every module to the scratchpad with an init script (the one from the toolchain plan is gone with its session; rewrite it). Every later step diffs against this to show exactly what changed.
 - Record the unit test and Konsist counts, and lint's current findings.
 - Run the Dependency Analysis Gradle plugin once through an init script in the scratchpad (not added to the build) to confirm or reject the candidates above.
 - Build and keep a "before" set of screenshots on the API 36 emulator (the same AVD as the store pictures), built and run apart, never together (see emulator-and-build-not-together): map with a distance, three points, rail open, Show info, Settings, About, FAQ, licences, the project-a-point dialog, the elevation chart; each in light and dark. Used by step 4.
 
 ### 2. Remove what is unused and tidy the catalog
-- Drop `okhttp.coroutines` from `features/elevation/build.gradle.kts`, plus whatever step 1 confirms.
-- Catalog: `coroutinesTest` → `coroutines`; `compose-navigation` gets a `navigation` entry in `[versions]`; `lifecycle-runtime-ktx` → `lifecycle-runtime`, `lifecycle-viewmodel-ktx` → `lifecycle-viewmodel` (same version, same code).
-- Check: classpath diff against step 1 is empty except the removed artifacts; tests, Konsist (`BuildConventionsKonsistTest`), lint.
+- Drop `okhttp.coroutines` from `features/elevation/build.gradle.kts`. If the module doesn't compile without it, keep it and say so.
+- Catalog: `coroutinesTest` → `coroutines`; `compose-navigation` gets a `navigation` entry in `[versions]`.
+- Real artifacts instead of the `-ktx` ones, same version: `lifecycle-runtime-ktx` → `lifecycle-runtime`, `lifecycle-viewmodel-ktx` → `lifecycle-viewmodel`, `activity-ktx` → `activity` (`:app`, `:features:app-update`, `:features:settings`), `fragment-ktx` → `fragment` (`:features:feedback`). Rename the `activityKtx` and `fragmentKtx` version keys to match. `:app` still gets `activity-ktx` through `activity-compose`.
+- `:features:about` and `:features:faq`: `material-icons-extended` → a new `material-icons-core` entry (same 1.7.8), after checking that every icon they import is in core. If one isn't, leave the module as it is.
+- Check: the classpath diff against step 1 shows only these swaps (the ktx shells and extras gone, the plain artifacts in); tests, Konsist (`BuildConventionsKonsistTest`), lint; `assembleRelease` for R8.
 
 ### 3. Align the declared versions with what already runs
 - `coroutines` 1.10.2 → 1.11.0, `coreKtx` 1.17.0 → 1.19.1, `composeMaterial3Adaptive` 1.2.0 → 1.3.0. They resolve there already, so runtime should not change.
@@ -51,6 +60,7 @@ One commit per step, each checked before the next starts. The plan file is commi
 - Kept: preference 1.2.1 (1.3.0 is alpha), splashscreen 1.2.0, play app-update 2.1.0 and review 2.0.2 (already the latest).
 - Licences screen: Room, Material Components.
 - Check: tests (Room's included; the exported schema must not change); the licences navigation (the only Navigation Compose user); Settings screen and its snackbar; the rate dialog fallback.
+- `:features:opensource` compiles against kotlinx-serialization-core 1.7.3 (it comes from Navigation 2.9.7; the module declares no serialization artifact) while the rest of the app uses 1.11.0. See which version Navigation 2.10.2 brings; if it is still old, declare `kotlinx-serialization-json` in that module, as the other modules with `@Serializable` do.
 
 ### 6. Play services for the map
 - play-services-location 21.3.0 → 21.4.0, play-services-maps 20.0.0 → 20.1.0.
@@ -84,6 +94,8 @@ One commit per step, each checked before the next starts. The plan file is commi
 - Pre-releases: Koin 4.3.0-Beta1, LeakCanary 3.0-alpha, preference 1.3.0-alpha, Konsist 1.0.0-beta.1, activity/lifecycle/core alphas.
 - JUnit 6, a Firebase BoM, and moving the licences' `NavHost` to Navigation 3: not version updates, no gain.
 - Not part of this plan, only noticed: the licences screen lists 13 libraries but not maps-compose, Play services, Play review/update, Firebase Performance/Config, kotlinx.collections.immutable or mockito-kotlin. Say if you want them added.
+- Also only noticed, from the step 1 analysis: `:support:navigation` and `:support:test` use no Android feature, so by the JVM-module rule in CLAUDE.md they could be `dfm.jvm.library` modules. It is module structure, not a library update.
+- The `api` vs `implementation` advice of the analysis (for example `api(libs.koin)`) is a different question and not followed here.
 
 ## Verification (every step)
 - `./gradlew testDebugUnitTest` for the touched modules, then all of it, and `./gradlew :tools:konsist:test`; `./gradlew lint` compared with the baseline.
