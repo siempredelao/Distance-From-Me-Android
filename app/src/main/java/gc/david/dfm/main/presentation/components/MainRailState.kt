@@ -18,7 +18,6 @@ package gc.david.dfm.main.presentation.components
 
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.Transition
-import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -31,14 +30,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -47,8 +43,8 @@ import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * Whether the navigation rail is expanded, and what follows from it. The scrim, the rail and the buttons' offset all
- * follow [transition], so they move together.
+ * Whether the navigation rail is expanded, and what follows from it. The scrim and the rail follow [transition], so
+ * they move together.
  *
  * @property hasPermanentRail From medium widths on, a collapsed rail stays beside the map and expands over it;
  * narrower windows show the rail only while it is expanded, over the map
@@ -58,14 +54,10 @@ import kotlinx.coroutines.flow.collectLatest
 class MainRailState internal constructor(
     private val expanded: MutableState<Boolean>,
     val hasPermanentRail: Boolean,
-    internal val transition: Transition<Boolean>,
-    private val buttonsOffset: State<Dp>
+    internal val transition: Transition<Boolean>
 ) {
 
     val isExpanded: Boolean get() = expanded.value
-
-    /** How far the buttons at the bottom right move to stay clear of the rail. */
-    val fabOffsetX: Dp get() = buttonsOffset.value
 
     fun toggle() {
         expanded.value = !expanded.value
@@ -96,10 +88,6 @@ fun rememberMainRailState(): MainRailState {
     val seekableState = remember { SeekableTransitionState(expanded.value) }
     val transition = rememberTransition(seekableState, label = "Rail")
     val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
-    val buttonsOffset = transition.animateDp(label = "FAB offset") { isExpanded ->
-        // A permanent rail expands over the map's left edge, clear of the buttons on the right
-        if (isExpanded && !hasPermanentRail) NavigationRailWidth else 0.dp
-    }
 
     // Read in a flow, not in the composition, so a gesture's progress doesn't recompose the whole screen
     LaunchedEffect(seekableState, backState) {
@@ -123,6 +111,6 @@ fun rememberMainRailState(): MainRailState {
     )
 
     return remember(hasPermanentRail, transition) {
-        MainRailState(expanded, hasPermanentRail, transition, buttonsOffset)
+        MainRailState(expanded, hasPermanentRail, transition)
     }
 }
