@@ -33,7 +33,7 @@ import androidx.compose.material.icons.filled.Pentagon
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -55,7 +55,7 @@ fun MapFabColumn(
     actions: ButtonActions,
     modifier: Modifier = Modifier,
 ) {
-    val isLowWindow = !currentWindowAdaptiveInfo().windowSizeClass
+    val isLowWindow = !currentWindowAdaptiveInfoV2().windowSizeClass
         .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
 
     Column(

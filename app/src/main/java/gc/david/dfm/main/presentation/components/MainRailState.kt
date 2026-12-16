@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -90,7 +90,7 @@ class MainRailState internal constructor(
 /** The rail's state, kept through rotation and followed by the back gesture. */
 @Composable
 fun rememberMainRailState(): MainRailState {
-    val hasPermanentRail = currentWindowAdaptiveInfo().windowSizeClass
+    val hasPermanentRail = currentWindowAdaptiveInfoV2().windowSizeClass
         .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val expanded = rememberSaveable { mutableStateOf(false) }
     val seekableState = remember { SeekableTransitionState(expanded.value) }
