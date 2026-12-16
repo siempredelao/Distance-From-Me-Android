@@ -54,6 +54,7 @@ One commit per step, each checked before the next starts. The plan file is commi
 - Licences screen: "Jetpack Compose".
 - The only step with visible risk. Check: "after" screenshots against step 1 (same states, light and dark, phone and tablet width); new deprecation warnings; Konsist (themed previews, composable parameters); lint, including `UnusedMaterial3ScaffoldPaddingParameter`; rail animation and predictive back by hand.
 - Fallback if 1.5.0 changes the look: BOM 2026.09.00 (what maps-compose already pulls), which only fixes the mismatch.
+- **Skipped (2026-12-15), nothing committed.** Compose 1.13 and material3 1.5.0 need `compileSdk` 37.1 (their AAR metadata has `minCompileMinorSdk=1`), and the project compiles against 37.0, so `checkDebugAarMetadata` fails. Doing it later takes: `sdkmanager` installing `platforms;android-37.1`, the SDK level in `build-logic` (`ProjectExtensions.kt`) moved to AGP 9's minor-level DSL, then the BOM bump; `targetSdk` stays 37. It is also why maps-compose 10 waits.
 
 ### 5. AndroidX and Material
 - activity 1.12.4 → 1.13.0, lifecycle 2.10.0 → 2.11.1, fragment 1.8.8 → 1.9.1, navigation-compose 2.9.7 → 2.10.2, material 1.13.0 → 1.14.0, room 2.8.4 → 2.8.5.
@@ -88,6 +89,7 @@ One commit per step, each checked before the next starts. The plan file is commi
 - Docs: README "Main libraries used" if a name changed (none expected); CLAUDE.md if the R8 property goes away or a module's dependencies changed. Update the memory notes.
 
 ## Left alone, and why
+- Compose BOM 2026.02.01 → 2026.12.00 (step 4): needs compileSdk 37.1, see step 4.
 - Kotlin 2.4.21 → 2.5.0 and KSP 2.3.14 → 2.3.15: both released 2026-12-02. KGP 2.4.x was only tested with AGP up to 9.3 and Gradle 9.7. Wait for 2.5.1.
 - AGP 9.3.3 → 9.5.3 and Gradle 9.7.0 → 9.9.4: no feature we need, and the last upgrade took many staged commits. Move with Kotlin 2.5.
 - maps-compose 9.0.1 → 10.0.0: released 2026-12-10, a major version that depends on Kotlin 2.5.0's stdlib and android-maps-utils-core 8. 9.0.1 has the fix for the MainActivity leak.
