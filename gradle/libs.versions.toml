@@ -5,8 +5,8 @@ targetSdk = "37"
 compileSdk = "37"
 
 # App version
-appVersionCode = "38"
-appVersionName = "4.3.0"
+appVersionCode = "39"
+appVersionName = "4.4.0"
 
 # Library versions
 activity = "1.13.0"
