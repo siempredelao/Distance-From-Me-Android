@@ -32,7 +32,7 @@ When it starts, at most once an hour, the app also asks Firebase Remote Config f
 
 *Information kept on your device*
 
-The app stores on your device the distances you save (their name, length, date and the coordinates of their points), your settings and the hints you have already seen. If Android backup is on, Android may copy this information to your Google account. See [how Android backup works](https://support.google.com/android/answer/2819582).
+The app stores on your device the distances you save (their name, length, date and the coordinates of their points), your settings, the hints you have already seen and when you last turned down an update. If Android backup is on, Android may copy this information to your Google account. See [how Android backup works](https://support.google.com/android/answer/2819582).
 
 *Information you share*
 
@@ -97,7 +97,7 @@ These Services do not address anyone under the age of 13. I do not knowingly col
 
 I may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. I will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2026-12-14
+This policy is effective as of 2026-12-31
 
 **Contact Us**
 
