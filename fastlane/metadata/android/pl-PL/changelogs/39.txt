@@ -1,0 +1,5 @@
+- Adresy i miejsca są wyświetlane w języku aplikacji
+- Wyszukiwarka nie powtarza już adresów
+- Aplikacja informuje teraz o nowej wersji dostępnej do zainstalowania
+- Na ekranie Informacje dostępny jest samouczek wideo
+- Menu otwiera się w całości na tabletach i telefonach w poziomie

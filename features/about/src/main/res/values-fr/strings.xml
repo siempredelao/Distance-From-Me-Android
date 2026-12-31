@@ -30,7 +30,7 @@
     <string name="link_open_source_licenses">Voir les licences Open Source</string>
     <string name="link_privacy_policy">Politique de confidentialité</string>
     <string name="whats_new_title">Nouveautés</string>
-    <string name="whats_new_message">Appuyez longuement sur un point et faites-le glisser pour le déplacer, ajoutez un point à partir d\'une distance et d\'un cap, et fermez trois points ou plus en une figure pour voir son aire et son périmètre. Avec deux points, le graphique d\'élévation peut indiquer si le terrain bloque la vue. Les conseils laissent désormais plus de place à la carte.</string>
+    <string name="whats_new_message">Les adresses et les noms de lieux s\'affichent désormais dans la langue de l\'application, et la recherche ne répète plus les adresses. L\'application vous prévient désormais quand une nouvelle version peut être installée, et un tutoriel vidéo est disponible dans l\'écran À propos. Sur les tablettes et les téléphones à l\'horizontale, le menu s\'ouvre maintenant entièrement.</string>
     <string name="translations_title">Traductions</string>
     <string name="translations_message">Cette application est disponible dans plusieurs langues. Si tu trouves une erreur ou veux suggérer une meilleure traduction, appuie ici pour m\'écrire un email.</string>
     <string name="translations_email_subject">Retour sur les traductions de Distance From Me</string>

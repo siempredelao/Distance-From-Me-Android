@@ -1,0 +1,5 @@
+- Adressen und Orte erscheinen in der Sprache der App
+- Die Suche listet dieselbe Adresse nicht mehr doppelt auf
+- Die App sagt dir jetzt, wenn eine neue Version verfügbar ist
+- Ein Video-Tutorial findest du auf dem Info-Bildschirm
+- Das Menü öffnet sich auf Tablets und quer gehaltenen Smartphones ganz

@@ -30,7 +30,7 @@
     <string name="link_open_source_licenses">Ver licencias de código abierto</string>
     <string name="link_privacy_policy">Política de privacidad</string>
     <string name="whats_new_title">Novedades</string>
-    <string name="whats_new_message">Mantén pulsado un punto y arrástralo para moverlo, añade un punto a partir de una distancia y un rumbo, y cierra tres o más puntos en una figura para ver su área y perímetro. Con dos puntos, el gráfico de elevación puede mostrar si el terreno tapa la vista. Los consejos dejan más sitio al mapa.</string>
+    <string name="whats_new_message">Las direcciones y los nombres de lugares ahora aparecen en el idioma de la app, y la búsqueda ya no repite direcciones. La app ahora te notifica cuando hay una nueva versión disponible para instalar, y hay un videotutorial disponible desde la pantalla de Acerca de. En tabletas y teléfonos en horizontal, el menú ya se despliega por completo.</string>
     <string name="translations_title">Traducciones</string>
     <string name="translations_message">Esta app está disponible en varios idiomas. Si encuentras un error o quieres sugerir una mejor traducción, toca aquí para escribirme un email.</string>
     <string name="translations_email_subject">Comentarios sobre traducciones de Distance From Me</string>

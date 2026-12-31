@@ -30,7 +30,7 @@
     <string name="link_open_source_licenses">Vezi licențele de cod deschis</string>
     <string name="link_privacy_policy">Politica de confidențialitate</string>
     <string name="whats_new_title">Noutăți</string>
-    <string name="whats_new_message">Ține apăsat pe un punct și trage-l pentru a-l muta, adaugă un punct pornind de la o distanță și un azimut și închide trei sau mai multe puncte într-o formă pentru a-i vedea suprafața și perimetrul. Cu două puncte, graficul de altitudine poate arăta dacă terenul blochează vederea. Sugestiile lasă acum mai mult loc hărții.</string>
+    <string name="whats_new_message">Adresele și numele locurilor apar acum în limba aplicației, iar căutarea nu mai repetă adresele. Aplicația te anunță acum când există o versiune nouă de instalat, iar în ecranul Despre găsești un tutorial video. Pe tablete și pe telefoanele ținute pe orizontală, meniul se deschide acum complet.</string>
     <string name="translations_title">Traduceri</string>
     <string name="translations_message">Această aplicație este disponibilă în mai multe limbi. Dacă găsești o greșeală sau vrei să sugerezi o traducere mai bună, atinge aici pentru a-mi scrie un e-mail.</string>
     <string name="translations_email_subject">Comentarii despre traducerile Distance From Me</string>

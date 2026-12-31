@@ -1,0 +1,5 @@
+- Indirizzi e luoghi appaiono nella lingua dell'app
+- La ricerca non ripete più gli indirizzi
+- L'app ora ti avvisa quando è disponibile una nuova versione da installare
+- Nella schermata Informazioni è disponibile un videotutorial
+- Il menu ora si apre completamente su tablet e su telefoni in orizzontale

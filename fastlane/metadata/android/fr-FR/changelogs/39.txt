@@ -1,0 +1,5 @@
+- Les adresses et les lieux s'affichent dans la langue de l'application
+- La recherche ne répète plus les adresses
+- L'application vous prévient quand une nouvelle version peut être installée
+- Un tutoriel vidéo est disponible dans l'écran À propos
+- Le menu s'ouvre entièrement sur tablette et sur téléphone à l'horizontale

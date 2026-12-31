@@ -30,7 +30,7 @@
     <string name="link_open_source_licenses">Zobacz licencje open source</string>
     <string name="link_privacy_policy">Polityka prywatności</string>
     <string name="whats_new_title">Co nowego</string>
-    <string name="whats_new_message">Przytrzymaj punkt i przeciągnij go, aby go przesunąć, dodaj punkt na podstawie odległości i azymutu oraz zamknij co najmniej trzy punkty w figurę, aby zobaczyć jej pole i obwód. Przy dwóch punktach wykres wysokości może pokazać, czy teren zasłania widok. Wskazówki zostawiają teraz więcej miejsca na mapę.</string>
+    <string name="whats_new_message">Adresy i nazwy miejsc są teraz wyświetlane w języku aplikacji, a wyszukiwarka nie pokazuje już dwa razy tego samego adresu. Aplikacja informuje teraz, gdy dostępna jest nowa wersja do zainstalowania, a na ekranie Informacje znajdziesz samouczek wideo. Na tabletach i telefonach w poziomie menu otwiera się teraz w całości.</string>
     <string name="translations_title">Tłumaczenia</string>
     <string name="translations_message">Ta aplikacja jest dostępna w wielu językach. Jeśli znajdziesz błąd lub chcesz zaproponować lepsze tłumaczenie, dotknij tutaj, aby napisać do mnie e-mail.</string>
     <string name="translations_email_subject">Uwagi do tłumaczenia Distance From Me</string>
