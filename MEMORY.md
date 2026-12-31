@@ -22,7 +22,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
 - [Next release notes](next-release-notes.md) — 4.3.0 (code 38) uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; listing uploaded; promoted to production 2026-12-15, release complete; take screenshots on the API 36 emulator
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
-- [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
+- [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 110/day (from 2026-12-31; December bill 2.02 €), check usage around 2027-01-10, Geocoding 250/day
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
 - [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
@@ -1201,7 +1201,7 @@ metadata:
 ```markdown
 ---
 name: replace-geocoding-api
-description: "Geocoding replacement: research done 2026-12-01 (Android Geocoder recommended, Google web service as fallback), user still to pick; quotas Elevation 150/day, Geocoding 250/day"
+description: "Geocoding replacement: research done 2026-12-01 (Android Geocoder recommended, Google web service as fallback), user still to pick; quotas Elevation 110/day, Geocoding 250/day"
 metadata:
   node_type: memory
   type: project
@@ -1223,6 +1223,9 @@ metadata:
   - possible OSM-based: Geoapify (3,000/day free incl. commercial, storing allowed, attribution link); LocationIQ (5,000/day, 48 h cache on free); HERE (1,000/day, 30-day storage limit)
   - recommendation given: raise the Google cap now; then spike Android Geocoder behind AddressRepository with the web service as fallback
 - Quotas (user, 2026-12-01): were Elevation 100/day and Geocoding 150/day; raised to Elevation 150/day and Geocoding 250/day, watching for charges. Free per month: Geocoding 10,000 (Essentials), Elevation 5,000 (Pro), per SKU, per billing account. Both new caps stay free even in a 31-day month (4,650 and 7,750).
+- 2026-12-29 (user): lowered Elevation to 140/day, about to reach 100% of the 1€ target; 31 days x 150 = 4,650 is under the 5,000 free noted above, so the source of the cost is not explained (not checked in the console)
+- December 2026 billing report (read 2026-12-31): Elevation 5,444 requests, 2.02 € (only the part over 5,000 free is billed); Geocoding 5,471, free. 5,444 is more than a 150/day cap allows in 31 days (4,650): the console's 'Requests per day' chart (30 days, seen 2026-12-31) shows about 150-235 every day, above the 150 cap, summing to about the billed total, so the cap did not keep the bill inside the free tier; whether the excess was served or rejected is not checked
+- 2026-12-31 (user): lowering Elevation to 110/day. Check around 2027-01-10 that December-style overshoot is gone: under 1,600 requests by then keeps the month below 5,000
 
 **How to apply:** the comparison is done; don't redo it. Wait for the user to pick an option, then plan its implementation behind `AddressRepository`. Re-check prices and terms if months have passed.
 ```
