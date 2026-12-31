@@ -23,12 +23,14 @@
     <string name="version_title">App-Version</string>
     <string name="version_unknown">Unbekannte Version</string>
     <string name="links_title">Links</string>
+    <string name="link_video_tutorial">Videoanleitung auf Englisch</string>
+    <string name="link_video_tutorial_url">@string/video_tutorial_url_en</string>
     <string name="link_github">GitHub-Profil</string>
     <string name="link_google_play">Im Google Play Store öffnen</string>
     <string name="link_open_source_licenses">Open-Source-Lizenzen ansehen</string>
     <string name="link_privacy_policy">Datenschutzerklärung</string>
     <string name="whats_new_title">Neuigkeiten</string>
-    <string name="whats_new_message">Drücke lange auf einen Punkt und ziehe ihn, um ihn zu verschieben, füge einen Punkt anhand von Entfernung und Richtung hinzu und schließe drei oder mehr Punkte zu einer Form, um ihre Fläche und ihren Umfang zu sehen. Bei zwei Punkten kann das Höhendiagramm zeigen, ob das Gelände die Sicht blockiert. Hinweise lassen jetzt mehr Platz für die Karte.</string>
+    <string name="whats_new_message">Adressen und Ortsnamen erscheinen jetzt in der Sprache der App, und die Suche listet dieselbe Adresse nicht mehr doppelt auf. Die App sagt dir jetzt, wenn eine neue Version zur Installation verfügbar ist, und auf dem Info-Bildschirm gibt es ein Video-Tutorial. Auf Tablets und quer gehaltenen Smartphones öffnet sich das Menü jetzt vollständig.</string>
     <string name="translations_title">Übersetzungen</string>
     <string name="translations_message">Diese App ist in mehreren Sprachen verfügbar. Wenn du einen Fehler findest oder eine bessere Übersetzung vorschlagen möchtest, tippe hier, um mir eine E-Mail zu schreiben.</string>
     <string name="translations_email_subject">Übersetzungsfeedback für Distance From Me</string>

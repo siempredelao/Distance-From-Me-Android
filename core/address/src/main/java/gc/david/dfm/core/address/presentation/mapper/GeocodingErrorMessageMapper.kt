@@ -29,6 +29,7 @@ class GeocodingErrorMessageMapper(private val resourceProvider: ResourceProvider
             GeocodingError.OVER_QUERY_LIMIT -> resourceProvider.get(R.string.geocoding_error_rate_limited)
             GeocodingError.REQUEST_DENIED -> resourceProvider.get(R.string.geocoding_error_request_denied)
             GeocodingError.UNKNOWN_ERROR -> resourceProvider.get(R.string.geocoding_error_unknown)
+            GeocodingError.KILL_SWITCHED -> resourceProvider.get(R.string.geocoding_error_kill_switched)
         }
 
     /** Message for when no answer was received at all, such as a network or parsing failure. */

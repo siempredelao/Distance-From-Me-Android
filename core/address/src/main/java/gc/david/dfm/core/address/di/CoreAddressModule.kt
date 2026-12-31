@@ -27,8 +27,8 @@ import gc.david.dfm.geocoding.di.GOOGLE_API_CLIENT
 import org.koin.dsl.module
 
 val coreAddressModule = module {
-    factory { GetAddressNameByCoordinatesUseCase(get()) }
-    factory { GetAddressCoordinatesByNameUseCase(get()) }
+    factory { GetAddressNameByCoordinatesUseCase(get(), get()) }
+    factory { GetAddressCoordinatesByNameUseCase(get(), get()) }
     factory { AddressCollectionEntityDataMapper() }
     factory { GeocodingErrorMessageMapper(get()) }
     single<AddressRepository> { BaseAddressRepository(get(), get()) }

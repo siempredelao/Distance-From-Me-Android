@@ -23,12 +23,14 @@
     <string name="version_title">Έκδοση εφαρμογής</string>
     <string name="version_unknown">Άγνωστη έκδοση</string>
     <string name="links_title">Σύνδεσμοι</string>
+    <string name="link_video_tutorial">Βίντεο οδηγιών στα Αγγλικά</string>
+    <string name="link_video_tutorial_url">@string/video_tutorial_url_en</string>
     <string name="link_github">Προφίλ στο GitHub</string>
     <string name="link_google_play">Άνοιγμα στο Google Play</string>
     <string name="link_open_source_licenses">Δείτε τις άδειες ανοιχτού κώδικα</string>
     <string name="link_privacy_policy">Πολιτική απορρήτου</string>
     <string name="whats_new_title">Τι νέο υπάρχει</string>
-    <string name="whats_new_message">Πατήστε παρατεταμένα ένα σημείο και σύρετέ το για να το μετακινήσετε, προσθέστε ένα σημείο από μια απόσταση και μια διεύθυνση και κλείστε τρία ή περισσότερα σημεία σε ένα σχήμα για να δείτε το εμβαδόν και την περίμετρό του. Με δύο σημεία, το γράφημα υψομέτρου μπορεί να δείξει αν το έδαφος εμποδίζει την ορατότητα. Οι συμβουλές αφήνουν πλέον περισσότερο χώρο στον χάρτη.</string>
+    <string name="whats_new_message">Οι διευθύνσεις και τα ονόματα τόπων εμφανίζονται πλέον στη γλώσσα της εφαρμογής και η αναζήτηση δεν εμφανίζει πια την ίδια διεύθυνση δύο φορές. Η εφαρμογή σάς ειδοποιεί πλέον όταν υπάρχει νέα έκδοση για εγκατάσταση και στην οθόνη Σχετικά θα βρείτε ένα εκπαιδευτικό βίντεο. Σε tablet και τηλέφωνα σε οριζόντια θέση, το μενού ανοίγει πλέον πλήρως.</string>
     <string name="translations_title">Μεταφράσεις</string>
     <string name="translations_message">Αυτή η εφαρμογή είναι διαθέσιμη σε πολλές γλώσσες. Αν βρείτε κάποιο λάθος ή θέλετε να προτείνετε καλύτερη μετάφραση, πατήστε εδώ για να μου στείλετε email.</string>
     <string name="translations_email_subject">Σχόλια για τη μετάφραση του Distance From Me</string>

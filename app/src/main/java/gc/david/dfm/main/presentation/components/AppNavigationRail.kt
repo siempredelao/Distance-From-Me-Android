@@ -70,7 +70,7 @@ import gc.david.dfm.R
 import gc.david.dfm.designsystem.Spacing
 import gc.david.dfm.main.presentation.model.SideNavigationItemId
 
-/** Width of the expanded navigation rail, which the main screen also uses to move its buttons out of the way. */
+/** Width of the expanded navigation rail. */
 internal val NavigationRailWidth = 256.dp
 
 /** Width of the collapsed navigation rail, which only shows the icons. */

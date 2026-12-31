@@ -1,0 +1,5 @@
+- Adresele și locurile apar în limba aplicației
+- Căutarea nu mai repetă adresele
+- Aplicația te anunță când există o versiune nouă de instalat
+- Un tutorial video este disponibil în ecranul Despre
+- Meniul se deschide complet pe tablete și pe telefoanele ținute pe orizontală

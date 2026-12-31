@@ -75,6 +75,15 @@ internal class GeocodingErrorMessageMapperTest {
     }
 
     @Test
+    fun `maps KILL_SWITCHED to kill switched string`() {
+        whenever(resourceProvider.get(R.string.geocoding_error_kill_switched)).thenReturn("kill_switched")
+
+        val result = mapper.map(GeocodingError.KILL_SWITCHED)
+
+        assertEquals("kill_switched", result)
+    }
+
+    @Test
     fun `unexpected failure message is the generic string`() {
         whenever(resourceProvider.get(R.string.geocoding_error_generic)).thenReturn("generic")
 

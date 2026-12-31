@@ -17,14 +17,23 @@
 package gc.david.dfm.elevation.domain
 
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
+import gc.david.dfm.elevation.domain.model.ElevationError
 import gc.david.dfm.elevation.domain.model.ElevationResult
+import gc.david.dfm.geocoding.domain.IsGoogleApiEnabledUseCase
 import gc.david.dfm.geocoding.toPlainString
 
-class GetElevationByCoordinatesUseCase(private val repository: ElevationRepository) {
+class GetElevationByCoordinatesUseCase(
+    private val repository: ElevationRepository,
+    private val isGoogleApiEnabled: IsGoogleApiEnabledUseCase,
+) {
 
     suspend operator fun invoke(coordinatesList: List<Coordinates>): ElevationResult {
         require(coordinatesList.isNotEmpty()) { "An elevation profile needs at least one coordinate" }
-        return repository.getElevation(getCoordinatesPath(coordinatesList), ELEVATION_SAMPLES)
+        return if (isGoogleApiEnabled()) {
+            repository.getElevation(getCoordinatesPath(coordinatesList), ELEVATION_SAMPLES)
+        } else {
+            ElevationResult.Rejected(ElevationError.KILL_SWITCHED)
+        }
     }
 
     private fun getCoordinatesPath(coordinatesList: List<Coordinates>): String {

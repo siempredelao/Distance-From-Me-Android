@@ -24,11 +24,15 @@ The app sends Google the following, so that the features you use can work:
 *   Elevation profile: the coordinates of every point of the distance you draw or load. You can turn it off with "Show elevation profile" in the app's settings.
 *   Distance details: the coordinates of the first and last points, to find their addresses.
 
+With a search or a request for addresses, the app also sends its current language, so that the answer comes in that language.
+
 If a distance starts at your current position, those coordinates include your location. Google also receives your IP address with each request. The map itself uses the Maps SDK for Android, which also sends Google a pseudonymous identifier, information about your device, errors in the SDK and how you interact with the map.
+
+When it starts, at most once an hour, the app also asks Firebase Remote Config for settings that turn features on or off without an update. The request includes an identifier generated for this installation of the app, the app's name and version, the Android version, and the country, language and time zone set on the device. As with any request, Google also receives your IP address.
 
 *Information kept on your device*
 
-The app stores on your device the distances you save (their name, length, date and the coordinates of their points), your settings and the hints you have already seen. If Android backup is on, Android may copy this information to your Google account. See [how Android backup works](https://support.google.com/android/answer/2819582).
+The app stores on your device the distances you save (their name, length, date and the coordinates of their points), your settings, the hints you have already seen and when you last turned down an update. If Android backup is on, Android may copy this information to your Google account. See [how Android backup works](https://support.google.com/android/answer/2819582).
 
 *Information you share*
 
@@ -39,8 +43,8 @@ When you share a distance or a shape, the app passes its addresses, coordinates 
 The app uses these services, which handle information under their own privacy policies:
 
 *   Google Maps Platform (maps, search, addresses and elevation) and Google Play services (location): [Google Privacy Policy](https://policies.google.com/privacy) and [Google Maps/Google Earth Additional Terms of Service](https://maps.google.com/help/terms_maps/)
-*   Google Play (app reviews): [Google Privacy Policy](https://policies.google.com/privacy)
-*   Firebase Crashlytics (error reports) and Firebase Performance Monitoring (performance measurements): [Privacy and Security in Firebase](https://firebase.google.com/support/privacy)
+*   Google Play (app reviews and updates): [Google Privacy Policy](https://policies.google.com/privacy)
+*   Firebase Remote Config (app settings), Firebase Crashlytics (error reports) and Firebase Performance Monitoring (performance measurements): [Privacy and Security in Firebase](https://firebase.google.com/support/privacy)
 
 **Log Data**
 
@@ -73,6 +77,7 @@ These third parties are Google services, listed under Information Collection and
 *   In an Android backup: you can delete it from your Google account.
 *   Error reports: Firebase Crashlytics keeps them, with their identifiers, for 90 days before starting to remove them.
 *   Performance measurements: Firebase Performance Monitoring keeps those linked to an IP address for 30 days, and those linked to this installation of the app, or to no one, for 60 days, before starting to remove them.
+*   App settings: Firebase Remote Config keeps the identifier of the installation until its deletion is requested through Firebase, and then removes it from its live and backup systems within 180 days.
 *   Other information sent to Google: Google keeps and deletes it as its [Privacy Policy](https://policies.google.com/privacy) describes.
 *   Emails: you can ask me at any time to delete the emails you sent me.
 
@@ -92,7 +97,7 @@ These Services do not address anyone under the age of 13. I do not knowingly col
 
 I may update our Privacy Policy from time to time. Thus, you are advised to review this page periodically for any changes. I will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2026-12-12
+This policy is effective as of 2026-12-31
 
 **Contact Us**
 

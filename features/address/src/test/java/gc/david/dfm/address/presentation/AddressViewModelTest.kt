@@ -120,30 +120,6 @@ class AddressViewModelTest {
         }
 
     @Test
-    fun `shows position by name when use case returns the same result twice`() = runTest {
-        whenever(connectionManager.isOnline()).thenReturn(true)
-        givenCoordinatesByNameReturns(GeocodingResult.Found(listOf(ADDRESS, ADDRESS)))
-
-        viewModel.onAddressSearch(LOCATION_NAME)
-
-        assertEquals(ADDRESS.toUiModel(), viewModel.uiState.value.addressFound)
-        assertNull(viewModel.uiState.value.multipleAddressesFound)
-    }
-
-    @Test
-    fun `address selection dialog lists each result once`() = runTest {
-        whenever(connectionManager.isOnline()).thenReturn(true)
-        givenCoordinatesByNameReturns(GeocodingResult.Found(listOf(ADDRESS, LATER_ADDRESS, ADDRESS)))
-
-        viewModel.onAddressSearch(LOCATION_NAME)
-
-        assertEquals(
-            listOf(ADDRESS.toUiModel(), LATER_ADDRESS.toUiModel()),
-            viewModel.uiState.value.multipleAddressesFound
-        )
-    }
-
-    @Test
     fun `shows rejection message when position by name request is rejected`() = runTest {
         whenever(connectionManager.isOnline()).thenReturn(true)
         givenCoordinatesByNameReturns(GeocodingResult.Rejected(GeocodingError.OVER_QUERY_LIMIT))

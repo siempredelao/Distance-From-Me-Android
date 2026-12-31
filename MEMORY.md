@@ -5,7 +5,7 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 ## MEMORY.md (index)
 
 ```markdown
-- [Konsist cleanup series](konsist-cleanup-series.md) — skill-driven cleanup on develop: first 6-step plan done; second 15-step plan (iridescent-bouncing-squirrel) in progress; third plan (module reorganisation, eager-scribbling-ladybug) completed 2026-11-23; fourth plan (skill audit, mighty-dazzling-fog) completed 2026-11-25; the toolchain upgrade for the maps-compose leak was done in the leftovers plan
+- [Konsist cleanup series](konsist-cleanup-series.md) — skill-driven cleanup on develop: first 6-step plan done; second 15-step plan (skill-audit-user-bugs-and-compose-ui) in progress; third plan (module reorganisation, module-reorganisation-and-leak-fix) completed 2026-11-23; fourth plan (skill audit, skill-audit-bugs-stability-onboarding) completed 2026-11-25; the toolchain upgrade for the maps-compose leak was done in the leftovers plan
 - [Commit only what is asked](commit-only-what-is-asked.md) — never commit work the user did not name; leave it for their review
 - [Reproduction steps for fixes](reproduction-steps-for-fixes.md) — every reported fix comes with before/after steps to reproduce it
 - [One plan step at a time](one-plan-step-at-a-time.md) — finish and commit the current step before starting the next
@@ -20,9 +20,9 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Translate Latin languages from Spanish](translate-latin-from-spanish.md) — ca/fr/it/pt/ro from the approved Spanish, de/pl/el from English; user verifies only English and Spanish
 - [Develop recreated after release](develop-recreated-after-release.md) — user deletes origin/develop and recreates it from master after a release; don't flag it
 - [User base countries and languages](user-base-countries-languages.md) — Nov 2026 top 10s from Play Console; Poland 1st country, Polish 2nd language; pl/el/ro added 2026-12-01, Arabic not
-- [Next release notes](next-release-notes.md) — 4.2.0 (code 37) released and published on Google Play (user confirmed 2026-12-11): tagged, merged, GitHub release done; take screenshots on the API 36 emulator
+- [Next release notes](next-release-notes.md) — 4.3.0 (code 38) uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; listing uploaded; promoted to production 2026-12-15, release complete; take screenshots on the API 36 emulator
 - [Leftovers plan](leftovers-plan.md) — fifth plan, approved 2026-11-28, steps done 2026-12-01 (25 deferred to the next release); end-of-plan verification and long-press pass pending
-- [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 150/day, Geocoding 250/day (both inside the free tier)
+- [Replace the geocoding API](replace-geocoding-api.md) — research done 2026-12-01, provider not picked yet; quotas now Elevation 110/day (from 2026-12-31; December bill 2.02 €), check usage around 2027-01-10, Geocoding 250/day
 - [Emulator and build not together](emulator-and-build-not-together.md) — build, stop daemons, then emulator; check swap first; the pair froze the laptop on 2026-11-30
 - [No tests for logging](no-tests-for-logging.md) — don't assert Timber logging in ViewModel or other business-logic tests
 - [Sixth plan](sixth-plan.md) — approved and completed 2026-12-01: Room crash, setList, Show info double load, Google 4xx, offline toast, showChart, toolbar titles, Settings strip, geocoding research; step 7 removed by the user
@@ -33,8 +33,15 @@ Verbatim copy of `~/.claude/projects/-home-david-projects-Distance-From-Me-Andro
 - [Eighth plan](eighth-plan.md) — approved 2026-12-09, completed 2026-12-11: adaptive layout and back, project a point, move a point, area and perimeter, line of sight, FAQ; its plan file was overwritten by the ninth (text in git at f6676661)
 - [Ninth plan](ninth-plan.md) — approved 2026-12-11, completed 2026-12-12: split MainViewModel and MainScreen; Konsist limits view model and composable params
 - [Tenth plan](tenth-plan.md) — approved 2026-12-12: Firebase Performance Monitoring (off in debug and screenshots, map load trace, privacy policy); plan committed ae52464d, step 1 committed (interceptor, no plugin), completed 2026-12-12; Play Console Data safety pending at the next release
-- [Future plan ideas](future-plan-ideas.md) — FAB swap done (retake screenshots at the next release); new contact email done in the privacy policy and About screen by the user; geocoding language parameter
+- [Future plan ideas](future-plan-ideas.md) — FAB swap done; new contact email done in the privacy policy and About screen by the user; geocoding language parameter done 2026-12-14
 - [Run the release after dependency changes](run-release-after-dependency-changes.md) — R8 crashes pass build, tests and lint; ask first, it reports to production Firebase
+- [Eleventh plan](eleventh-plan.md) — approved 2026-12-13: Remote Config gate for the About video tutorial link, AboutViewModel; plan committed 74e7e875; step 1 committed 2c3d09a0; step 2 committed 5d18d747; step 3 committed 45a60850; step 4 committed 44f9c20e; step 5 committed; plan completed 2026-12-13
+- [Promo video](promo-video.md) — tablet videos (en, es), second version with arrows: listing with them uploaded 2026-12-13; how they were recorded
+- [Twelfth plan](twelfth-plan.md) — approved 2026-12-14: remote kill switch for Geocoding and Elevation; plan committed 18e0e34c; plan completed 2026-12-14
+- [Thirteenth plan](thirteenth-plan.md) — approved 2026-12-14: in-app updates; plan committed 33fb41a0; step 1 committed 00112e97; step 2 committed 3496751d; steps 0-4 done; step 5 (internal app sharing) and Data safety are the user's
+- [Fourteenth plan](fourteenth-plan.md) — approved 2026-12-15: update libraries, drop unused ones; plan committed 938bbc97; steps 1-3 and 5-10 done (8 = Firebase, R8 workaround removed, release run OK), step 4 (Compose BOM) skipped by the user (needs compileSdk 37.1), plan complete 2026-12-15; Kotlin 2.5 and maps-compose 10 deliberately left
+- [Name plans after what they do](name-plans-after-what-they-do.md) — plan files get a descriptive name, not the random slug; renamed all on 2026-12-15
+- [Permanent rail does not expand](permanent-rail-does-not-expand.md) — finished animateDp values snap back; fixed (and button offset removed), committed a0a2f121 on 2026-12-16
 ```
 
 ## check-long-device-runs.md
@@ -118,13 +125,13 @@ metadata:
   - Android modules: `android.buildTypes.debug.enableUnitTestCoverage = true` and `android.testCoverage.jacocoVersion = '0.8.14'`.
   - JVM modules: apply `jacoco` (toolVersion 0.8.14), and make `jacocoTestReport` depend on `test` with XML on.
 - Run `./gradlew --init-script <it> --no-configuration-cache --continue testDebugUnitTest createDebugUnitTestCoverageReport jacocoTestReport -x :tools:konsist:jacocoTestReport`.
-  - The report task fails on the 6 modules without tests ("no tests were run"); that is expected.
+  - The report task fails on the 5 modules without tests ("no tests were run"); that is expected.
 - XML files: `build/reports/coverage/test/debug/report.xml` (Android) and `build/reports/jacoco/test/jacocoTestReport.xml` (JVM).
 - Counting that matches the report:
   - a class includes its nested `Name$...` classes (lambdas, coroutines);
   - percentages are rounded down;
   - "Tests" counts JUnit result testcases of `<Class>Test`.
-- The report covers UseCases, Repositories, Mappers, Formatters (incl. `ElevationRange` since 2026-12-08), ViewModels, plus MapHintProcessor, UnitConverter and DistanceCalculator; not chart helpers like `ElevationAxis`.
+- The report covers UseCases, Repositories, Mappers, Formatters (incl. `ElevationRange` since 2026-12-08), ViewModels, plus MapHintProcessor, UnitConverter and DistanceCalculator; not chart helpers like `ElevationAxis`. Since 2026-12-17 "Other classes" also has `LineOfSightCalculator`, `PathEditor`, `LocationTracker` and `StoredDistancesLoader`; `README.md`'s Testing table repeats the summary.
 
 **Why:** the build doesn't run JaCoCo; the 2026-12-08 run (seventh plan step 16, [[seventh-plan]]) had to rediscover how the 2026-12-01 numbers were counted.
 
@@ -163,7 +170,7 @@ metadata:
   modified: 2026-12-10T12:05:20.953Z
 ---
 
-Plan file: `.claude/plans/glimmering-floating-moon-of-1e6ab9e4-581a-41ff-ae54-d96901ab7223.md` (committed alone as f6676661, step 0 done).
+Plan file: `.claude/plans/split-mainviewmodel-and-mainscreen.md` (committed alone as f6676661, step 0 done).
 
 Decisions the user made:
 - Area and perimeter: a "Close shape" button with 3+ points; not saved as closed (no Room migration)
@@ -243,6 +250,43 @@ Progress:
 **How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[reproduction-steps-for-fixes]], [[visual-evidence-for-changes]] and [[show-diff-after-each-change]]; translations as in [[translate-latin-from-spanish]]; emulator rules in [[emulator-and-build-not-together]]. Retake the store screenshots at the next release.
 ```
 
+## eleventh-plan.md
+
+```markdown
+---
+name: eleventh-plan
+description: "Eleventh plan approved 2026-12-13 - Firebase Remote Config gate for the About video tutorial link, AboutViewModel; progress by step"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 7dae9ff8-5fd4-4248-a3c7-c840f947e94b
+  modified: 2026-12-13T19:21:44.292Z
+---
+
+Eleventh plan: show or hide the About screen's video tutorial link remotely.
+
+- Plan file: `.claude/plans/remote-gate-video-tutorial-link.md`
+- Approved 2026-12-13; plan committed 74e7e875 "Add the eleventh plan"
+- Step 1 committed 2c3d09a0 (link), memory dump 6248eafa; About lint and Konsist passed before it
+- Step 2 committed 5d18d747 (`:support:remote-config`); release interval 1 h, chosen by the user; minified release run still to do (ask first, final check)
+- Step 3 committed 45a60850 (`AboutViewModel`, gate); checked en and es with the parameter `true`; the user set it up in the console
+- Step 4 committed 44f9c20e (privacy policy, text approved); the country sent is the device's setting, not from the IP as the plan says; Data safety to check at the next release
+- Step 5 committed 55710abb: full check passed; minified release ran on the emulator with no crash, link shown
+- Plan completed 2026-12-13; nothing pushed
+- Before it, 1254b388 relaxed the use case rule (user approved): only `suspend` + `Flow` is forbidden
+- Parameter still `true` in the console on 2026-12-13
+- Decisions by the user:
+  - Firebase Remote Config, parameter `about_video_tutorial_enabled`
+  - link hidden until Remote Config gives a value (first start, offline)
+  - the uncommitted link (GitHub first, tutorial second) is committed first, as step 1
+  - About gets an `AboutViewModel` holding all the business logic (added after the first draft)
+- Steps: 0 plan; 1 commit the link; 2 `:support:remote-config`; 3 `AboutViewModel` and the gate; 4 privacy policy; 5 docs, memory, final check
+- Link and gate ship together in the next release; the parameter in the Firebase console is the user's
+
+**Why:** the user wants to toggle the link without publishing a version.
+**How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; see [[promo-video]] and [[next-release-notes]].
+```
+
 ## emulator-and-build-not-together.md
 
 ```markdown
@@ -312,6 +356,107 @@ metadata:
 **How to apply:** read the plan file first and continue from the next open step.
 ```
 
+## fourteenth-plan.md
+
+```markdown
+---
+name: fourteenth-plan
+description: "Approved 2026-12-15 through plan mode: update libraries, drop unused ones (.claude/plans/update-libraries.md); plan committed 938bbc97, renamed 1fe3d7ab; steps 1-3 and 5-10 done, step 4 skipped by the user 2026-12-15, plan complete"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 7cdfd8b4-4ba3-400d-9862-74088ecd7308
+  modified: 2026-12-15T10:19:49.362Z
+---
+
+Plan: `.claude/plans/update-libraries.md`
+
+- Approved 2026-12-15, plan committed 938bbc97 (before the user was asked, which broke [[commit-only-what-is-asked]]); plan files renamed after what they do in 1fe3d7ab ([[name-plans-after-what-they-do]])
+- Survey: every catalog entry is used
+- Catalog was behind what runs: maps-compose 9.0.1 pulls Compose UI 1.12.1 and coroutines 1.11.0, but the BOM 2026.02.01 pins material3 1.4.0 and the modules compile against Compose 1.10.4
+- The licences screen (`OpenSourceDiskDataSource.kt`) hard-codes library versions: edit it in the same commit as each bump
+- Left alone on purpose: Kotlin 2.5.0, KSP 2.3.15, AGP 9.5.x, Gradle 9.9.x (wait for Kotlin 2.5.1), maps-compose 10.0.0 (needs Kotlin 2.5 stdlib), all pre-releases, JUnit 6, Firebase BoM
+- Step 8 tries to remove `android.r8.strictFullModeForKeepRules=false` after the Crashlytics 21.1.1 bump
+- Release runs report to production Firebase: ask first
+
+## Step 1 (baseline), done 2026-12-15, nothing committed
+- Baseline kept in the scratchpad of that session (`/tmp/claude-1000/s/500181181459/scratchpad/step1/`), reproducible from commit 1fe3d7ab if lost
+  - `before/classpaths/<module>.txt`: resolved compile, runtime and unit-test classpaths; made by `dump-classpaths.init.gradle.kts` (`-DcpOut=<dir>`, task `dumpClasspaths`)
+  - tests: 856, 0 failures (800 unit + 56 Konsist); lint 0 errors, 52 warnings (19 GradleDependency, 18 NewerVersionAvailable); lint txt copies in `before/lint/`
+  - `before/app-screenshots-before.apk` (the `screenshots` build) and 50 pictures in `before/screens/{light,dark}/en/{phone,phone-secondary,tablet-10}`
+- Pictures: the repo's `scripts/take_store_screenshots.sh` copy in the scratchpad (`take-screenshots.sh`, no version-commit check, output to the scratchpad, `NIGHT=yes|no`) plus `secondary_screenshots.py` / `run-secondary.sh` for Settings, unit dialog, FAQ, About, licences, project-a-point dialog; never write to `art/play-store`
+- Emulator: `emulator -avd Pixel_4a_API_36 -read-only -no-snapshot -no-window -memory 2048 -gpu swiftshader_indirect`; right after boot "System UI isn't responding" stops the harness: tap Wait (336,1117), wait for load average < 2, rerun
+- Dependency Analysis plugin 3.21.0 only works declared in the root `plugins {}` plus `subprojects { apply(plugin = ...) }`, run with `--no-configure-on-demand`; temporary edit of `build.gradle.kts`, reverted; report in `before/build-health-report.txt`
+- Findings that change the plan:
+  - `okhttp.coroutines` in `:features:elevation` is NOT flagged: `getGoogleApiJson` is `inline`, so `executeAsync` is inlined into elevation's bytecode. `:core:address` uses it without declaring the artifact, so removal probably compiles; prove it in step 2
+  - `lifecycle-*-ktx` flagged unused because the classes live in `lifecycle-runtime`/`lifecycle-viewmodel` (the rename in step 2 covers it); `activity-ktx` and `fragment-ktx` are the same case (classes in `activity`, `fragment`)
+  - `koin-android` flagged in address, app-update, elevation, but it is what brings the `viewModel` DSL (`koin-core-viewmodel`): leave it
+  - `material-icons-extended` unused in `:features:about` and `:features:faq` (core icons only): candidate for `material-icons-core`
+  - `:features:opensource` compiles against kotlinx-serialization-core 1.7.3 (from Navigation 2.9.7), not 1.11.0: check in step 5
+  - `:support:navigation` and `:support:test` could be JVM modules (outside this plan)
+- Plan file updated with these findings and committed (2fc7ab69, "Update the library plan with the baseline findings")
+
+## Step 2 (unused and catalog tidy), committed 2026-12-15 (hash in git log: "Use the plain artifacts instead of the ktx ones and tidy the catalog")
+- Dropped `okhttp.coroutines` from elevation (compiles without it), `activity-ktx`/`fragment-ktx` replaced by `activity`/`fragment`, lifecycle `-ktx` modules renamed in the catalog, about/faq use `material-icons-core`, `coroutinesTest` and the inline Navigation version folded into `[versions]`
+- Checked: 856 tests, release R8 build with `-x uploadCrashlyticsMappingFileRelease`, lint 0 errors, classpath diff only removals in 7 of 24 modules, `:app` unchanged; after-classpaths in `step1/step2/classpaths/`
+- Handy: one Gradle run does `-I dump-classpaths.init.gradle.kts dumpClasspaths testDebugUnitTest :tools:konsist:test lint assembleDebug assembleRelease -x uploadCrashlyticsMappingFileRelease -DcpOut=<dir> --continue` (8 min); delete `**/build/test-results` first for clean counts
+- Lint's `NewerVersionAvailable` list changes between runs (it saw maps-compose 10.0.0 only later): not a regression
+
+## Step 3 (align declared versions), committed 2026-12-15 ("Align the declared coroutines, core and adaptive versions with the ones that run")
+- coroutines 1.11.0, coreKtx 1.19.1, composeMaterial3Adaptive 1.3.0; licences screen coroutines
+- Checked: 856 tests, release R8 build, lint 0 errors; `:app` release runtime classpath identical to the baseline and the release APK the same size as step 2's (3,624,274 bytes); library modules' own runtime classpaths do rise (they never had maps-compose), compile classpaths rise as intended; after-classpaths in `step1/step3/classpaths/`
+
+## Step 4 (Compose BOM), SKIPPED by the user 2026-12-15, nothing committed
+- BOM 2026.12.00 (ui 1.13.1, material3 1.5.0) fails `checkDebugAarMetadata`: every Compose artifact from 1.13.0 needs compileSdk 37.1 (`minCompileMinorSdk=1`); the project compiles against 37.0 and platform 37.1 is not installed (available via sdkmanager: `platforms;android-37.1`)
+- Doing it later needs: install platform 37.1, build-logic `ProjectExtensions.kt` `compileSdk = ...toInt()` -> AGP 9 minor-level DSL (`compileSdk { version = release(37) { minorApiLevel = 1 } }`), catalog `compileSdk` entry; targetSdk stays 37
+- Alternative offered and refused: BOM 2026.09.00 (ui 1.12.1, material3 stays 1.4.0, no SDK change)
+- Also explains why maps-compose 10 (BOM 2026.12.00) waits
+- Checked before step 5: activity 1.13.0 and activity-compose need compileSdk 36, lifecycle-runtime-compose 2.11.1 and navigation-compose 2.10.2 need 37.0, the rest 34 or less; Crashlytics 21.1.1, material 1.14.0 and Play services have no requirement. Risk: navigation-compose 2.10.2 could pull Compose 1.13 transitively (then step 5 fails the same way)
+- Step 3's `adaptive` 1.3.0 deprecates `currentWindowAdaptiveInfo(...)` ("use the V2 version"): 2 warnings, `MainRailState.kt:93` and `MapFabColumn.kt:58`; not fixed, not in the plan
+- The "before" screenshots were not used (the BOM change never built); they stay for later use
+
+## Step 5 (AndroidX, Material, Room), committed 2026-12-15 ("Update AndroidX, Material and Room and declare serialization where it is used")
+- activity 1.13.0, fragment 1.9.1, lifecycle 2.11.1, navigation 2.10.2, material 1.14.0, room 2.8.5; licences: Room, Material Components
+- `:features:opensource` now declares `libs.kotlinx.serialization.json` (it compiled against 1.7.3 by accident)
+- Checked: 856 tests, lint 0 errors (`:app` 28 warnings), debug/release/screenshots builds, Room schema unchanged, Compose runtime unchanged (navigation-compose 2.10.2 did not pull Compose 1.13); emulator (screenshots build) light store set + 9 secondary screens light/dark + rate-app fallback dialog light/dark: no crash, pixel-identical except the Room version text and map noise
+- Minified release NOT run on the emulator yet (asks first, step 7 or 8)
+- Emulator script tip: the project-point dialog needs "Cancel" (Back only closes the keyboard); `RATE_ONLY=1` env var takes only the rate dialog picture
+
+## Step 6 (Play services), committed 2026-12-15 ("Update the Play services libraries for the map and location")
+- play-services-location 21.4.0, play-services-maps 20.1.0 (also base 18.9.0, tasks 18.4.0); not on the licences screen
+- Checked: 856 tests, lint 0 errors (`:app` 26), debug/release/screenshots builds; LeakCanary on the debug build with `cmd uimode night yes` at 0.3/0.5/0.8 s: MainActivity watched, nothing retained after 25 s, no crash; store set phone light identical to baseline (only status-icon antialiasing and label placement); marker drag worked (99.20 -> 122.91 mi); dark map fine
+- Emulator tips: install the debug build only after `adb uninstall gc.david.dfm` when a release-signed APK (screenshots build) is installed, else INSTALL_FAILED_UPDATE_INCOMPATIBLE and the test silently runs the old build; long-press drag needs raw `input motionevent DOWN`, sleep 1.2, several `MOVE`, `UP` (`input draganddrop` only pans the map); LeakCanary log tag `LeakCanary`, a leak shows as "retained"
+- Minified release still NOT run on the emulator (ask first, after steps 7 and 8)
+
+## Step 7 (serialization, collections, OkHttp, Koin), committed 2026-12-15 ("Update serialization, collections, OkHttp and Koin")
+- kotlinx.serialization 1.13.0, collections-immutable 0.5.2, OkHttp 5.5.1, Koin 4.2.2 (4.3.0 is beta); licences: Koin, OkHttp, serialization; no code changes
+- Checked: 856 tests, lint 0 errors (`:app` 20), 3 builds; R8 mapping: app serializers 7 and companions 14 kept, no app class lost; minified `screenshots` build on the emulator fine; debug build with a real search, reverse geocoding and elevation worked (a few calls with the project key)
+- Found, NOT caused by this step: loading a saved distance sometimes ends with the map framed ~30 px lower (baseline APK 2 of 6 quick runs, step 7 APK 2 of 6); intermittent, pre-existing; not investigated, not in the plan (mention to the user if relevant later)
+- Script tips: `LOADED_ONLY=1` quick mode of `secondary_screenshots.py` (2 min) via `loaded.sh LABEL APK RUNS`; `REAL_NETWORK=1` mode for a real search on the debug build; the rate step flakes when the keyboard appears after the Cancel position is read
+- Minified release run was done after step 8 (see below)
+
+## Step 8 (Firebase), committed 2026-12-15 (two commits: "Update Firebase Crashlytics and the Google services plugin", "Remove the R8 strict-mode workaround for Firebase")
+- Crashlytics 19.4.4 -> 21.1.1, plugin 3.0.3 -> 3.0.8, google-services 4.4.4 -> 4.6.0; licences: Crashlytics; Sessions 4.0.3 and DataStore 1.2.1 follow; firebase-common-ktx and the 1.9.22 kotlin-android-extensions/parcelize runtimes no longer ship
+- Removed `android.r8.strictFullModeForKeepRules=false` from `gradle.properties`: all 9 registrars keep `<init>()` in the release dex, class set identical (5746), APK +16 KB
+- Checked: 856 tests, lint 0 errors (`:app` 17), 3 builds; minified `screenshots` build without the flag on the emulator: store set within noise, 9 secondary screens identical, no crash
+- Minified RELEASE build run on the emulator after the commits, with the user's OK (`-read-only`, one session sent to production): runs 60 s, no crash, no "Could not instantiate", "Initializing Firebase Crashlytics 21.1.1", Sessions 4.0.3, Crashlytics registered and notified of the new session; emulator stopped by pid
+- Release APK copy: scratchpad `step1/step8/app-release-final.apk`
+
+## Step 9 (test libraries), committed 2026-12-15 ("Update JUnit, Mockito, mockito-kotlin and Konsist")
+- Mockito 5.22.0 -> 5.25.0, mockito-kotlin 6.2.3 -> 6.4.0, Konsist 0.17.3 -> 0.18.1, JUnit 5.11.4 -> 5.14.5 (JUnit 6 left); licences: JUnit, Mockito; no code changes
+- Checked: 856 tests (0 failures, same as step 1), Konsist passes, lint 0 errors (`:app` 14, down from 17: fewer "newer version" warnings), release APK byte-identical size (3,712,832); only test classpaths changed (byte-buddy 1.18.17, JUnit platform 1.14.5)
+- Run took 5m37s for dump + tests + Konsist + lint + assembleRelease in one Gradle call; init script flag `-I .../dump-classpaths.init.gradle.kts -DcpOut=DIR dumpClasspaths`
+
+## Step 10 (close), done 2026-12-15, plan-file note committed ("Note that the Compose BOM step was skipped")
+- No new build: the step 9 run (856 tests, Konsist, lint 0 errors, `assembleRelease`) was on the final tree (`git diff HEAD` empty apart from `MEMORY.md`)
+- Final scan of the whole catalog against Google Maven, Maven Central and the plugin portal: only the left-alone items are newer (Compose BOM 2026.12.00, Kotlin 2.5.0, KSP 2.3.15, AGP 9.5.3, maps-compose 10.0.0, JUnit 6.1.3) plus pre-releases; script `scratchpad/outdated.py`
+- Docs: README lists library names without versions, CLAUDE.md never mentioned the R8 flag: no change
+- Plan file: step 4 marked skipped (needs compileSdk 37.1) and added to "Left alone"
+- Release smoke run was done after step 8 with the user's OK; not repeated after step 9 (test-only)
+
+Related: [[run-release-after-dependency-changes]], [[leftovers-plan]], [[emulator-and-build-not-together]], [[visual-evidence-for-changes]].
+```
+
 ## future-plan-ideas.md
 
 ```markdown
@@ -329,20 +474,23 @@ Ideas the user wants in a future plan (not approved as steps yet):
 
 - DONE 2026-12-09 (commit "Show the chart button above Undo so that Undo keeps its place", local until pushed): the Undo and chart FABs were swapped; the column is now chart, Undo, my location from top to bottom
   - measured on the API 36 emulator: Undo used to jump up 198 px when the elevation profile arrived; now it stays put
-  - the store pictures 1-distance, 3-points and 4-elevation show these FABs, so retake the phone and tablet sets in the release that ships it
+  - the store pictures 1-distance, 3-points and 4-elevation show these FABs, retaken for 4.3.0 on 2026-12-13
 - Contact email: the privacy policy now says davidaguiargonzalez+distancefromme@gmail.com
   - DONE by the user, commit 05a9a0c6 "Update privacy policy email" (2026-12-09), local until pushed
   - the app and the listing link to `PRIVACY_POLICY.md` on `master`, so the new address is public only once develop is merged into master (next release)
   - the About screen's contact link (`AboutActivity.kt:68`, mailto) also uses the new address: done by the user, commit 01d8e62b "Update email in about screen"; it ships with the next release (4.2.0 still has the old one)
-  - not in the repo, the user's to check: the contact email in Play Console
-- Geocoding sends no `language` parameter (found during the 4.2.0 work)
+  - DONE: the Play Console forms use the new address too (user confirmed 2026-12-13)
+- DONE 2026-12-14: geocoding sends the app's language (12c7331c, policy sentence 05d39eb1)
 - DONE in the [[ninth-plan]] (2026-12-12): too many `MainScreen` listeners (now `MainScreenActions` groups, 11 params) and the label formatting out of `MainViewModel` (`MapLabelsMapper`); the separate flows became `MapButtonsUiState`; Konsist limits the sizes now
-- In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10; the user only wants it kept as an idea
+- In-app updates with the Google Play In-App Updates API (`com.google.android.play:app-update`), noted 2026-12-10
+  - planned and approved 2026-12-14 as the [[thirteenth-plan]]; it supersedes the notes below
   - flexible update (background download, then a "Restart" prompt calling `completeUpdate()`); immediate only for high `updatePriority`
   - where: new `:features:app-update` like `:features:feedback` (which wraps `play-review`), or a thin wrapper in `:support:android` with state and UI in `:app`; undecided
   - `MainActivity` needs an `ActivityResultLauncher`, an `InstallStateUpdatedListener` and a check in `onResume`; the prompt must not stack with `MapHintPill`
   - new strings in all 10 locales; tests with `FakeAppUpdateManager` (`play-app-update-testing`)
   - only works with a build installed from Play (internal testing track, lower version first); fail silently without Play Store
+- Duplicate search results ("Agaete" twice), investigated 2026-12-14: Google returns the town and the municipality with the same `formatted_address`, about 3.6 km apart; the user chose to keep the first: fixed in `GetAddressCoordinatesByNameUseCase` 2026-12-14 (bd3398f6)
+  - the user said no to faster kill switch (Remote Config real-time updates)
 - Line of sight over the sea: negative elevations are sea-floor depth, so a path between two coasts reads as clear when the Earth's curvature really hides it (e.g. 40 km: the line is about 26 m below the water surface but above the floor)
   - idea: treat negative elevations as 0 m for the line of sight, in the calculator and in the chart while the eye is on; the user postponed it on 2026-12-11 to see how the feature evolves
   - then change the sea sentence of the FAQ in 10 locales
@@ -400,7 +548,7 @@ Since Oct 2026 the user has been cleaning up the codebase with the Android/Compo
 - Result models moved into `domain/model` packages (9f8ea8a).
 
 ## First plan: complete
-- File: `.claude/plans/let-s-elaborate-a-plan-keen-stearns.md`, approved 2026-11-20, 6 steps.
+- File: `.claude/plans/skill-audit-first-findings.md`, approved 2026-11-20, 6 steps.
 - Step 1, Show info after process death: b45f706.
 - Step 2, manifest (MainActivity not exported, adjustResize, Show info parent): f12baec.
 - Step 3, edge-to-edge: b04d215. Uses fixed bar styles (status `SystemBarStyle.dark`, navigation `SystemBarStyle.light`) because plain `enableEdgeToEdge()` gave dark status icons on the green top bar. Checked on API 36 and 34, gesture navigation only.
@@ -410,7 +558,7 @@ Since Oct 2026 the user has been cleaning up the codebase with the Android/Compo
 - Final verification and docs: 40fa3ca. Lint fails only on the pre-existing `UnusedMaterial3ScaffoldPaddingParameter` at `MainScreen.kt:129`. README ViewModel/Mapper/Formatter counts were already off and left as they are.
 
 ## Second plan: in progress
-- File: `.claude/plans/iridescent-bouncing-squirrel-of-c32d0a74-26a2-4a0c-beb1-bcf2897c09c0.md`, approved 2026-11-22. Group 1 user-visible bugs (steps 1-9), group 2 Compose performance and UI (10-15), plus additions below. Its deferred list is at the end of that file.
+- File: `.claude/plans/skill-audit-user-bugs-and-compose-ui.md`, approved 2026-11-22. Group 1 user-visible bugs (steps 1-9), group 2 Compose performance and UI (10-15), plus additions below. Its deferred list is at the end of that file.
 - Committed:
   - 1, unit setting reset: df2d8c3.
   - 2, address search without a location fix: 85d1caf.
@@ -453,7 +601,7 @@ Since Oct 2026 the user has been cleaning up the codebase with the Android/Compo
   - On a tablet the app has no large-screen layout; the FAB slides 256 dp into the middle of the screen when the rail opens (covered by 15b).
 
 ## Third plan: module reorganisation (approved and completed 2026-11-23; follow-up: separate toolchain-upgrade plan for maps-compose 9)
-- File: `.claude/plans/eager-scribbling-ladybug-of-ffb2e984-1213-4f4a-95ba-f72e80a6d972.md`.
+- File: `.claude/plans/module-reorganisation-and-leak-fix.md`.
 - Steps, in order:
   1. `build-logic/` convention plugins
   2. rename `:support:konsist` to `:tools:konsist` and `:test-support` to `:support:test`
@@ -500,7 +648,7 @@ Since Oct 2026 the user has been cleaning up the codebase with the Android/Compo
   - 999.999 m shows as "1,000.00 m": the unit is chosen before rounding.
   - No test runs the `catch` in `MainViewModel.onLoadDistancesClick`.
   - Smoke run left out: the waiting-for-location hint, deleting saved distances, the browser links.
-- File: `.claude/plans/mighty-dazzling-fog-of-e16aef91-1ff0-43bb-832a-04fc608c3bfb.md` (the user edited it twice; follow the file). Committed as b314a26.
+- File: `.claude/plans/skill-audit-bugs-stability-onboarding.md` (the user edited it twice; follow the file). Committed as b314a26.
 - Progress:
   - Step 1 baseline: 338 tests pass, Konsist passes, lint fails only on the known `MainScreen.kt:153` error. Full Compose reports need `compileReleaseKotlin --rerun` per Compose module with `-Pkotlin.incremental=false`.
   - Step 1 report findings: `MapProperties`/`MapUiSettings` aren't listed as unstable (affects step 18); `AnimatedVisibilityScope` is (library type, always the same instance); `ShowInfoUiState` stays unstable while `SaveDialogData` holds `Coordinates`.
@@ -614,7 +762,7 @@ metadata:
   modified: 2026-11-30T09:20:46.817Z
 ---
 
-- File: `.claude/plans/elaborate-a-plan-for-elegant-crystal-of-ce6be11b-7f8d-4a25-9aab-e6dec4b7e75f.md`, approved 2026-11-28, steps 1-26.
+- File: `.claude/plans/leftovers-toolchain-logging-fabs-languages.md`, approved 2026-11-28, steps 1-26.
 - Groups: 1 build hygiene (1-6), 2 toolchain (7-12), 3 logging (13-15), 4 platform polish (16-19), 5 FABs (20-21), 6 translations (22-25), 26 docs.
 - User decisions (2026-11-28):
   - map bugs, missing tests, CI and Kover not in this plan; chart visibility, Back with chart and MainActivity relays stay the user's
@@ -812,48 +960,73 @@ Keep memory files scannable: group progress under headings and use unordered lis
 **How to apply:** when recording a step, update or add its list item (step, short description, commit) instead of appending a sentence. Related: [[konsist-cleanup-series]].
 ```
 
+## name-plans-after-what-they-do.md
+
+```markdown
+---
+name: name-plans-after-what-they-do
+description: "Plan files in .claude/plans get a descriptive kebab-case name, not the random slug plan mode generates"
+metadata:
+  node_type: memory
+  type: feedback
+  originSessionId: 7cdfd8b4-4ba3-400d-9862-74088ecd7308
+  modified: 2026-12-15T09:19:12.133Z
+---
+
+- After a plan is approved, rename its file in `.claude/plans/` to say what the plan does (`update-libraries.md`, `in-app-updates.md`), before it is committed
+- No ordinal in the name: the memory notes keep the "nth plan" numbering
+- Update the path in the plan's memory note and in any plan or note that refers to it
+
+**Why:** on 2026-12-15 the user said "I have to guess what [the plans] are for": names like `warm-soaring-kazoo-of-1dce206f-....md` say nothing. All twelve random-slug files were renamed that day (`git mv`, uncommitted until the user reviewed it).
+
+**How to apply:** plan mode proposes a random path; write the plan there if forced, then `git mv` it to the descriptive name as part of committing the plan. Related: [[commit-plan-first]], [[commit-only-what-is-asked]].
+```
+
 ## next-release-notes.md
 
 ```markdown
 ---
 name: next-release-notes
-description: "Release 4.2.0 (version code 37, the first with Polish, Greek and Romanian): what was done, the screenshot lesson (use the API 36 emulator), and what the next release needs (Play Console Data safety for Firebase Performance)"
+description: "Release 4.3.0 (code 38): uploaded, tagged and merged 2026-12-13; GitHub release done; Data safety sent; store listing uploaded; promoted to production (user confirmed 2026-12-15); screenshot lessons (API 36 emulator, 8 pictures, about 4 hours)"
 metadata:
   node_type: memory
   type: project
   originSessionId: 751e8db2-0c33-489b-b929-5aac6a1c933b
-  modified: 2026-12-11T09:23:30.292Z
+  modified: 2026-12-13T12:48:25.124Z
 ---
 
-Release 4.2.0 (code 37), 2026-12-08 and 2026-12-09:
+Release 4.3.0 (code 38)
 
-- Phase 1 and phase 2 of RELEASING.md are done
-  - commits: f1bd6cf3 "Write the release notes of 4.2.0", 142dd098 "Version 37 (4.2.0) final"
-  - tag `v4.2.0` on 142dd098, merged into master (a23b58d8, `--no-ff`), pushed
-  - `develop` fast-forwarded to master and pushed; RELEASING Phase 2 now has steps 4 (develop to master) and 5 (ask, then create the GitHub release), commit 0c489522
-  - GitHub release "Version 4.2" written by hand (What's new / Fixes / Changes / Under the hood / Full changelog link), like 4.1.0
-  - `upload_release.sh --validate-only` passed (only the Ruby 3.2 and JKS keystore warnings); the user uploaded the bundle to open testing
-  - `upload_store_listing.sh --track beta --validate-only` passed (10 listings, 210 screenshots)
-- Published: the user said on 2026-12-11 that 4.2.0 is live on Google Play, so nothing is left pending for this release
+- Phase 1 done and the bundle uploaded to open testing by the user, 2026-12-13
+- Phase 2 done 2026-12-13: tag `v4.3.0` on 6a8ae81a, `master` and `develop` pushed at merge c6824b59
+- GitHub release "Version 4.3" created 2026-12-13
+- Promoted to production by the user, confirmed 2026-12-15: release 4.3.0 is complete
+- Done by the user, 2026-12-13
+  - listing uploaded, texts and 8 pictures per set (checked on Play with `supply init`)
+  - Data safety form sent
+  - contact email with `+distancefromme` in all the Play Console forms
+- Store pictures now 8 per set: distance, area (Santa María de Guía, 0.5 mi², user's choice), elevation with line of sight (user fine with "blocked after 59.80 yd"), points, details, saved, loaded, start
 - The master merge is done in a temporary worktree, because the uncommitted MEMORY.md stops `git checkout master`
 
-Screenshot lesson (the 4.2.0 blocker):
-- Take store screenshots on `Pixel_4a_API_36`, not `Pixel_4a_API_37`
-  - API 37's Gboard 17.2 follows the app's per-app language ("PT • EN") and changes or drops injected keys in Portuguese ("Auditório", "Auditorio Alfredo Kr"), with or without the app's LocaleConfig
-  - API 36's Gboard 15.1 types the canned names as they are, in pt, de and pl
-  - tried and failed on API 37: disabling Gboard (the voice keyboard reports an IME shown, so the script's BACK closes the search), `hw.keyboard = yes`, clearing Gboard's data, hiding the keyboard first, and `KeyboardOptions(autoCorrectEnabled = false)`
-- 4.1.0's screenshots worked because they were taken on API 36, before the API 37 AVD existed (2026-11-29)
-- A full run is 30 sets (10 languages × phone, tablet-7, tablet-10), about 3 hours in the background
+Screenshot lessons:
+- Take them on `Pixel_4a_API_36`, not API 37: its Gboard follows the app's language and changes typed names
+- A full run is 30 sets, about 8 minutes each, 4 hours in all, in the background
+- A stale cached location on the emulator put the start picture in Paris; a second run fixed it
+- The grids are over 8000 pixels: scale them down before sending them with SendUserFile
 
 Related: [[leftovers-plan]], [[fastlane-play-store-plan]], [[translate-latin-from-spanish]], [[check-long-device-runs]], [[develop-recreated-after-release]], [[future-plan-ideas]].
 
-- Store screenshots to retake at the next release (eighth plan, checked 2026-12-11): top bar with the hint pill, the FAB column (chart, close shape, project, undo, location), middle-point dots, the shape with area, the chart (124 dp with the eye when a path has two points)
-  - `scripts/store_screenshots.py` finds controls by text and `close_hint()` closes only ONE hint: a drawn distance now has up to two more hints after OPEN_DETAILS (ADJUST_POINTS, and LINE_OF_SIGHT while the chart shows the eye), so check the pictures for a leftover pill; not run, needs the fastlane setup
-  - the Elevation API key was over quota on 2026-12-10, check before taking the elevation picture
+## Next release: video tutorial link behind Remote Config ([[eleventh-plan]])
 
-## Next release: the first with Firebase Performance ([[tenth-plan]])
+- Before promoting, the user checks `about_video_tutorial_enabled` in the Firebase console (it was `true` on 2026-12-13): `true` shows the About screen's video link from the start
+- Mention the video tutorial in "What's new"
+- Privacy policy already updated (effective date 2026-12-13; geocoding language sentence added 2026-12-14); it is public once merged into `master`
+- Fix for "What's new": addresses come in the app's language (12c7331c)
+- Data safety: check that "Device or other IDs" covers Remote Config's installation ID
 
-Remind the user of these at the next release; Play Console is theirs.
+## 4.3.0 is the first with Firebase Performance ([[tenth-plan]])
+
+The user sent the Data safety form on 2026-12-13; and confirmed that the privacy policy URL is right. Play Console is theirs.
 
 - Play Console > the app > App content > Data safety > Start (or manage), then check these data types
   - Location > Approximate location (Google derives the country from the IP)
@@ -866,6 +1039,12 @@ Remind the user of these at the next release; Play Console is theirs.
 - No change: advertising ID declaration and permissions (no `AD_ID`, no new permission)
 - After the release: Firebase console > Performance, check `map_load`, app start and the two Google requests; data under 4.2.0 is from the 2026-12-12 emulator test
 
+## Next release: remote switch for Geocoding and Elevation ([[twelfth-plan]])
+
+- Parameter `google_api_enabled` published 2026-12-14; its default must be `true` before promoting
+- The user removes the `-dev` condition after testing, or `debug` builds have no addresses or elevation
+- Screenshot builds obey the switch too: keep it `true` while taking them
+- Nothing for "What's new": it changes nothing while enabled
 ```
 
 ## ninth-plan.md
@@ -880,7 +1059,7 @@ metadata:
 
 Ninth plan: split `MainViewModel` (754 lines, 16 constructor params) and `MainScreen` (468 lines, 44 params). Behaviour-preserving refactor.
 
-- Plan file: `.claude/plans/glimmering-floating-moon-of-1e6ab9e4-581a-41ff-ae54-d96901ab7223.md` (same file name as the [[eighth-plan]], whose text is only in git history at f6676661)
+- Plan file: `.claude/plans/split-mainviewmodel-and-mainscreen.md` (same file name as the [[eighth-plan]], whose text is only in git history at f6676661)
 - Plan committed 16678b7e "Add the ninth plan" (2026-12-11); step 0 done
 - Step 1 committed 7bafe5dd (2026-12-11)
 - Step 2 committed (2026-12-11): `MapButtonsUiState` and `buttons` flow, `showMyLocation` derived
@@ -956,12 +1135,73 @@ Finish the current plan step (verified, and committed or explicitly parked by th
 **How to apply:** while blocked on the current step, report the blocker and wait. Related: [[commit-only-what-is-asked]].
 ```
 
+## permanent-rail-does-not-expand.md
+
+```markdown
+---
+name: permanent-rail-does-not-expand
+description: "Rail bug from the seekable transition: fixed and committed 2026-12-16 (a0a2f121)"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 7cdfd8b4-4ba3-400d-9862-74088ecd7308
+  modified: 2026-12-16T19:44:17.485Z
+---
+
+Found and investigated on 2026-12-16 on the API 36 emulator. **Fixed and committed: a0a2f121.**
+
+- Symptom: from 600 dp wide, Menu dims the map but the rail stays at 72 dp; in portrait, the bottom buttons don't move
+- Cause (logged): after `SeekableTransitionState.animateTo` ends, the transition's total duration drops (child animations cleared), `onTotalDurationChanged` calls `seekToFraction()` at 0, and finished `animateDp` values go back to their first value
+- Same handler in animation 1.10.5, 1.12.1 and 1.13.1: a version change won't fix it
+- Fix, verified on the rail width (open, close, back gesture cancel and commit, quick taps): call `animateDp` inside `key(isSettled)`, with `isSettled` a `derivedStateOf { currentState == targetState }`
+- Button offset: removed (user's yes, 2026-12-16); it only slid the buttons under the rail
+- Checked: 856 tests, lint 0 errors, minified `screenshots` build on tablet, portrait and landscape
+- The app resolves Compose BOM 2026.09.00 through maps-compose 9.0.1, not the catalog's 2026.02.01
+- Rail files are unchanged since `v4.3.0`, so the released app is probably affected; not verified on it
+- Related: [[fourteenth-plan]], [[ninth-plan]]
+```
+
+## promo-video.md
+
+```markdown
+---
+name: promo-video
+description: Tablet landscape promo video made 2026-12-13 (~/distance-from-me-tablet.mp4); how it was recorded and the line-of-sight path that shows green and red
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 7dae9ff8-5fd4-4248-a3c7-c840f947e94b
+  modified: 2026-12-13T12:48:22.912Z
+---
+
+- Asked by the user on 2026-12-13: a video like the store listing's, in landscape tablet format
+- Result: `~/distance-from-me-tablet.mp4` (English) and `~/distance-from-me-tablet-es.mp4` (Spanish), 1920x1080, about 64 s, silent, a `.gif` beside each
+- Uploaded by the user on 2026-12-13: English `0Xa3Kggyurg`, Spanish `UA936RO-RSk`
+  - `video.txt` set and committed (291783e9, not pushed): English for en-GB, de-DE, el-GR, pl-PL; Spanish for es-ES, ca, fr-FR, it-IT, pt-PT, ro
+  - both visible (YouTube oEmbed 200) on 2026-12-13, after the user made the English one public
+  - the user uploaded the listing with these (seen on Play 2026-12-13)
+- 2026-12-13: the user asked for arrows on what is pressed and a longer end card (now 4 s): `~/distance-from-me-tablet-arrows.mp4` and `-es-arrows.mp4`, 75 s
+  - added in the montage over the raw recordings (scratchpad only), no new recording
+  - uploaded by the user: English `P9448GgzVvE`, Spanish `pV0SJrWY9Fc`; both visible
+  - `video.txt` set with them and committed (aeccb310, not pushed)
+  - listing uploaded 2026-12-13 and checked with `supply init`: texts and videos match the repository
+  - Claude ran that upload (`--skip-images`, simulated terminal for the version prompt) on the user's yes for that one time
+- The About screen links them too (added 2026-12-13, shown only when the Remote Config parameter `about_video_tutorial_enabled` is on, so it can be hidden remotely): `video_tutorial_url_en`/`_es` in `features/about/.../values/strings.xml`; new videos mean changing those and every `video.txt`
+  - same split by language as the listing; for the next release's notes
+- Recorded on the API 36 emulator with the 10" tablet window (1920x1080 @240), `screenshots` build
+- Line of sight with a long green part: from Roque Nublo (27.9703,-15.6130) to Agaete, green 3.66 mi of 10.42 mi
+  - needs real elevation: the canned profile to Guía is blocked after 60 yd
+  - temporary build without the two canned repositories in `ScreenshotsApplication.kt`, then reverted
+- The recording scripts were only in the session's scratchpad
+- Spanish cut: the results list of Agaete is removed, as Google names "Spain" in English (no `language` parameter then; fixed 2026-12-14 in 12c7331c, so a new recording can show the list)
+```
+
 ## replace-geocoding-api.md
 
 ```markdown
 ---
 name: replace-geocoding-api
-description: "Geocoding replacement: research done 2026-12-01 (Android Geocoder recommended, Google web service as fallback), user still to pick; quotas Elevation 150/day, Geocoding 250/day"
+description: "Geocoding replacement: research done 2026-12-01 (Android Geocoder recommended, Google web service as fallback), user still to pick; quotas Elevation 110/day, Geocoding 250/day"
 metadata:
   node_type: memory
   type: project
@@ -983,6 +1223,9 @@ metadata:
   - possible OSM-based: Geoapify (3,000/day free incl. commercial, storing allowed, attribution link); LocationIQ (5,000/day, 48 h cache on free); HERE (1,000/day, 30-day storage limit)
   - recommendation given: raise the Google cap now; then spike Android Geocoder behind AddressRepository with the web service as fallback
 - Quotas (user, 2026-12-01): were Elevation 100/day and Geocoding 150/day; raised to Elevation 150/day and Geocoding 250/day, watching for charges. Free per month: Geocoding 10,000 (Essentials), Elevation 5,000 (Pro), per SKU, per billing account. Both new caps stay free even in a 31-day month (4,650 and 7,750).
+- 2026-12-29 (user): lowered Elevation to 140/day, about to reach 100% of the 1€ target; 31 days x 150 = 4,650 is under the 5,000 free noted above, so the source of the cost is not explained (not checked in the console)
+- December 2026 billing report (read 2026-12-31): Elevation 5,444 requests, 2.02 € (only the part over 5,000 free is billed); Geocoding 5,471, free. 5,444 is more than a 150/day cap allows in 31 days (4,650): the console's 'Requests per day' chart (30 days, seen 2026-12-31) shows about 150-235 every day, above the 150 cap, summing to about the billed total, so the cap did not keep the bill inside the free tier; whether the excess was served or rejected is not checked
+- 2026-12-31 (user): lowering Elevation to 110/day. Check around 2027-01-10 that December-style overshoot is gone: under 1,600 requests by then keeps the month below 5,000
 
 **How to apply:** the comparison is done; don't redo it. Wait for the user to pick an option, then plan its implementation behind `AddressRepository`. Re-check prices and terms if months have passed.
 ```
@@ -1055,7 +1298,7 @@ metadata:
   modified: 2026-12-01T20:20:21.805Z
 ---
 
-- File: `.claude/plans/lovely-sleeping-falcon-of-dbd3e189-baa7-4e0b-8ce1-4d9eed331229.md`, approved 2026-12-01, from a skills audit of develop at e9fc4788.
+- File: `.claude/plans/accessibility-language-dark-theme.md`, approved 2026-12-01, from a skills audit of develop at e9fc4788.
 - Steps: 0 baseline; group 1 accessibility (1 rail labels, 2 chart close size + description, 3 FAQ expanded state, 4 loading announced, 5 save dialog label/Cancel/IME, 6 headings); group 2 (7 per-app language via generateLocaleConfig); group 3 dark theme (8 dark scheme, 9 DayNight XML + system bars, 10 hard-coded colours, 11 previews + guard); group 4 Compose hygiene (12 MapProperties/polyline lists [long-press], 13 address list keys + distinct, 14 lastHint/lastElevationData → AnimatedContent, 15 OpenSource type-safe routes); 16 docs.
 - User decisions (2026-12-01):
   - groups chosen: accessibility, per-app language, dark theme; Compose hygiene added after the first draft
@@ -1172,7 +1415,7 @@ metadata:
   modified: 2026-12-01T12:28:34.769Z
 ---
 
-- File: `.claude/plans/sequential-imagining-mochi-of-3de59d3f-e0d9-4b19-b43b-e33af3f0aa3a.md`, approved 2026-12-01.
+- File: `.claude/plans/map-screen-bugs-and-geocoding-research.md`, approved 2026-12-01.
 - Steps: 1 Room crash, 2 setList → replaceAll, 3 Show info double load, 4 Google 4xx JSON bodies, 5 offline toast, 6 remove MainUiState.showChart, 8 toolbar titles, 9 Settings strip on Android 17, 10 geocoding research (read-only).
 - The user removed step 7 (unit refresh on a drawn distance and chart) when editing the plan; numbering keeps the gap. The Verification section still mentions "a unit switch with a distance and its chart".
 - User decisions (2026-12-01):
@@ -1232,7 +1475,7 @@ metadata:
 
 Tenth plan: add Firebase Performance Monitoring to measure load times on real devices before optimising.
 
-- Plan file: `.claude/plans/iterative-tumbling-book-of-c580f17b-7d36-418f-8530-ed984791c0d0.md`
+- Plan file: `.claude/plans/firebase-performance-monitoring.md`
 - Approved 2026-12-12; plan committed ae52464d "Add the tenth plan"; steps 0-5 committed: plan complete
 - Why: emulator cold start 2.6-3.1 s (debug); `MapInitializer` about 230 ms on the main thread, `startKoin` about 35 ms, the rest is activities, composition and map
 - Steps:
@@ -1267,6 +1510,35 @@ Tenth plan: add Firebase Performance Monitoring to measure load times on real de
 **How to apply:** follow [[one-plan-step-at-a-time]], [[explain-step-before-changing]], [[show-diff-after-each-change]], [[commit-only-what-is-asked]] and [[commit-plan-first]]; comes after the [[ninth-plan]]. See [[run-release-after-dependency-changes]].
 ```
 
+## thirteenth-plan.md
+
+```markdown
+---
+name: thirteenth-plan
+description: "Approved 2026-12-14 through plan mode: in-app updates (.claude/plans/in-app-updates.md); plan committed 33fb41a0"
+metadata:
+  type: project
+---
+
+Plan: `.claude/plans/in-app-updates.md`
+
+- Approved 2026-12-14; flexible updates only, offer after 3 days, pause 7 days after a refusal, no remote switch
+- The user asked to be offered the approval "how you usually do it": plan mode (EnterPlanMode, write the plan file, ExitPlanMode)
+- Plan committed 33fb41a0
+- Step 1 (module, data, domain): committed 00112e97 (2026-12-14)
+  - added beyond the plan: `activity-ktx` and `core-ktx` dependencies; the mapper reports `Downloading` for an "available" answer whose install status is in progress (ktx `requestUpdateFlow` does that after a restart)
+- Step 2 (screen): committed 3496751d (2026-12-14), en/es strings approved
+  - differences from the plan: `MainActivity` also tracks Android's permission dialog; no `:support:android` dependency; added `AppUpdateStarterTest`
+  - the "offered" flag is in the ViewModel, so Back and reopening the map could offer again (told the user)
+  - emulator check: temporary `FakeAppUpdateManager` in `AppUpdateModule`, never committed; the emulator snapshot has a release build, uninstall it before installing debug
+- Step 3 (release run): done 2026-12-14, approved by the user; no crash, Play's service couldn't be reached on the emulator and the app carried on
+- Step 4: done 2026-12-14: privacy policy 7bf0a55f (effective date moved to 2026-12-14 at the user's request), CLAUDE.md and README 5591999e; final check passed
+  - the user still has to check the Play Console Data safety form
+- Step 5 (end to end with internal app sharing): the user's, pending
+
+Related: [[eleventh-plan]], [[run-release-after-dependency-changes]].
+```
+
 ## translate-latin-from-spanish.md
 
 ```markdown
@@ -1287,6 +1559,31 @@ metadata:
 
 **Why:** the user reads English and Spanish well, so Spanish is the checked source for the languages closest to it (said 2026-11-26, when they rewrote the es-ES release notes for 4.1.0).
 **How to apply:** app strings, store listing texts and release notes alike (see [[fastlane-play-store-plan]]). Never commit translations before the user has approved the English and Spanish they come from.
+```
+
+## twelfth-plan.md
+
+```markdown
+---
+name: twelfth-plan
+description: "Approved 2026-12-14: remote kill switch for the Geocoding and Elevation calls (.claude/plans/google-api-kill-switch.md); plan committed 18e0e34c"
+metadata:
+  type: project
+---
+
+Plan: `.claude/plans/google-api-kill-switch.md`
+
+- Approved 2026-12-14, with the console condition "app version contains `-dev`" to test on debug only (no custom signal)
+- Plan committed 18e0e34c
+- Step 1 committed 940db69e (plan update f14527f2), step 2 committed 05ee50ec
+- Step 3 done 2026-12-14: parameter published, checked on the emulator (enabled build = same code with another versionNameSuffix)
+  - first try failed: the `-dev` condition value was not set to false in the console; check `files/frc_*_activate.json` with `run-as`
+- Step 4 done 2026-12-14: CLAUDE.md and memory updated, `testDebugUnitTest :tools:konsist:test lint assembleDebug` passed; plan completed
+- The user was asked to remove the `-dev` condition
+- Changed by the user: the check is in the use cases (not the repositories); `IsGoogleApiEnabledUseCase`, parameter `google_api_enabled`, default true in the app
+- Step 3 needs the user to create `google_api_enabled` (default true) in Firebase
+
+Related: [[eleventh-plan]], [[one-plan-step-at-a-time]].
 ```
 
 ## user-base-countries-languages.md

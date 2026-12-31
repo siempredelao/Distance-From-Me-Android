@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
@@ -144,14 +143,12 @@ fun MainScreen(
                 modifier = Modifier.align(Alignment.Center)
             )
 
-            // Buttons at bottom right (offset when rail is visible)
+            // Buttons at bottom right
             MapFabColumn(
                 showChartButton = chart.showButton,
                 buttons = buttons,
                 actions = actions.buttons,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = -rail.fabOffsetX)
+                modifier = Modifier.align(Alignment.BottomEnd)
             )
         }
 

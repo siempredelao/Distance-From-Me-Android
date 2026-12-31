@@ -31,7 +31,9 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -125,8 +127,15 @@ private fun MainNavigationRail(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val width by railTransition.animateDp(label = "Rail width") { expanded ->
-        if (expanded || !collapses) NavigationRailWidth else CollapsedNavigationRailWidth
+    // A finished animation goes back to its first value if the transition's duration changes later, so it is made
+    // again, from the state the rail is in, each time the transition starts or ends
+    val isSettled by remember(railTransition) {
+        derivedStateOf { railTransition.currentState == railTransition.targetState }
+    }
+    val width by key(isSettled) {
+        railTransition.animateDp(label = "Rail width") { expanded ->
+            if (expanded || !collapses) NavigationRailWidth else CollapsedNavigationRailWidth
+        }
     }
     // Labels appear once the rail is nearly expanded, so they don't wrap, and go as soon as it starts collapsing
     val showsLabels = !collapses || (railTransition.targetState && width >= NavigationRailWidth * 0.9f)

@@ -25,7 +25,7 @@ android {
 
 dependencies {
 
-    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.fragment)
     implementation(libs.androidx.core.ktx)
     implementation(libs.compose.material3)
     implementation(libs.compose.ui)

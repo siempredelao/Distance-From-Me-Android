@@ -17,7 +17,9 @@
 package gc.david.dfm
 
 import android.app.Application
+import gc.david.dfm.about.di.aboutModule
 import gc.david.dfm.address.di.addressModule
+import gc.david.dfm.appupdate.di.appUpdateModule
 import gc.david.dfm.core.address.di.coreAddressModule
 import gc.david.dfm.core.coordinates.di.coreCoordinatesModule
 import gc.david.dfm.core.distances.di.coreDistancesModule
@@ -33,6 +35,7 @@ import gc.david.dfm.showinfo.di.showInfoModule
 import gc.david.dfm.support.android.di.supportAndroidModule
 import gc.david.dfm.support.coroutines.coroutinesModule
 import gc.david.dfm.support.performance.performanceModule
+import gc.david.dfm.support.remoteconfig.remoteConfigModule
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -50,8 +53,10 @@ open class DFMApplication : Application() {
         startKoin {
             androidContext(this@DFMApplication)
             modules(
+                aboutModule,
                 addressModule,
                 appModule,
+                appUpdateModule,
                 coreDistancesModule,
                 coreSettingsModule,
                 coreUnitsModule,
@@ -62,6 +67,7 @@ open class DFMApplication : Application() {
                 geocodingModule,
                 openSourceModule,
                 performanceModule,
+                remoteConfigModule,
                 settingsModule,
                 showInfoModule,
                 supportAndroidModule

@@ -1,0 +1,5 @@
+- Addresses and place names now come in the app's language
+- Search no longer lists the same address twice
+- The app now tells you when a new version is available to install
+- A video tutorial is available from the About screen
+- The menu now opens fully on tablets and on phones held sideways

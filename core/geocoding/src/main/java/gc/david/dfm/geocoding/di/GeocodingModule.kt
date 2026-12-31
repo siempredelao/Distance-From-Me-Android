@@ -19,6 +19,7 @@ package gc.david.dfm.geocoding.di
 import gc.david.dfm.geocoding.data.DefaultGeocodeApiKeyProvider
 import gc.david.dfm.geocoding.data.GoogleApiKeyInterceptor
 import gc.david.dfm.geocoding.domain.GeocodeApiKeyProvider
+import gc.david.dfm.geocoding.domain.IsGoogleApiEnabledUseCase
 import gc.david.dfm.support.performance.PerformanceInterceptor
 import okhttp3.OkHttpClient
 import org.koin.core.qualifier.Qualifier
@@ -34,6 +35,7 @@ val GOOGLE_API_CLIENT: Qualifier = named("GoogleApiClient")
 
 val geocodingModule = module {
 
+    factory { IsGoogleApiEnabledUseCase(get()) }
     single<GeocodeApiKeyProvider> { DefaultGeocodeApiKeyProvider(get()) }
     single(GOOGLE_API_CLIENT) {
         OkHttpClient.Builder()

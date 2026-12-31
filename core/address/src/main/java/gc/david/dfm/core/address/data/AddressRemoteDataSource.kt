@@ -25,10 +25,11 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import timber.log.Timber
+import java.util.Locale
 
 /**
  * Calls the Google Geocoding API. [client] must be the shared [gc.david.dfm.geocoding.di.GOOGLE_API_CLIENT], which adds
- * the API key.
+ * the API key. Names and addresses are asked for in the app's language, which the default locale follows.
  */
 class AddressRemoteDataSource(
     private val ioDispatcher: CoroutineDispatcher,
@@ -45,7 +46,11 @@ class AddressRemoteDataSource(
     }
 
     private suspend fun executeRequest(name: String, value: String): AddressCollectionEntity {
-        val url = GEOCODE_URL.newBuilder().addQueryParameter(name, value).build()
+        val url = GEOCODE_URL.newBuilder()
+            .addQueryParameter(name, value)
+            // Read on every request, because the language can change while the app runs
+            .addQueryParameter("language", Locale.getDefault().toLanguageTag())
+            .build()
         Timber.tag(TAG).d(url.toString())
 
         return client.getGoogleApiJson(url, ioDispatcher)

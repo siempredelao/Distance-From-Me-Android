@@ -30,7 +30,7 @@ class OpenSourceDiskDataSource {
             "Room",
             "The Room persistence library provides an abstraction layer over SQLite to allow for more robust database access while harnessing the full power of SQLite.",
             "The Android Open Source Project",
-            "2.8.4",
+            "2.8.5",
             "https://developer.android.com/topic/libraries/architecture/room",
             "Apache-2.0",
             "2016"
@@ -39,7 +39,7 @@ class OpenSourceDiskDataSource {
             "Firebase Crashlytics",
             "The most powerful, yet lightest weight crash reporting solution.",
             "Google",
-            "19.4.4",
+            "21.1.1",
             "https://firebase.google.com/docs/crashlytics",
             "Copyright",
             "2017"
@@ -48,7 +48,7 @@ class OpenSourceDiskDataSource {
             "Koin",
             "A pragmatic lightweight dependency injection framework for Kotlin developers.",
             "Arnaud GIULIANI",
-            "4.1.0",
+            "4.2.2",
             "https://github.com/InsertKoinIO/koin",
             "Apache-2.0",
             "2017-2025"
@@ -57,7 +57,7 @@ class OpenSourceDiskDataSource {
             "OkHttp",
             "An HTTP+HTTP/2 client for Android and Java applications.",
             "Square, Inc.",
-            "5.3.2",
+            "5.5.1",
             "https://square.github.io/okhttp/",
             "Apache-2.0",
             "2019"
@@ -66,7 +66,7 @@ class OpenSourceDiskDataSource {
             "kotlinx.serialization",
             "Kotlin multiplatform / multi-format reflectionless serialization.",
             "JetBrains s.r.o.",
-            "1.11.0",
+            "1.13.0",
             "https://github.com/Kotlin/kotlinx.serialization",
             "Apache-2.0",
             "2017"
@@ -84,7 +84,7 @@ class OpenSourceDiskDataSource {
             "JUnit",
             "The 5th major version of the programmer-friendly testing framework for Java and the JVM.",
             "The original author or authors",
-            "5.11.4",
+            "5.14.5",
             "https://junit.org/junit5/",
             "EPL-2.0",
             "2015-2024"
@@ -93,7 +93,7 @@ class OpenSourceDiskDataSource {
             "Mockito",
             "Most popular Mocking framework for unit tests written in Java.",
             "Mockito contributors",
-            "5.22.0",
+            "5.25.0",
             "https://site.mockito.org/",
             "MIT",
             "2007"
@@ -112,7 +112,7 @@ class OpenSourceDiskDataSource {
             "Kotlin Coroutines",
             "Library support for Kotlin coroutines with multiplatform support.",
             "JetBrains s.r.o.",
-            "1.10.2",
+            "1.11.0",
             "https://github.com/Kotlin/kotlinx.coroutines",
             "Apache-2.0",
             "2016-2021"
@@ -130,7 +130,7 @@ class OpenSourceDiskDataSource {
             "Material Components for Android",
             "Modular and customizable Material Design UI components for Android.",
             "The Android Open Source Project",
-            "1.13.0",
+            "1.14.0",
             "https://github.com/material-components/material-components-android",
             "Apache-2.0",
             "2017-2020"

@@ -34,6 +34,8 @@
     <string name="menu_about_title">About</string>
     <string name="snackbar_location_permission_needed">This feature needs location permissions.</string>
     <string name="snackbar_location_permission_action">Open settings</string>
+    <string name="snackbar_update_ready">An update is ready to install.</string>
+    <string name="snackbar_update_restart">Restart</string>
 
     <string name="toast_loading_position">Searching your position. Please, wait</string>
     <string name="address_search_loading">Searching address…</string>

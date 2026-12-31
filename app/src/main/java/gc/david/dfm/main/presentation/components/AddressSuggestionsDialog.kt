@@ -48,7 +48,7 @@ fun AddressSuggestionsDialog(
         title = { Text(stringResource(R.string.dialog_select_address_title)) },
         text = {
             LazyColumn {
-                // AddressViewModel removes repeated results, so all three fields make a unique key. A key has to fit
+                // The search drops results that read the same, so these fields make a unique key. A key has to fit
                 // in a Bundle, so it is a String rather than the AddressUiModel itself.
                 items(addresses, key = { "${it.formattedAddress}|${it.latitude}|${it.longitude}" }) { address ->
                     Text(

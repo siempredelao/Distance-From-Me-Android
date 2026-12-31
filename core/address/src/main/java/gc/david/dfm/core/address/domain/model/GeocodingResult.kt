@@ -16,8 +16,6 @@
 
 package gc.david.dfm.core.address.domain.model
 
-import gc.david.dfm.core.address.domain.model.Address
-
 /**
  * The answer the Geocoding API gave. Failures to get an answer at all (network, parsing) are
  * thrown instead.
@@ -36,16 +34,27 @@ sealed interface GeocodingResult {
 }
 
 /**
- * The Geocoding API statuses that reject a request. Unlike the raw API status, it cannot hold a
- * successful status.
+ * Why a request was rejected: a status of the Geocoding API, or [KILL_SWITCHED].
+ * Unlike the raw API status, it cannot hold a successful status.
  */
 enum class GeocodingError {
     INVALID_REQUEST,
     OVER_DAILY_LIMIT,
     OVER_QUERY_LIMIT,
     REQUEST_DENIED,
+    KILL_SWITCHED,
     UNKNOWN_ERROR
 }
+
+/**
+ * Keeps the first of the addresses of a [GeocodingResult.Found] that read the same, which is the one the API ranks
+ * first. For example, a town and its municipality have the same text, so nobody could choose between them.
+ */
+internal fun GeocodingResult.withoutRepeatedText(): GeocodingResult =
+    when (this) {
+        is GeocodingResult.Found -> GeocodingResult.Found(addresses.distinctBy(Address::formattedAddress))
+        GeocodingResult.NoResults, is GeocodingResult.Rejected -> this
+    }
 
 /** Keeps at most [maxAddresses] addresses of a [GeocodingResult.Found]; other results are unchanged. */
 internal fun GeocodingResult.limitedTo(maxAddresses: Int): GeocodingResult =

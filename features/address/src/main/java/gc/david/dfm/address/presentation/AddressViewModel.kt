@@ -66,8 +66,7 @@ class AddressViewModel(
             _uiState.update { current ->
                 when (result) {
                     is GeocodingResult.Found -> {
-                        // Google can return the same place twice, and the suggestions list needs unique rows
-                        val addresses = result.addresses.map(Address::toUiModel).distinct()
+                        val addresses = result.addresses.map(Address::toUiModel)
                         if (addresses.size == 1) {
                             current.copy(isLoading = false, addressFound = addresses.single())
                         } else {

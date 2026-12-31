@@ -1,0 +1,5 @@
+- Os endereços e os lugares aparecem no idioma da app
+- A pesquisa já não repete endereços
+- A app agora avisa quando há uma nova versão disponível para instalar
+- Há um tutorial em vídeo disponível no ecrã Sobre
+- O menu já abre por completo em tablets e em telemóveis na horizontal

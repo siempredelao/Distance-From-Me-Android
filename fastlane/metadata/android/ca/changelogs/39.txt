@@ -1,0 +1,5 @@
+- Les adreces i els llocs apareixen en l'idioma de l'app
+- La cerca ja no repeteix adreces
+- L'app ara t'avisa quan hi ha una nova versió disponible per instal·lar
+- Hi ha un videotutorial disponible a la pantalla Quant a
+- El menú ja es desplega del tot en tauletes i en telèfons en horitzontal

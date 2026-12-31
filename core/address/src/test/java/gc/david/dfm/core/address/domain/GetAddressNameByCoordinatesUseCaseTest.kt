@@ -17,21 +17,27 @@
 package gc.david.dfm.core.address.domain
 
 import gc.david.dfm.core.address.domain.model.Address
+import gc.david.dfm.core.address.domain.model.GeocodingError
 import gc.david.dfm.core.address.domain.model.GeocodingResult
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
+import gc.david.dfm.geocoding.domain.IsGoogleApiEnabledUseCase
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verifyNoInteractions
 import org.mockito.kotlin.whenever
 import java.io.IOException
 
 class GetAddressNameByCoordinatesUseCaseTest {
 
     private val repository = mock<AddressRepository>()
+    private val isGoogleApiEnabled = mock<IsGoogleApiEnabledUseCase> {
+        on { invoke() }.thenReturn(true)
+    }
 
-    private val useCase = GetAddressNameByCoordinatesUseCase(repository)
+    private val useCase = GetAddressNameByCoordinatesUseCase(repository, isGoogleApiEnabled)
 
     @Test
     fun `returns the repository result`() = runTest {
@@ -64,6 +70,16 @@ class GetAddressNameByCoordinatesUseCaseTest {
         val thrown = runCatching { useCase(COORDINATES) }.exceptionOrNull()
 
         assertSame(exception, thrown)
+    }
+
+    @Test
+    fun `rejects the request without asking the repository when the Google APIs are disabled`() = runTest {
+        whenever(isGoogleApiEnabled()).thenReturn(false)
+
+        val result = useCase(COORDINATES)
+
+        assertEquals(GeocodingResult.Rejected(GeocodingError.KILL_SWITCHED), result)
+        verifyNoInteractions(repository)
     }
 
     private companion object {

@@ -117,7 +117,7 @@ if (!keystorePropertiesFile.exists()) {
 dependencies {
 
 	implementation(libs.androidx.activity.compose)
-	implementation(libs.androidx.activity.ktx)
+	implementation(libs.androidx.activity)
 	implementation(libs.androidx.core.ktx)
 	implementation(libs.androidx.preference)
 	implementation(libs.splashscreen)
@@ -147,6 +147,7 @@ dependencies {
     implementation(project(":core:units"))
     implementation(project(":features:about"))
     implementation(project(":features:address"))
+    implementation(project(":features:app-update"))
     implementation(project(":features:elevation"))
     implementation(project(":features:faq"))
     implementation(project(":features:feedback"))
@@ -157,4 +158,5 @@ dependencies {
     implementation(project(":support:coroutines"))
     implementation(project(":support:navigation"))
 	implementation(project(":support:performance"))
+	implementation(project(":support:remote-config"))
 }

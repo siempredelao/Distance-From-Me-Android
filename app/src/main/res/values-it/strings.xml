@@ -48,6 +48,8 @@
     <string name="permission_rationale_cancel">Annulla</string>
     <string name="snackbar_location_permission_needed">Questa funzione richiede i permessi di posizione.</string>
     <string name="snackbar_location_permission_action">Apri impostazioni</string>
+    <string name="snackbar_update_ready">C\'è un aggiornamento pronto per l\'installazione.</string>
+    <string name="snackbar_update_restart">Riavvia</string>
     <string name="toast_no_internet_connection">Nessuna connessione Internet</string>
     <string name="play_services_not_supported">Questo dispositivo non è supportato da Google Play Services.</string>
 

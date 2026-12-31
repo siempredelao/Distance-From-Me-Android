@@ -5,5 +5,6 @@
     <string name="geocoding_error_rate_limited">Troppe richieste. Riprova tra qualche minuto.</string>
     <string name="geocoding_error_request_denied">Richiesta negata. Controlla la configurazione.</string>
     <string name="geocoding_error_unknown">Errore del server. Riprova.</string>
+    <string name="geocoding_error_kill_switched">Gli indirizzi sono temporaneamente non disponibili.</string>
     <string name="geocoding_error_generic">Impossibile ottenere la posizione. Riprova.</string>
 </resources>

@@ -30,8 +30,10 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import java.io.IOException
+import java.util.Locale
 
 class AddressRemoteDataSourceTest {
 
@@ -46,6 +48,13 @@ class AddressRemoteDataSourceTest {
         .build()
 
     private val dataSource = AddressRemoteDataSource(Dispatchers.Unconfined, client)
+
+    private val defaultLocale = Locale.getDefault()
+
+    @AfterEach
+    fun restoreLocale() {
+        Locale.setDefault(defaultLocale)
+    }
 
     @Test
     fun `parses a successful response`() = runTest {
@@ -65,7 +74,7 @@ class AddressRemoteDataSourceTest {
 
         val url = requests.single().url
         assertEquals("1.0,2.0", url.queryParameter("latlng"))
-        assertEquals(setOf("latlng"), url.queryParameterNames)
+        assertEquals(setOf("latlng", "language"), url.queryParameterNames)
     }
 
     @Test
@@ -85,7 +94,19 @@ class AddressRemoteDataSourceTest {
 
         val url = requests.single().url
         assertEquals("Barnes & Noble, Flat #3", url.queryParameter("address"))
-        assertEquals(setOf("address"), url.queryParameterNames)
+        assertEquals(setOf("address", "language"), url.queryParameterNames)
+    }
+
+    @Test
+    fun `requests results in the current language`() = runTest {
+        respondWith(code = 200, body = OK_BODY)
+
+        Locale.setDefault(Locale.forLanguageTag("es-ES"))
+        dataSource.getCoordinatesByName(LOCATION_NAME)
+        Locale.setDefault(Locale.forLanguageTag("el-GR"))
+        dataSource.getNameByCoordinates(Coordinates(1.0, 2.0))
+
+        assertEquals(listOf("es-ES", "el-GR"), requests.map { it.url.queryParameter("language") })
     }
 
     @Test

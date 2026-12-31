@@ -2,7 +2,7 @@
 
 ## Context
 
-The first cleanup plan (`let-s-elaborate-a-plan-keen-stearns.md`) is done and committed on `develop`, up to 1896e11. You asked me to run all the skills again and plan the next fixes. Three read-only audits loaded every skill that applies to an Android, Kotlin and Compose app:
+The first cleanup plan (`skill-audit-first-findings.md`) is done and committed on `develop`, up to 1896e11. You asked me to run all the skills again and plan the next fixes. Three read-only audits loaded every skill that applies to an Android, Kotlin and Compose app:
 - **Compose UI:** state and effects, component design, compose-performance, animations, focus, UI testing, compose-agent, jetpack-compose-audit, android jetpack-compose-performance, adaptive, edge-to-edge, material-3.
 - **Kotlin, architecture and tests:** concurrency and flow, control flow, API design, code review, simplification, interface design, observability, performance, TDD, testing setup.
 - **Android platform and build:** permissions and intent security, ANR, R8, AGP 9, navigation-3 and navigation-event, play-policy, security hardening, CI, deprecation, gradle-run.

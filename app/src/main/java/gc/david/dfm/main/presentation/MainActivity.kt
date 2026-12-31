@@ -18,6 +18,7 @@ package gc.david.dfm.main.presentation
 
 import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -43,6 +44,8 @@ import com.google.android.gms.maps.model.LatLng
 import gc.david.dfm.R
 import gc.david.dfm.address.presentation.AddressViewModel
 import gc.david.dfm.address.presentation.model.AddressUiModel
+import gc.david.dfm.appupdate.presentation.AppUpdateStarter
+import gc.david.dfm.appupdate.presentation.AppUpdateViewModel
 import gc.david.dfm.core.coordinates.domain.model.Coordinates
 import gc.david.dfm.designsystem.DfmTheme
 import gc.david.dfm.distance.domain.model.DistanceMode
@@ -77,11 +80,24 @@ class MainActivity : FragmentActivity() {
     private val mainViewModel: MainViewModel by viewModel()
     private val elevationViewModel: ElevationViewModel by viewModel()
     private val addressViewModel: AddressViewModel by viewModel()
+    private val appUpdateViewModel: AppUpdateViewModel by viewModel()
     private val performanceTracer: PerformanceTracer by inject()
+    private val appUpdateStarter: AppUpdateStarter by inject()
+
+    // Android's permission dialog is open, so nothing else should open over it
+    private var isAskingLocationPermission by mutableStateOf(false)
+
+    private val updateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        // A dialog that failed isn't an answer of the user
+        if (result.resultCode == Activity.RESULT_CANCELED) appUpdateViewModel.onOfferRefused()
+    }
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
+        isAskingLocationPermission = false
         mainViewModel.onLocationPermissionChanged()
         // Either precise or approximate location is enough
         val granted = permissions.values.any { it }
@@ -108,9 +124,12 @@ class MainActivity : FragmentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        isAskingLocationPermission = savedInstanceState?.getBoolean(STATE_ASKING_LOCATION_PERMISSION) == true
 
         // Location updates follow the screen: they stop below STARTED and resume when it's visible again
         collectOnStarted { mainViewModel.trackLocation() }
+        // Asked again on every return, so that a downloaded update isn't forgotten
+        collectOnStarted { appUpdateViewModel.trackUpdate() }
 
         setContent {
             DfmTheme {
@@ -119,6 +138,7 @@ class MainActivity : FragmentActivity() {
                 val buttons by mainViewModel.buttons.collectAsStateWithLifecycle()
                 val elevationUiState by elevationViewModel.uiState.collectAsStateWithLifecycle()
                 val addressUiState by addressViewModel.uiState.collectAsStateWithLifecycle()
+                val appUpdateUiState by appUpdateViewModel.uiState.collectAsStateWithLifecycle()
                 
                 val snackbarHostState = remember { SnackbarHostState() }
                 var showChart by rememberSaveable { mutableStateOf(false) }
@@ -225,10 +245,34 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
+                // Handle app update state
+                val canOfferUpdate = appUpdateUiState.offerUpdate &&
+                        !mainUiState.requestLocationPermission && !isAskingLocationPermission
+                LaunchedEffect(canOfferUpdate) {
+                    if (canOfferUpdate) {
+                        // Marked as shown afterwards: doing it first would cancel this effect
+                        appUpdateStarter.start(updateLauncher)
+                        appUpdateViewModel.onOfferShown()
+                    }
+                }
+
+                LaunchedEffect(appUpdateUiState.readyToInstall) {
+                    if (appUpdateUiState.readyToInstall) {
+                        val result = snackbarHostState.showSnackbar(
+                            message = getString(R.string.snackbar_update_ready),
+                            actionLabel = getString(R.string.snackbar_update_restart),
+                            duration = SnackbarDuration.Long
+                        )
+                        if (result == SnackbarResult.ActionPerformed) appUpdateViewModel.onRestartClick()
+                        appUpdateViewModel.onReadyShown()
+                    }
+                }
+
                 // Permission rationale dialog - shown when permission is needed
                 if (mainUiState.requestLocationPermission) {
                     PermissionRationaleDialog(
                         onRequestPermission = {
+                            isAskingLocationPermission = true
                             mainViewModel.onLocationPermissionRequestHandled()
                             permissionLauncher.launch(PERMISSIONS)
                         },
@@ -330,6 +374,11 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_ASKING_LOCATION_PERMISSION, isAskingLocationPermission)
+    }
+
     override fun onResume() {
         super.onResume()
         mainViewModel.onLocationPermissionChanged()
@@ -339,6 +388,7 @@ class MainActivity : FragmentActivity() {
 
         private const val TAG = "MainActivity"
         private const val MAP_LOAD_TRACE = "map_load"
+        private const val STATE_ASKING_LOCATION_PERMISSION = "asking_location_permission"
         private val PERMISSIONS = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
     }
 }
